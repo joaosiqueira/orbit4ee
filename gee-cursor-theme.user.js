@@ -1,0 +1,1914 @@
+// ==UserScript==
+// @name         Google Earth Engine — Cursor Theme
+// @namespace    https://github.com/joaosiqueira/dark-mode-gee
+// @version      2.0.0
+// @description  Cursor-style dark theme for the Google Earth Engine Code Editor (panels, editor, console, tasks, ui.* widgets).
+// @author       Joao Siqueira
+// @license      Unlicense
+// @match        https://code.earthengine.google.com/*
+// @run-at       document-start
+// @grant        none
+// @inject-into  page
+// @homepageURL  https://github.com/joaosiqueira/dark-mode-gee
+// @supportURL   https://github.com/joaosiqueira/dark-mode-gee/issues
+// @updateURL    https://raw.githubusercontent.com/joaosiqueira/dark-mode-gee/master/gee-cursor-theme.user.js
+// @downloadURL  https://raw.githubusercontent.com/joaosiqueira/dark-mode-gee/master/gee-cursor-theme.user.js
+// ==/UserScript==
+
+/*
+ * How it works
+ * ------------
+ * The GEE Code Editor mixes three styling worlds:
+ *   1. Classic light-DOM markup (Closure/goog-*, jfk-*, Ace editor, ui.* widgets)
+ *      -> styled by PAGE_CSS, adopted by the document so it wins over playground.css.
+ *   2. Web Components (Lit / Polymer: ee-tab-panel, ee-console, ee-task-pane, paper-*, mwc-*)
+ *      whose internals live in Shadow DOM, unreachable from page CSS
+ *      -> attachShadow is patched so every shadow root adopts SHADOW_CSS.
+ *   3. CSS custom properties defined on <html> (--ee-legacy-blue, --google-material-grey-*, ...)
+ *      which pierce shadow boundaries -> remapped in PAGE_CSS :root.
+ * Every colour comes from the --cur-* palette below: edit it to retune the whole theme.
+ */
+(() => {
+  'use strict';
+
+  // ---------------------------------------------------------------------------
+  // User settings
+  // ---------------------------------------------------------------------------
+  const CONFIG = {
+    // Web fonts loaded from Google Fonts (already allowed by the Code Editor's CSP).
+    // Set to '' to rely only on locally installed fonts.
+    webFonts: 'https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap',
+    uiFont: `"Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`,
+    uiFontSize: '13px',
+    editorFont: `"JetBrains Mono", "Fira Code", "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace`,
+    editorFontSize: '13px',
+    editorLineHeight: '22px',
+  };
+
+  // ---------------------------------------------------------------------------
+  // Icons — thin-stroke line icons (Lucide, ISC licence), used as CSS masks so they
+  // take the colour of `background-color`. Exposed as --cur-icon-* variables, which
+  // inherit into shadow roots.
+  // ---------------------------------------------------------------------------
+  const svgIcon = (body) => `url("data:image/svg+xml;utf8,${encodeURIComponent(
+    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'>${body}</svg>`)}")`;
+  const ICONS = {
+    chevron: `<path d='m9 18 6-6-6-6'/>`,
+    'file-code': `<path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/><path d='M14 2v6h6'/><path d='m10 13-2 2 2 2'/><path d='m14 17 2-2-2-2'/>`,
+    image: `<rect width='18' height='18' x='3' y='3' rx='2'/><circle cx='9' cy='9' r='2'/><path d='m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21'/>`,
+    layers: `<path d='m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z'/><path d='m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65'/><path d='m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65'/>`,
+    table: `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M3 9h18'/><path d='M3 15h18'/><path d='M12 3v18'/>`,
+    upload: `<path d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/><path d='m17 8-5-5-5 5'/><path d='M12 3v12'/>`,
+    refresh: `<path d='M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8'/><path d='M21 3v5h-5'/><path d='M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16'/><path d='M8 16H3v5'/>`,
+    search: `<circle cx='11' cy='11' r='8'/><path d='m21 21-4.3-4.3'/>`,
+    help: `<circle cx='12' cy='12' r='10'/><path d='M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3'/><path d='M12 17h.01'/>`,
+    feedback: `<path d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'/><path d='M12 7v2'/><path d='M12 13h.01'/>`,
+    settings: `<path d='M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z'/><circle cx='12' cy='12' r='3'/>`,
+    'panel-bottom': `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M3 14h18'/><path d='M3 14h18v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z' fill='black' fill-opacity='.35'/>`,
+    'panel-top': `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M3 10h18'/><path d='M3 10h18V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z' fill='black' fill-opacity='.35'/>`,
+    'panel-right': `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M14 3v18'/><path d='M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5z' fill='black' fill-opacity='.35'/>`,
+    'panel-left': `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M10 3v18'/><path d='M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5z' fill='black' fill-opacity='.35'/>`,
+    'chevron-down': `<path d='m6 9 6 6 6-6'/>`,
+    check: `<path d='M20 6 9 17l-5-5'/>`,
+    // activity rail
+    'code-xml': `<path d='m18 16 4-4-4-4'/><path d='m6 8-4 4 4 4'/><path d='m14.5 4-5 16'/>`,
+    files: `<path d='M20 7h-3a2 2 0 0 1-2-2V2'/><path d='M9 18a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7l4 4v10a2 2 0 0 1-2 2Z'/><path d='M3 7.6v12.8A1.6 1.6 0 0 0 4.6 22h9.8'/>`,
+    'book-open': `<path d='M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z'/><path d='M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z'/>`,
+    database: `<ellipse cx='12' cy='5' rx='9' ry='3'/><path d='M3 5v14a9 3 0 0 0 18 0V5'/><path d='M3 12a9 3 0 0 0 18 0'/>`,
+    sparkles: `<path d='M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z'/><path d='M20 3v4'/><path d='M22 5h-4'/>`,
+    'scan-search': `<path d='M3 7V5a2 2 0 0 1 2-2h2'/><path d='M17 3h2a2 2 0 0 1 2 2v2'/><path d='M21 17v2a2 2 0 0 1-2 2h-2'/><path d='M7 21H5a2 2 0 0 1-2-2v-2'/><circle cx='12' cy='12' r='3'/><path d='m16 16-1.9-1.9'/>`,
+    terminal: `<path d='m4 17 6-6-6-6'/><path d='M12 19h8'/>`,
+    'list-checks': `<path d='m3 17 2 2 4-4'/><path d='m3 7 2 2 4-4'/><path d='M13 6h8'/><path d='M13 12h8'/><path d='M13 18h8'/>`,
+    'messages-square': `<path d='M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z'/><path d='M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1'/>`,
+    circle: `<circle cx='12' cy='12' r='9'/>`,
+    x: `<path d='M18 6 6 18'/><path d='m6 6 12 12'/>`,
+    plus: `<path d='M5 12h14'/><path d='M12 5v14'/>`,
+    'sun-moon': `<path d='M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4'/><path d='M12 2v2'/><path d='M12 20v2'/><path d='m4.9 4.9 1.4 1.4'/><path d='m17.7 17.7 1.4 1.4'/><path d='M2 12h2'/><path d='M20 12h2'/><path d='m6.3 17.7-1.4 1.4'/><path d='m19.1 4.9-1.4 1.4'/>`,
+  };
+  const ICON_VARS = Object.entries(ICONS).map(([k, v]) => `--cur-icon-${k}: ${svgIcon(v)};`).join('\n');
+
+  // GEE iron-icon names -> [icon, colour]. Applied in the page and in every shadow root.
+  const IRON_ICONS = {
+    'icons:description': ['file-code', '#cbcb41'],          // script file (Seti JS yellow)
+    'editor:insert-photo': ['image', '#a074c4'],            // Image asset
+    'image:collections': ['layers', '#519aba'],             // ImageCollection asset
+    'image:view-compact': ['table', '#8dc149'],             // Table asset
+    'file-upload': ['upload', 'var(--cur-fg-muted)'],
+    'autorenew': ['refresh', 'var(--cur-fg-muted)'],
+    'search': ['search', 'var(--cur-fg-muted)'],
+    'icons:help': ['help', 'var(--cur-fg-muted)'],
+    'icons:feedback': ['feedback', 'var(--cur-fg-muted)'],
+  };
+  const maskCss = (icon, size = '16px') =>
+    `-webkit-mask: var(--cur-icon-${icon}) center / ${size} ${size} no-repeat; mask: var(--cur-icon-${icon}) center / ${size} ${size} no-repeat;`;
+  const IRON_ICON_CSS = Object.entries(IRON_ICONS).map(([name, [icon, color]]) => `
+    iron-icon[icon="${name}"] {
+      width: 16px !important; height: 16px !important; color: ${color};
+      background-color: currentColor !important; ${maskCss(icon)}
+    }`).join('\n');
+  // ...and hide the original SVG drawn inside each iron-icon's own shadow root.
+  const IRON_ICON_HIDE_CSS = Object.keys(IRON_ICONS)
+    .map((name) => `:host(iron-icon[icon="${name}"]) svg`).join(',\n') + ' { visibility: hidden !important; }';
+
+  // Chevron for every tree/zippy header (scripts, assets, docs, console objects).
+  const CHEVRON_CSS = `
+    .zippy > .header::before, ee-zippy > [slot="header"]::before {
+      content: '' !important; position: absolute; width: 16px !important; height: 16px !important;
+      left: 1px !important; top: 50% !important; margin-top: -8px; opacity: 1 !important; filter: none !important;
+      background: var(--cur-fg-muted) !important; ${maskCss('chevron', '14px')}
+      transform-origin: 50% 50%; transition: transform .12s ease;
+    }
+  `;
+
+  // ---------------------------------------------------------------------------
+  // Palette (Cursor Dark–inspired)
+  // ---------------------------------------------------------------------------
+  const PALETTE = `
+    --cur-bg:            #181818;  /* editor surface                 */
+    --cur-bg-side:       #141414;  /* sidebars, title bar, panels    */
+    --cur-bg-elev:       #1f1f1f;  /* popovers, inputs, cards        */
+    --cur-bg-hover:      #2a2a2a;
+    --cur-bg-active:     #333333;  /* selected list row              */
+    --cur-border:        #2b2b2b;
+    --cur-border-strong: #3c3c3c;
+    --cur-fg:            #d6d6dd;
+    --cur-fg-strong:     #ffffff;
+    --cur-fg-muted:      #8b8b8b;
+    --cur-fg-subtle:     #5f5f5f;
+    --cur-accent:        #228df2;
+    --cur-accent-hover:  #3a9bf4;
+    --cur-accent-soft:   rgba(34, 141, 242, .18);
+    --cur-selection:     rgba(64, 120, 192, .38);
+    --cur-error:         #f14c4c;
+    --cur-error-soft:    rgba(241, 76, 76, .12);
+    --cur-warning:       #e5c07b;
+    --cur-warning-soft:  rgba(229, 192, 123, .12);
+    --cur-success:       #4ec9b0;
+
+    /* syntax */
+    --cur-syn-keyword:   #83d6c5;
+    --cur-syn-string:    #e394dc;
+    --cur-syn-number:    #ebc88d;
+    --cur-syn-comment:   #6d6d6d;
+    --cur-syn-function:  #efb080;
+    --cur-syn-type:      #87c3ff;
+    --cur-syn-constant:  #82d2ce;
+    --cur-syn-property:  #aa9bf5;
+    --cur-syn-text:      #d6d6dd;
+    --cur-syn-punct:     #9a9aa2;
+
+    --cur-radius:        6px;
+    --cur-radius-sm:     4px;
+    --cur-shadow:        0 8px 24px rgba(0, 0, 0, .45);
+    --cur-font-ui:       ${CONFIG.uiFont};
+    --cur-font-code:     ${CONFIG.editorFont};
+  `;
+
+  // GEE's own variables, remapped. Grey scales are inverted (Material dark style):
+  // low numbers are used as surfaces, high numbers as text.
+  const GEE_VARS = `
+    --ee-legacy-blue: var(--cur-accent);
+    --ee-legacy-darkblue: var(--cur-accent-hover);
+    --ee-legacy-darkestblue: var(--cur-accent-hover);
+    --ee-legacy-alert: #b5832a;
+    --ee-legacy-red: var(--cur-accent);
+    --ee-legacy-header-color: var(--cur-bg-side);
+    --ee-legacy-button-border: var(--cur-border);
+    --ee-legacy-button-border-shadow: var(--cur-border-strong);
+    --ee-color-hover-bg: var(--cur-bg-hover);
+    --color-hover-bg: var(--cur-bg-hover);
+    --ee-button-action-color: #fff;
+    --ee-button-menu-color: #fff;
+    --ee-button-hover-bg-color: var(--cur-bg-hover);
+    --ee-button-disabled-bg-color: var(--cur-bg-elev);
+    --ee-button-disabled-color: var(--cur-fg-subtle);
+    --ee-button-cancel-color: var(--cur-fg);
+    --ee-icon-color: var(--cur-fg-muted);
+    --ee-icon-color-hover: var(--cur-fg-strong);
+    --ee-link-color: var(--cur-accent);
+    --oeel-color: var(--cur-fg);
+
+    --primary-text-color: var(--cur-fg);
+    --secondary-text-color: var(--cur-fg-muted);
+    --disabled-text-color: var(--cur-fg-subtle);
+    --primary-background-color: var(--cur-bg-elev);
+    --primary-color: var(--cur-accent);
+    --divider-color: var(--cur-border);
+    --hairline-color: var(--cur-border-strong);
+    --focus-hairline-color: var(--cur-accent);
+    --highlight-background-color: var(--cur-bg-hover);
+    --error-color: var(--cur-error);
+    --color-error: var(--cur-error);
+    --tonal-color: var(--cur-bg-active);
+    --md-sys-color-surface-container: var(--cur-error-soft);
+
+    --paper-listbox-background-color: var(--cur-bg-elev);
+    --paper-listbox-color: var(--cur-fg);
+    --paper-menu-button-dropdown-background: var(--cur-bg-elev);
+    --paper-tooltip-background: #252526;
+    --paper-tooltip-text-color: var(--cur-fg);
+
+    --mdc-theme-primary: var(--cur-accent);
+    --mdc-theme-on-primary: #fff;
+    --mdc-theme-surface: var(--cur-bg-elev);
+    --mdc-theme-on-surface: var(--cur-fg);
+    --mdc-theme-text-primary-on-background: var(--cur-fg);
+    --mdc-theme-text-secondary-on-background: var(--cur-fg-muted);
+    --mdc-theme-text-hint-on-background: var(--cur-fg-subtle);
+    --mdc-theme-text-icon-on-background: var(--cur-fg-muted);
+    --mdc-theme-text-disabled-on-light: var(--cur-fg-subtle);
+    --mdc-button-disabled-ink-color: var(--cur-fg-subtle);
+
+    --google-material-grey-50:  #1b1b1b;
+    --google-material-grey-100: #232323;
+    --google-material-grey-200: #2a2a2a;
+    --google-material-grey-300: #333333;
+    --google-material-grey-500: #6b6b6b;
+    --google-material-grey-600: #8b8b8b;
+    --google-material-grey-700: #a5a5a5;
+    --google-material-grey-800: #c4c4c4;
+    --google-material-grey-900: #d6d6dd;
+    --google-grey-100: #232323;
+    --google-grey-300: #333333;
+    --google-grey-500: #6b6b6b;
+    --google-grey-700: #a5a5a5;
+    --google-grey-800: #c4c4c4;
+    --google-grey-900: #d6d6dd;
+    --paper-grey-50:  #1b1b1b;
+    --paper-grey-100: #232323;
+    --paper-grey-200: #2a2a2a;
+    --paper-grey-300: #333333;
+    --paper-grey-400: #3c3c3c;
+    --paper-grey-500: #6b6b6b;
+    --paper-grey-600: #8b8b8b;
+    --paper-grey-700: #a5a5a5;
+    --paper-grey-800: #c4c4c4;
+    --paper-grey-900: #d6d6dd;
+    --google-material-blue-50: var(--cur-accent-soft);
+    --google-material-blue-700: var(--cur-accent);
+    --google-material-green-100: rgba(78, 201, 176, .16);
+    --google-green-100: rgba(78, 201, 176, .10);
+    --google-green-700: var(--cur-success);
+    --google-material-yellow-100: rgba(229, 192, 123, .25);
+  `;
+
+  // ---------------------------------------------------------------------------
+  // Light-DOM CSS
+  // ---------------------------------------------------------------------------
+  const PAGE_CSS = `
+  :root, html { ${PALETTE} ${GEE_VARS} ${ICON_VARS} color-scheme: dark; }
+  ${IRON_ICON_CSS}
+  ${CHEVRON_CSS}
+
+  html, body { background: var(--cur-bg-side) !important; color: var(--cur-fg); }
+  body, .ui-widget, .goog-menu, .modal-dialog, .jfk-bubble, input, button, select, textarea {
+    font-family: var(--cur-font-ui) !important;
+  }
+  ::selection { background: var(--cur-selection); }
+  a { color: var(--cur-accent); }
+
+  /* ---------- scrollbars (thin, overlay-like) ---------- */
+  * { scrollbar-color: rgba(121,121,121,.4) transparent; scrollbar-width: thin; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(121,121,121,.35); border: 2px solid transparent; background-clip: padding-box; border-radius: 10px; }
+  ::-webkit-scrollbar-thumb:hover { background-color: rgba(121,121,121,.6); }
+  ::-webkit-scrollbar-corner, ::-webkit-scrollbar-track { background: transparent; }
+
+  /* ---------- title bar: compact, logo chip left, centred search, actions right ---------- */
+  #head {
+    background: var(--cur-bg-side) !important; background-image: none !important;
+    border-bottom: 1px solid var(--cur-border) !important;
+    display: flex !important; align-items: center; gap: 12px; position: relative;
+  }
+  /* The GEE mark keeps its original colours: only the coloured mark is shown, cropped out of
+     GEE's own logo image (1240x202, mark at x 29-137 / y 36-153), centred over the rail.
+     The dark wordmark would vanish on a dark bar, so the name is set as plain text instead. */
+  #head { padding-left: 13px !important; }
+  #head #logo {
+    flex: none; display: flex; align-items: center; gap: 14px; height: 30px; padding: 0; margin: 0 !important;
+    width: auto !important; box-sizing: border-box; background: none;
+  }
+  #head #logo img { display: none !important; }
+  #head #logo::before {
+    content: ''; flex: none; width: 22.2px; height: 24px;
+    background: url("/images/GoogleEarthEngine_v2.png") -5.9px -7.32px / 252.2px 41.08px no-repeat;
+  }
+  #head #logo::after {
+    content: 'Earth Engine'; font: 600 13.5px/1 var(--cur-font-ui); letter-spacing: -.01em; color: var(--cur-fg-strong);
+  }
+  #head #search-container {
+    position: absolute !important; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: min(560px, 38vw) !important; margin: 0 !important; float: none !important;
+  }
+  #head user-box { margin-left: auto !important; float: none !important; }
+  #head > .version { color: var(--cur-fg-subtle); }
+
+  /* layout switcher (added by this script) */
+  #cur-layout-switch {
+    display: flex; align-items: center; gap: 2px; padding: 2px; margin-left: auto;
+    border: 1px solid var(--cur-border-strong); border-radius: 8px; background: var(--cur-bg-elev);
+  }
+  #cur-layout-switch + user-box { margin-left: 4px !important; }
+  #cur-layout-switch button {
+    all: unset; width: 26px; height: 22px; border-radius: 6px; cursor: pointer;
+    display: grid; place-items: center; color: var(--cur-fg-muted);
+  }
+  #cur-layout-switch button::before { content: ''; width: 16px; height: 16px; background: currentColor; }
+  ${Object.entries({ 'map-bottom': 'panel-bottom', 'map-top': 'panel-top', 'map-right': 'panel-right', 'map-left': 'panel-left' })
+    .map(([mode, icon]) => `#cur-layout-switch button[data-mode="${mode}"]::before { ${maskCss(icon)} }`).join('\n  ')}
+  #cur-layout-switch button:hover { color: var(--cur-fg-strong); background: var(--cur-bg-hover); }
+  #cur-layout-switch button[aria-pressed="true"] { color: var(--cur-fg-strong); background: var(--cur-bg-active); }
+
+  /* ---------- activity rail (added by this script) ---------- */
+  html.cur-rail #main { margin-left: 48px !important; }
+  #cur-rail {
+    position: fixed; left: 0; top: var(--cur-head-h, 61px); bottom: 0; width: 48px; z-index: 60;
+    display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0 8px; box-sizing: border-box;
+    background: var(--cur-bg-side); border-right: 1px solid var(--cur-border);
+  }
+  #cur-rail .cur-rail-sep { width: 22px; height: 1px; background: var(--cur-border-strong); margin: 6px 0; flex: none; }
+  #cur-rail .cur-rail-spacer { flex: 1; }
+  #cur-rail button {
+    all: unset; position: relative; flex: none; width: 40px; height: 40px; border-radius: 8px; cursor: pointer;
+    display: grid; place-items: center; color: var(--cur-fg-muted); transition: color .12s, background .12s;
+  }
+  #cur-rail button::before {
+    content: ''; width: 22px; height: 22px; background: currentColor;
+    -webkit-mask: var(--cur-rail-icon) center / 22px 22px no-repeat; mask: var(--cur-rail-icon) center / 22px 22px no-repeat;
+  }
+  #cur-rail button:hover { color: var(--cur-fg-strong); background: var(--cur-bg-hover); }
+  #cur-rail button[aria-pressed="true"] { color: var(--cur-fg-strong); }
+  #cur-rail button[aria-pressed="true"]::after { opacity: 0; }
+  #cur-rail button .cur-rail-bar {
+    position: absolute; left: -4px; top: 9px; bottom: 9px; width: 2px; border-radius: 2px; background: transparent;
+  }
+  #cur-rail button[aria-pressed="true"] .cur-rail-bar { background: var(--cur-fg-strong); }
+  #cur-rail button.error, #cur-rail button.highlight { color: var(--cur-warning); }
+  #cur-rail button.processing { color: var(--cur-accent); }
+  #cur-rail .cur-rail-badge {
+    position: absolute; right: 3px; bottom: 4px; min-width: 15px; height: 15px; padding: 0 4px; box-sizing: border-box;
+    border-radius: 8px; background: var(--cur-accent); color: #fff; font: 600 9.5px/15px var(--cur-font-ui); text-align: center;
+  }
+  #cur-rail .cur-rail-badge:empty { display: none; }
+  /* tooltip */
+  #cur-rail button .cur-rail-tip {
+    position: absolute; left: calc(100% + 10px); top: 50%; transform: translate(-4px, -50%);
+    white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .12s, transform .12s;
+    padding: 5px 9px; border-radius: 6px; background: #252526; border: 1px solid var(--cur-border-strong);
+    color: var(--cur-fg-strong); font: 500 12px/1.2 var(--cur-font-ui); box-shadow: var(--cur-shadow);
+  }
+  #cur-rail button:hover .cur-rail-tip { opacity: 1; transform: translate(0, -50%); transition-delay: .25s; }
+
+  /* ---------- editor tabs (added by this script) ---------- */
+  html.cur-tabs .editor-panel > .header > span { display: none !important; }
+  #cur-editor-tabs {
+    display: flex; align-items: stretch; align-self: stretch; flex: 0 1 auto; min-width: 0;
+    margin: -4px 0 -3px -4px; overflow-x: auto; scrollbar-width: none;
+  }
+  #cur-editor-tabs::-webkit-scrollbar { display: none; }
+  #cur-editor-tabs .cur-etab {
+    display: flex; align-items: center; gap: 7px; flex: none; max-width: 220px; padding: 0 6px 0 12px; cursor: pointer;
+    color: var(--cur-fg-muted); font: 400 13px var(--cur-font-ui); white-space: nowrap;
+    border-right: 1px solid var(--cur-border); user-select: none;
+  }
+  #cur-editor-tabs .cur-etab::before {
+    content: ''; flex: none; width: 15px; height: 15px; background: #cbcb41; ${maskCss('file-code', '15px')}
+  }
+  #cur-editor-tabs .cur-etab[data-kind="new"]::before { background: var(--cur-fg-muted); }
+  #cur-editor-tabs .cur-etab .cur-etab-label { overflow: hidden; text-overflow: ellipsis; }
+  #cur-editor-tabs .cur-etab:hover { color: var(--cur-fg); background: rgba(255,255,255,.03); }
+  #cur-editor-tabs .cur-etab[aria-selected="true"] {
+    color: var(--cur-fg-strong); background: var(--cur-bg); box-shadow: inset 0 1px 0 var(--cur-accent);
+  }
+  #cur-editor-tabs .cur-etab[data-busy] { opacity: .6; cursor: progress; }
+  #cur-editor-tabs .cur-etab-close {
+    all: unset; flex: none; width: 20px; height: 20px; border-radius: 4px; display: grid; place-items: center;
+    color: var(--cur-fg-muted); cursor: pointer; visibility: hidden;
+  }
+  #cur-editor-tabs .cur-etab-close::before { content: ''; width: 14px; height: 14px; background: currentColor; ${maskCss('x', '14px')} }
+  #cur-editor-tabs .cur-etab[aria-selected="true"] .cur-etab-close,
+  #cur-editor-tabs .cur-etab:hover .cur-etab-close { visibility: visible; }
+  #cur-editor-tabs .cur-etab-close:hover { background: var(--cur-bg-active); color: var(--cur-fg-strong); }
+  /* unsaved: a dot that turns into the close button on hover */
+  #cur-editor-tabs .cur-etab[data-dirty] .cur-etab-close { visibility: visible; }
+  #cur-editor-tabs .cur-etab[data-dirty] .cur-etab-close::before { ${maskCss('circle', '9px')} background: var(--cur-fg); }
+  #cur-editor-tabs .cur-etab[data-dirty] .cur-etab-close:hover::before { ${maskCss('x', '14px')} }
+  #cur-editor-tabs .cur-etab[data-confirm] .cur-etab-close { background: var(--cur-error, #f14c4c); color: #fff; }
+  #cur-editor-tabs .cur-etab[data-confirm] .cur-etab-close::before { ${maskCss('x', '14px')} background: #fff; }
+  #cur-editor-tabs .cur-etab-new {
+    all: unset; flex: none; width: 30px; display: grid; place-items: center; cursor: pointer; color: var(--cur-fg-muted);
+  }
+  #cur-editor-tabs .cur-etab-new::before { content: ''; width: 16px; height: 16px; background: currentColor; ${maskCss('plus', '16px')} }
+  #cur-editor-tabs .cur-etab-new:hover { color: var(--cur-fg-strong); background: var(--cur-bg-hover); }
+
+  /* ---------- split panes ---------- */
+  .goog-splitpane-handle { background: var(--cur-bg-side) !important; border-color: var(--cur-border) !important; background-image: none !important; }
+  .goog-splitpane-handle:hover { background: var(--cur-accent) !important; transition: background .15s .2s; }
+  #main, .main { background: var(--cur-bg-side); color: var(--cur-fg); }
+
+  /* ---------- generic panels ---------- */
+  .panel > .header, .tab-panel > .header, .editor-panel > .header {
+    background: var(--cur-bg-side) !important; color: var(--cur-fg-muted) !important;
+    border-bottom: 1px solid var(--cur-border) !important; border-top: 0 !important;
+  }
+  .panel > .content, .panel > .content > .jfkScrollable-inner { background: var(--cur-bg-side); color: var(--cur-fg); }
+  .jfkScrollable-topShadow, .jfkScrollable-bottomShadow { background: none !important; }
+
+  /* ---------- editor panel header (tab strip + toolbar) ---------- */
+  .editor-panel > .header { background: var(--cur-bg-side) !important; }
+  /* the script name becomes an "open file" tab; the header is a flex row */
+  .editor-panel > .header > span:first-child {
+    flex: 0 1 auto !important; height: auto !important; display: flex; align-items: center;
+    margin: -4px 0 -3px -4px; padding: 0 14px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    color: var(--cur-fg-strong); background: var(--cur-bg); font-weight: 400;
+    box-shadow: inset 0 1px 0 var(--cur-accent); border-right: 1px solid var(--cur-border);
+  }
+  .editor-panel > .header > div { margin-left: auto; }
+  .editor-panel > .header .goog-button,
+  .editor-panel > .header .goog-flat-menu-button {
+    background: transparent !important; background-image: none !important;
+    border: 1px solid transparent !important; border-radius: var(--cur-radius-sm) !important;
+    color: var(--cur-fg) !important; box-shadow: none !important; font-weight: 400 !important;
+  }
+  .editor-panel > .header .goog-button:hover,
+  .editor-panel > .header .goog-flat-menu-button:hover,
+  .editor-panel > .header .goog-flat-menu-button-open {
+    background: var(--cur-bg-hover) !important; color: var(--cur-fg-strong) !important;
+  }
+  .editor-panel > .header .run-button {
+    background: var(--cur-accent) !important; color: #fff !important; border-color: var(--cur-accent) !important;
+  }
+  .editor-panel > .header .run-button:hover { background: var(--cur-accent-hover) !important; }
+  .editor-panel > .header .goog-button-disabled,
+  .editor-panel > .header .goog-flat-menu-button-disabled { color: var(--cur-fg-subtle) !important; background: transparent !important; }
+  .goog-flat-menu-button-dropdown { border-color: var(--cur-fg-muted) transparent !important; }
+  /* Google's black material PNG icons */
+  img[src*="_black_"], img[src*="black_24dp"], img[src*="black_18dp"] { filter: invert(.8); }
+
+  /* ---------- Ace editor ---------- */
+  .ace_editor, .ace_editor * { font-family: var(--cur-font-code) !important; }
+  .ace_editor {
+    font-size: ${CONFIG.editorFontSize} !important; line-height: ${CONFIG.editorLineHeight} !important;
+    background: var(--cur-bg) !important; color: var(--cur-syn-text) !important;
+    font-variant-ligatures: contextual;
+  }
+  .ace_editor .ace_scroller, .ace_editor .ace_content { background: var(--cur-bg) !important; }
+  .ace_editor .ace_gutter {
+    background: var(--cur-bg) !important; color: #6e7681 !important; border-right: 0 !important;
+  }
+  .ace_editor .ace_gutter-active-line { background: transparent !important; color: var(--cur-fg-strong) !important; }
+  .ace_editor .ace_gutter-cell.ace_error { background-image: none !important; color: var(--cur-error) !important; }
+  .ace_editor .ace_gutter-cell.ace_warning { background-image: none !important; color: var(--cur-warning) !important; }
+  .ace_editor .ace_gutter-cell.ace_error::before { content: '●'; position: absolute; left: 4px; color: var(--cur-error); }
+  .ace_editor .ace_print-margin { background: var(--cur-border) !important; width: 1px !important; }
+  .ace_editor .ace_cursor { color: #fff !important; border-left-color: #fff !important; }
+  .ace_editor .ace_marker-layer .ace_active-line { background: #1f1f1f !important; }
+  .ace_editor .ace_marker-layer .ace_selection { background: var(--cur-selection) !important; }
+  .ace_editor .ace_marker-layer .ace_selected-word { background: rgba(255,255,255,.08) !important; border: 1px solid rgba(255,255,255,.18) !important; }
+  .ace_editor .ace_marker-layer .ace_bracket { margin: 0 !important; border: 1px solid #6b6b6b !important; background: rgba(255,255,255,.04); }
+  .ace_editor .ace_marker-layer .ace_step { background: var(--cur-warning-soft) !important; }
+  .ace_editor .ace_indent-guide { background: none !important; box-shadow: inset 1px 0 0 #2a2a2a; }
+  .ace_editor .ace_indent-guide-active { box-shadow: inset 1px 0 0 #4b4b4b; }
+  .ace_editor .ace_invisible { color: #3b3b3b !important; }
+  .ace_editor .ace_fold { background: var(--cur-bg-active) !important; border-color: var(--cur-fg-muted) !important; }
+  .ace_editor .ace_fold-widget { filter: invert(1); opacity: .5; }
+  .ace_editor .trace-error.depth-0 { background: var(--cur-error-soft) !important; }
+
+  /* syntax tokens (GEE marks these !important, hence the extra specificity) */
+  .ace_editor .ace_line .ace_comment { color: var(--cur-syn-comment) !important; font-style: italic; }
+  .ace_editor .ace_line .ace_keyword,
+  .ace_editor .ace_line .ace_storage { color: var(--cur-syn-keyword) !important; font-weight: 400 !important; }
+  .ace_editor .ace_line .ace_keyword.ace_operator { color: var(--cur-syn-text) !important; }
+  .ace_editor .ace_line .ace_string { color: var(--cur-syn-string) !important; }
+  .ace_editor .ace_line .ace_string.ace_regexp { color: var(--cur-syn-constant) !important; }
+  .ace_editor .ace_line .ace_constant.ace_numeric { color: var(--cur-syn-number) !important; }
+  .ace_editor .ace_line .ace_constant.ace_language,
+  .ace_editor .ace_line .ace_variable.ace_language { color: var(--cur-syn-constant) !important; font-weight: 400 !important; }
+  .ace_editor .ace_line .ace_support.ace_function,
+  .ace_editor .ace_line .ace_entity.ace_name.ace_function,
+  .ace_editor .ace_line .ace_ee_instance { color: var(--cur-syn-function) !important; }
+  .ace_editor .ace_line .ace_ee_static { color: var(--cur-syn-type) !important; }
+  .ace_editor .ace_line .ace_ee_constructor { color: var(--cur-syn-type) !important; font-weight: 400 !important; }
+  .ace_editor .ace_line .ace_ee_sync_xhr { color: var(--cur-error) !important; font-weight: 400 !important; text-decoration: underline wavy; }
+  .ace_editor .ace_line .ace_variable.ace_parameter { color: #f8c762 !important; }
+  .ace_editor .ace_line .ace_support.ace_constant,
+  .ace_editor .ace_line .ace_support.ace_type,
+  .ace_editor .ace_line .ace_support.ace_class { color: var(--cur-syn-type) !important; }
+  .ace_editor .ace_line .ace_identifier { color: var(--cur-syn-text) !important; }
+  .ace_editor .ace_line .ace_paren,
+  .ace_editor .ace_line .ace_punctuation { color: var(--cur-syn-punct) !important; }
+  .ace_editor .ace_line .ace_invalid { color: var(--cur-error) !important; background: none !important; }
+  .ace_editor.enable-suggestions .stan-underline.stan-highlighted { background: rgba(255,255,255,.06) !important; border-bottom-color: var(--cur-accent) !important; }
+  .editor-callout-highlight { background: var(--cur-warning-soft) !important; }
+
+  /* autocomplete + inline docs */
+  .editor-suggest-menu.goog-menu, .ace_autocomplete {
+    background: var(--cur-bg-elev) !important; border: 1px solid var(--cur-border-strong) !important;
+    border-radius: var(--cur-radius) !important; box-shadow: var(--cur-shadow) !important; color: var(--cur-fg) !important;
+  }
+  .editor-suggest-menu .goog-menuitem-highlight, .editor-suggest-menu .goog-menuitem-hover { background: var(--cur-accent-soft) !important; }
+  .editor-suggest-doc, .docs-list-popup {
+    background: var(--cur-bg-elev) !important; color: var(--cur-fg) !important;
+    border: 1px solid var(--cur-border-strong) !important; border-radius: var(--cur-radius) !important; box-shadow: var(--cur-shadow) !important;
+  }
+
+  /* ---------- left sidebar: scripts / assets trees (Cursor explorer style) ---------- */
+  .tree-manager, .repo-manager, .asset-manager {
+    color: var(--cur-fg); background: var(--cur-bg-side); font-size: ${CONFIG.uiFontSize};
+    --cur-indent-guide: #262626;
+  }
+  .tree-manager:hover { --cur-indent-guide: #383838; }
+  /* rows: 22px, rounded hover, no bold */
+  .tree-manager .zippy > .header, .tree-manager ee-zippy > [slot="header"], .tree-manager .tree-file {
+    min-height: 22px; line-height: 22px !important; border-radius: var(--cur-radius-sm);
+    font-weight: 400 !important; cursor: pointer; position: relative;
+  }
+  .tree-manager .tree-file { padding-left: 4px; }
+  .tree-manager drag-and-drop { display: inline-flex !important; align-items: center; gap: 6px; vertical-align: top; }
+  .tree-manager .tree-file iron-icon { flex: none; margin: 0 !important; }
+  .tree-manager .tree-item-name { color: var(--cur-fg); }
+  .tree-manager .tree-file.tree-item-selected .tree-item-name { color: var(--cur-fg-strong); }
+  /* vertical indent guides, aligned with the parent's chevron */
+  .tree-manager .zippy > .body, .tree-manager ee-zippy > [slot="body"] {
+    background: linear-gradient(var(--cur-indent-guide), var(--cur-indent-guide)) no-repeat 8px 0 / 1px 100%;
+    transition: background-color .2s;
+  }
+  .tree-manager .repo-list > ee-zippy > [slot="body"] { background: none; }
+  /* row actions (history, share, rename...): quiet until hovered */
+  .tree-manager .button {
+    background-color: transparent !important; border-radius: var(--cur-radius-sm) !important;
+    opacity: .55; transition: opacity .12s, background-color .12s;
+  }
+  .tree-manager .button:hover { opacity: 1; background-color: var(--cur-bg-active) !important; }
+  .tree-manager .top-elements input.search, .tree-manager input.search {
+    background: var(--cur-bg-elev) !important; color: var(--cur-fg) !important;
+    border: 1px solid var(--cur-border-strong) !important; border-radius: var(--cur-radius-sm) !important;
+    box-shadow: none !important; outline: none;
+  }
+  .tree-manager input.search:focus { border-color: var(--cur-accent) !important; }
+  .tree-manager .header, .tree-manager .tree-item { color: var(--cur-fg); font-weight: 400 !important; }
+  .tree-manager .repo-list > ee-zippy > .header, .asset-manager .project-list > .title {
+    text-transform: uppercase; font-size: 11px !important; letter-spacing: .06em; color: var(--cur-fg-muted) !important; font-weight: 600 !important;
+  }
+  .tree-manager .count-label { color: var(--cur-fg-subtle); font-weight: 400; }
+  .tree-manager .tree-file:hover, .tree-manager .zippy > .header:hover, .zippy > .header:hover,
+  ee-zippy > .header:hover { background: var(--cur-bg-hover) !important; }
+  .tree-manager .tree-file.tree-item-selected {
+    background: #2a2d2e !important; box-shadow: inset 0 0 0 1px rgba(34, 141, 242, .55);
+  }
+  .tree-manager .message, .tree-manager .loading, .tree-manager .tree.filtered-empty { color: var(--cur-fg-subtle); font-style: italic; }
+  .tree-manager .tree-drag-target { background: var(--cur-accent-soft) !important; }
+  .asset-manager .project-list .title { color: var(--cur-fg-muted); }
+  .asset-manager .tree-list.selected > .zippy > .header .tree-item-name { color: var(--cur-accent); }
+  .asset-manager .tree .notification-button { background: var(--cur-bg-elev) !important; }
+
+  /* ---------- docs ---------- */
+  ee-docs-list, .docs-list { color: var(--cur-fg); }
+
+  /* ---------- console / inspector (slotted light DOM) ---------- */
+  ee-console, .inspect-panel, .console { color: var(--cur-fg); font-family: var(--cur-font-code) !important; font-size: 12px; }
+  ee-console-log { border-bottom: 1px solid var(--cur-border); }
+  .explorer { color: var(--cur-fg); }
+  .explorer .label, .inspect-panel .label { color: var(--cur-syn-property) !important; }
+  .explorer .json-switch { color: var(--cur-fg-subtle) !important; }
+  .explorer .json-switch:hover { color: var(--cur-fg-strong) !important; background: var(--cur-bg-hover) !important; }
+  .explorer.loading { color: var(--cur-fg-muted); }
+  ee-console-log .explorer.error, .explorer.error { color: var(--cur-fg) !important; }
+  .explorer.error .body .error-frame .highlight:hover { background: rgba(255,255,255,.08) !important; }
+  .console .error { background: var(--cur-error-soft) !important; color: var(--cur-error) !important; border-left: 2px solid var(--cur-error); }
+  .console .warning { color: var(--cur-warning) !important; }
+  .console .link, .console .feedback-link { color: var(--cur-accent) !important; }
+  .console > .divider, ee-console hr { border-color: var(--cur-border) !important; }
+  pre { background: var(--cur-bg); color: var(--cur-fg); border: 1px solid var(--cur-border); border-radius: var(--cur-radius-sm); }
+
+  /* ---------- menus ---------- */
+  .goog-menu, .goog-menu-vertical {
+    background: var(--cur-bg-elev) !important; background-image: none !important;
+    border: 1px solid var(--cur-border-strong) !important; border-radius: var(--cur-radius) !important;
+    box-shadow: var(--cur-shadow) !important; padding: 4px !important;
+  }
+  .goog-menuitem, .goog-tristatemenuitem, .goog-filterobsmenuitem,
+  .goog-menuitem .goog-menuitem-content, .goog-option-selected .goog-menuitem-content {
+    color: var(--cur-fg) !important; background-image: none !important;
+  }
+  .goog-menuitem-highlight, .goog-menuitem-hover {
+    background: var(--cur-accent-soft) !important; border-color: transparent !important; border-radius: var(--cur-radius-sm);
+  }
+  .goog-menuitem-highlight .goog-menuitem-content, .goog-menuitem-hover .goog-menuitem-content { color: var(--cur-fg-strong) !important; }
+  .goog-menuitem-disabled .goog-menuitem-content { color: var(--cur-fg-subtle) !important; }
+  .goog-menuitem-accel, .goog-menuitem-mnemonic-separator { color: var(--cur-fg-muted) !important; }
+  .goog-menuseparator { border-top-color: var(--cur-border) !important; }
+  .goog-menuitem-checkbox, .goog-menuitem-icon, .goog-option-selected .goog-menuitem-checkbox { filter: invert(.85); }
+  .cloud-project-selector .project-list.material-list .goog-menu-filter,
+  .cloud-project-selector .project-list.material-list .goog-menu-filter input {
+    background: var(--cur-bg-elev) !important; color: var(--cur-fg) !important; border-color: var(--cur-border) !important;
+  }
+
+  /* ---------- dialogs, bubbles, tooltips ---------- */
+  .modal-dialog, .goog-modalpopup {
+    background: var(--cur-bg-elev) !important; color: var(--cur-fg) !important;
+    border: 1px solid var(--cur-border-strong) !important; border-radius: 10px !important; box-shadow: var(--cur-shadow) !important;
+  }
+  .modal-dialog-title, .modal-dialog-content { background: transparent !important; color: var(--cur-fg) !important; }
+  .modal-dialog-title-close { filter: invert(.8); }
+  .modal-dialog-bg, .goog-modalpopup-bg { background: #000 !important; opacity: .55 !important; }
+  .modal-dialog-buttons button, .jfk-button-standard, .jfk-button-contrast, .jfk-button-mini {
+    background: var(--cur-bg-hover) !important; background-image: none !important; color: var(--cur-fg) !important;
+    border: 1px solid var(--cur-border-strong) !important; border-radius: var(--cur-radius-sm) !important; box-shadow: none !important;
+  }
+  .modal-dialog-buttons button:hover, .jfk-button-standard.jfk-button-hover, .jfk-button-contrast.jfk-button-hover,
+  .jfk-button-mini.jfk-button-hover { background: #333 !important; color: var(--cur-fg-strong) !important; }
+  .modal-dialog-buttons .goog-buttonset-action, .jfk-button-action, .jfk-button-primary, .jfk-button-default {
+    background: var(--cur-accent) !important; background-image: none !important; color: #fff !important;
+    border: 1px solid var(--cur-accent) !important; border-radius: var(--cur-radius-sm) !important; box-shadow: none !important;
+  }
+  .modal-dialog-buttons .goog-buttonset-action:hover, .jfk-button-action.jfk-button-hover { background: var(--cur-accent-hover) !important; }
+  .modal-dialog-buttons button[disabled], .jfk-button-disabled { opacity: .45; }
+  .modal-dialog-content .error-message { color: var(--cur-error) !important; }
+  .jfk-bubble { background: var(--cur-bg-elev) !important; color: var(--cur-fg) !important; border-color: var(--cur-border-strong) !important; box-shadow: var(--cur-shadow) !important; }
+  .jfk-bubble-arrow .jfk-bubble-arrowimplafter { border-color: var(--cur-bg-elev) transparent !important; }
+  .jfk-bubble-arrow .jfk-bubble-arrowimplbefore { border-color: var(--cur-border-strong) transparent !important; }
+  .jfk-bubble-closebtn { filter: invert(.8); }
+  .jfk-tooltip, .goog-tooltip {
+    background: #252526 !important; color: var(--cur-fg) !important; border: 1px solid var(--cur-border-strong) !important;
+    border-radius: var(--cur-radius-sm) !important; box-shadow: var(--cur-shadow) !important;
+  }
+  .jfk-tooltip-arrow .jfk-tooltip-arrowimplafter { border-color: #252526 transparent !important; }
+  .jfk-tooltip-arrow .jfk-tooltip-arrowimplbefore { border-color: var(--cur-border-strong) transparent !important; }
+  .jfk-butterBar-info, .jfk-butterBar-promo { background: var(--cur-bg-elev) !important; color: var(--cur-fg) !important; border-color: var(--cur-border-strong) !important; }
+
+  /* ---------- form controls (dialogs + ui.* widgets) ---------- */
+  .jfk-textinput, .env-text-box, input[type=text], input[type=search], input[type=number], textarea, select {
+    background: var(--cur-bg-elev) !important; color: var(--cur-fg) !important;
+    border: 1px solid var(--cur-border-strong) !important; border-radius: var(--cur-radius-sm) !important; box-shadow: none !important;
+  }
+  .jfk-textinput:focus, input:focus, textarea:focus { border-color: var(--cur-accent) !important; outline: none !important; }
+  input::placeholder, textarea::placeholder { color: var(--cur-fg-subtle) !important; }
+  .goog-flat-menu-button, .jfk-select {
+    background: var(--cur-bg-elev) !important; background-image: none !important; color: var(--cur-fg) !important;
+    border: 1px solid var(--cur-border-strong) !important; border-radius: var(--cur-radius-sm) !important; box-shadow: none !important;
+  }
+  .goog-flat-menu-button-hover, .goog-flat-menu-button-open { background: var(--cur-bg-hover) !important; }
+  .goog-flat-menu-button-focused { border-color: var(--cur-accent) !important; }
+  .jfk-checkbox { background: var(--cur-bg-elev) !important; border: 1px solid var(--cur-border-strong) !important; border-radius: 3px !important; }
+  .jfk-checkbox-checked { background: var(--cur-accent) !important; border-color: var(--cur-accent) !important; }
+  .jfk-checkbox-checked .jfk-checkbox-checkmark { filter: brightness(0) invert(1); }
+  .jfk-radiobutton-radio { background: var(--cur-bg-elev) !important; border-color: var(--cur-border-strong) !important; }
+  .jfk-radiobutton-checked .jfk-radiobutton-radio::after { background: var(--cur-accent) !important; border-color: var(--cur-accent) !important; }
+  .goog-slider-scale, .goog-slider-horizontal .goog-slider-scale { background: var(--cur-border-strong) !important; border-color: var(--cur-border-strong) !important; }
+  .goog-slider-thumb {
+    background: var(--cur-fg) !important; border: 0 !important; border-radius: 50% !important; box-shadow: 0 0 0 3px var(--cur-accent-soft) !important;
+  }
+  .jfk-slideToggle { background: var(--cur-bg-hover) !important; border-color: var(--cur-border-strong) !important; color: var(--cur-fg-muted) !important; }
+  .jfk-slideToggle-on { background: var(--cur-accent) !important; color: #fff !important; }
+  .jfk-slideToggle-thumb { background: var(--cur-fg) !important; border-color: transparent !important; }
+
+  /* ---------- ui.* widgets (apps & map panels) ----------
+     GEE writes "background-color: white" inline on every widget by default; only that
+     default is replaced, so colours set in user code (legends, swatches) survive. */
+  .ui-root, .ui-root > .ui-panel { background: var(--cur-bg) !important; color: var(--cur-fg); }
+  .ui-widget[style*="background-color: white"],
+  .ui-widget[style*="background-color: rgb(255, 255, 255)"],
+  .ui-widget[style*="background-color: #fff"],
+  .ui-widget[style*="background-color: rgba(255, 255, 255"] { background-color: var(--cur-bg-elev) !important; }
+  /* floating map panels: glassy cards */
+  .ui-panel.positioned-in-map, .ui-widget.positioned-in-map {
+    border: 1px solid rgba(255,255,255,.08); border-radius: 10px !important;
+    box-shadow: 0 10px 30px rgba(0,0,0,.45), 0 1px 0 rgba(255,255,255,.04) inset !important;
+  }
+  .ui-panel.positioned-in-map[style*="background-color: white"],
+  .ui-panel.positioned-in-map[style*="background-color: rgb(255, 255, 255)"] {
+    background-color: rgba(27, 27, 27, .88) !important; backdrop-filter: blur(12px) saturate(1.2);
+  }
+  /* children of a glassy panel inherit its surface instead of painting their own */
+  .ui-panel.positioned-in-map .ui-widget[style*="background-color: white"],
+  .ui-panel.positioned-in-map .ui-widget[style*="background-color: rgb(255, 255, 255)"] { background-color: transparent !important; }
+
+  .ui-widget { color: var(--cur-fg); font-family: var(--cur-font-ui) !important; font-size: 13px; letter-spacing: -.005em; }
+  .ui-label a.label { color: inherit; line-height: 1.45; }
+  .ui-label a[href] { color: var(--cur-accent) !important; text-decoration: none; }
+  .ui-label a[href]:hover { text-decoration: underline; }
+
+  /* buttons */
+  .ui-button .jfk-button {
+    height: 28px !important; line-height: 26px !important; padding: 0 12px !important; min-width: 0 !important;
+    font: 500 13px/26px var(--cur-font-ui) !important; letter-spacing: 0 !important;
+    background: #2a2a2a !important; color: var(--cur-fg-strong) !important; box-shadow: none !important;
+    border: 1px solid #3a3a3a !important; border-radius: var(--cur-radius) !important;
+    transition: background .12s, border-color .12s;
+  }
+  .ui-button .jfk-button.jfk-button-hover { background: #333 !important; border-color: #4a4a4a !important; }
+  .ui-button .jfk-button:active, .ui-button .jfk-button.jfk-button-checked { background: #3a3a3a !important; }
+  .ui-button .jfk-button:focus { outline: 2px solid var(--cur-accent-soft) !important; outline-offset: 1px; border-color: var(--cur-accent) !important; }
+  .ui-button .jfk-button.jfk-button-disabled { opacity: .45; }
+  .ui-button .jfk-button.image-button { background: transparent !important; border: 0 !important; height: auto !important; padding: 0 !important; }
+
+  /* select */
+  .ui-select .jfk-select {
+    height: 28px !important; line-height: 26px !important; padding: 0 28px 0 10px !important;
+    font: 400 13px/26px var(--cur-font-ui) !important; border-radius: var(--cur-radius) !important;
+    background: #2a2a2a !important; border: 1px solid #3a3a3a !important; color: var(--cur-fg-strong) !important;
+  }
+  .ui-select .jfk-select.goog-flat-menu-button-hover { background: #333 !important; border-color: #4a4a4a !important; }
+  .ui-select .jfk-select.goog-flat-menu-button-open { border-color: var(--cur-accent) !important; }
+  .ui-select .goog-flat-menu-button-caption { font: inherit !important; line-height: 26px !important; top: 0 !important; background: none !important; }
+  .ui-select .goog-flat-menu-button-dropdown {
+    border: 0 !important; width: 14px !important; height: 14px !important; top: 50% !important; right: 8px !important; left: auto !important;
+    margin-top: -7px !important; background: var(--cur-fg-muted) !important; ${maskCss('chevron-down', '14px')}
+  }
+
+  /* textbox */
+  .ui-textbox .jfk-textinput {
+    height: 28px !important; padding: 0 10px !important; font: 400 13px var(--cur-font-ui) !important;
+    background: #1b1b1b !important; border: 1px solid #3a3a3a !important; border-radius: var(--cur-radius) !important;
+    color: var(--cur-fg-strong) !important; box-sizing: border-box;
+  }
+  .ui-textbox .jfk-textinput:hover { border-color: #4a4a4a !important; }
+  .ui-textbox .jfk-textinput:focus { border-color: var(--cur-accent) !important; box-shadow: 0 0 0 3px var(--cur-accent-soft) !important; }
+
+  /* checkbox */
+  .ui-checkbox { display: flex; align-items: center; gap: 8px; }
+  .ui-checkbox .jfk-checkbox {
+    width: 16px !important; height: 16px !important; margin: 0 !important; border-radius: 4px !important;
+    background: #1b1b1b !important; border: 1px solid #4a4a4a !important; box-sizing: border-box; flex: none;
+    position: relative !important;
+  }
+  .ui-checkbox .jfk-checkbox-checked { background: var(--cur-accent) !important; border-color: var(--cur-accent) !important; }
+  .ui-checkbox .jfk-checkbox-checkmark { display: none !important; }
+  .ui-checkbox .jfk-checkbox-checked::after {
+    content: ''; position: absolute; inset: 1px; background: #fff; ${maskCss('check', '12px')}
+  }
+  .ui-checkbox .label { font-size: 13px; color: var(--cur-fg); cursor: pointer; }
+
+  /* slider */
+  .ui-slider .goog-slider-scale {
+    border: 0 !important; height: 4px !important; top: 7px !important; border-radius: 4px; background: #3a3a3a !important;
+  }
+  .ui-slider .goog-slider-thumb {
+    width: 14px !important; height: 14px !important; top: 2px !important; margin-left: 1px;
+    background: #fff !important; border-radius: 50% !important; cursor: grab;
+    box-shadow: 0 0 0 3px rgba(34, 141, 242, .35), 0 1px 3px rgba(0,0,0,.5) !important;
+  }
+  .ui-slider .goog-slider-thumb:hover { box-shadow: 0 0 0 5px rgba(34, 141, 242, .35), 0 1px 3px rgba(0,0,0,.5) !important; }
+  .ui-slider .ui-slider-label, .ee-labeled-slider-label {
+    color: var(--cur-fg-muted) !important; font: 500 12px/18px var(--cur-font-code) !important; font-variant-numeric: tabular-nums;
+  }
+  .ui-slider .goog-slider-disabled .ui-slider-label { color: var(--cur-fg-subtle) !important; }
+  .ui-chart, .ui-chart .chart-table-header { color: var(--cur-fg); }
+  .ui-chart .chart-table-header { background: var(--cur-bg-elev) !important; border-color: var(--cur-border) !important; }
+  .ui-chart.loading::before, .ui-thumbnail.loading::before { color: var(--cur-fg-muted) !important; }
+  .ui-chart.loaded .pop-out-icon { filter: invert(.85); }
+  .ui-split-panel.wipe > .goog-splitpane > .goog-splitpane-handle { box-shadow: none !important; background: var(--cur-accent) !important; }
+
+  /* date slider */
+  .ee-time-slider .track, .ee-time-slider .valid-period { background-color: var(--cur-bg-hover) !important; border-color: var(--cur-border) !important; }
+  .ee-time-slider .valid-period-selected { background-color: var(--cur-accent) !important; box-shadow: none !important; }
+  .ee-time-slider .goog-timeslider-value-thumb { background: var(--cur-bg-elev) !important; color: var(--cur-fg) !important; border-color: var(--cur-border-strong) !important; }
+  .ee-time-slider .date-label, .ee-time-slider .readout, .ee-time-slider .major-label { color: var(--cur-fg-muted) !important; }
+  .ee-time-slider .jfk-button { color: var(--cur-fg) !important; }
+
+  /* charts drawn by Google Visualization (SVG) */
+  /* only Google Charts' default colours are remapped, user-set series colours survive */
+  .ui-chart svg rect[fill="#ffffff"], .ui-chart svg rect[fill="white"] { fill: transparent; }
+  .ui-chart svg rect[fill="#cccccc"] { fill: #333333; }
+  .ui-chart svg rect[fill="#ebebeb"] { fill: #262626; }
+  .ui-chart svg rect[fill="#333333"] { fill: #6b6b6b; }
+  .ui-chart svg text[fill="#222222"], .ui-chart svg text[fill="#000000"] { fill: var(--cur-fg); }
+  .ui-chart svg text[fill="#444444"], .ui-chart svg text[fill="#5c5c5c"], .ui-chart svg text[fill="#757575"] { fill: var(--cur-fg-muted); }
+  .ui-chart svg path[stroke="#ffffff"] { stroke: var(--cur-bg-elev); }
+  .google-visualization-table-table { background: var(--cur-bg-elev) !important; color: var(--cur-fg) !important; }
+  .google-visualization-table-tr-head, .google-visualization-table-th { background: var(--cur-bg-hover) !important; color: var(--cur-fg) !important; border-color: var(--cur-border) !important; background-image: none !important; }
+  .google-visualization-table-tr-even, .google-visualization-table-tr-odd { background: var(--cur-bg-elev) !important; }
+  .google-visualization-table-tr-over td { background: var(--cur-bg-hover) !important; }
+  .google-visualization-table-td { border-color: var(--cur-border) !important; }
+  .google-visualization-table-div-page { background: var(--cur-bg-elev) !important; }
+  .google-visualization-tooltip { background: var(--cur-bg-elev) !important; color: var(--cur-fg) !important; border-color: var(--cur-border-strong) !important; }
+
+  /* ---------- map chrome (tiles are left untouched) ---------- */
+  .map-control-list .inner, .map-control-list .title, .map-control-list .layers-list {
+    background: var(--cur-bg-elev) !important; color: var(--cur-fg) !important;
+  }
+  .map-control-list .title { border-color: var(--cur-border) !important; }
+  .map-control-list.expanded .title, .map-control-list:hover .title { background: var(--cur-bg-hover) !important; color: var(--cur-fg-strong) !important; }
+  .map-control-list .layer { color: var(--cur-fg); }
+  .map-control-list .layer:hover { background: var(--cur-bg-hover) !important; }
+  .map-control-list .layer .summary { color: var(--cur-success) !important; }
+  .map-control-list .layer.error { background: var(--cur-error-soft) !important; }
+  .map-control-list .layer .name { color: var(--cur-fg); }
+  .map-control-list .map-control-checkbox-img { filter: invert(.85); }
+  .map-control-list .edit-button, .map-control-list .pin-checkbox-icon { filter: invert(.8); }
+  .map-control-list .create-button { color: var(--cur-accent) !important; }
+  .map-control-list .layer .map-control-checkbox-outer-wrapper,
+  .map-control-list .title .map-control-checkbox-outer-wrapper { background: var(--cur-bg-elev) !important; border-color: var(--cur-border-strong) !important; }
+  .ee-visualizer, .ee-visualizer .vis-overlay { background: var(--cur-bg-elev) !important; color: var(--cur-fg) !important; }
+  .ee-palette .swatch { border-color: var(--cur-border-strong) !important; }
+  .map-manager > div { background-color: var(--cur-bg) !important; }
+  .gm-style .gm-style-mtc > button, .gm-style button.gm-control-active, .gm-style .gm-svpc,
+  .gm-style .gmnoprint > div > button, .ee-drawing-tools, .gm-style .gm-fullscreen-control {
+    background-color: var(--cur-bg-elev) !important; color: var(--cur-fg) !important;
+  }
+  .gm-style .gm-style-mtc > button[aria-checked="true"], .gm-style .gm-style-mtc > button[aria-pressed="true"] { color: var(--cur-fg-strong) !important; }
+  .gm-style button.gm-control-active > img, .gm-style .gm-fullscreen-control > img { filter: invert(.85); }
+  .gm-style .gm-style-mtc ul { background: var(--cur-bg-elev) !important; }
+  .gm-style .gm-style-mtc ul li { background: var(--cur-bg-elev) !important; color: var(--cur-fg) !important; }
+
+  /* ---------- search results (legacy markup) ---------- */
+  .ee-search .search-results, .ee-search .featured-results { background: var(--cur-bg-elev) !important; border-color: var(--cur-border-strong) !important; box-shadow: var(--cur-shadow) !important; }
+  .ee-search .search-heading, .ee-search .featured-results-heading { background: transparent !important; color: var(--cur-fg-subtle) !important; }
+  .ee-search .search-result, .ee-search .search-result-primary { color: var(--cur-fg) !important; }
+  .ee-search .search-result-secondary { color: var(--cur-fg-muted) !important; }
+  .ee-search .search-result:hover, .ee-search .search-result:focus { background: var(--cur-accent-soft) !important; }
+
+  /* ---------- misc ---------- */
+  .env-list > .body, .env-list > .header { background: var(--cur-bg) !important; color: var(--cur-fg); }
+  .env-list > .env-gutter { background: var(--cur-bg) !important; }
+  .env-entry-prefix { color: var(--cur-syn-keyword) !important; }
+  .env-entry-button, .env-text-button { background: var(--cur-fg-subtle) !important; }
+  .env-entry:hover .env-entry-button, .env-text-button:hover { background: var(--cur-accent) !important; }
+  .notification, .notification-panel .notification { background: var(--cur-bg-elev); color: var(--cur-fg); border: 1px solid var(--cur-border-strong); border-radius: var(--cur-radius); }
+  .ee-assetlist-item-metadata { color: var(--cur-fg-muted) !important; }
+  `;
+
+  // ---------------------------------------------------------------------------
+  // Shadow-DOM CSS — one shared sheet, scoped per component with :host(<tag>)
+  // ---------------------------------------------------------------------------
+  const SHADOW_CSS = `
+  /* NB: never set font-family on a bare :host — icon components (mwc-icon, iron-icon)
+     rely on it for their ligature fonts. Fonts inherit from <body> anyway. */
+  img[src*="_black_"], img[src*="black_24dp"], img[src*="black_18dp"] { filter: invert(.8); }
+  ${IRON_ICON_CSS}
+  ${IRON_ICON_HIDE_CSS}
+  ${CHEVRON_CSS}
+  :host(ee-zippy) .zippy > ::slotted([slot="header"]:hover) { border-radius: var(--cur-radius-sm) !important; }
+
+  /* toolbar gear: hide the PNG, draw a line icon */
+  :host(settings-menu) img.settings-icon {
+    object-position: -9999px 0; width: 16px; height: 16px; filter: none !important;
+    background-color: var(--cur-fg-muted); ${maskCss('settings')}
+  }
+  :host(settings-menu) .settings-menu-button:hover img.settings-icon { background-color: var(--cur-fg-strong); }
+  /* title bar: light/dark toggle (a Material Icons ligature) becomes a line icon */
+  :host(user-box) #toogleModeButton {
+    font-size: 0 !important; width: 18px; height: 18px; padding: 0 !important; margin: 0 6px;
+    display: inline-block; vertical-align: middle !important;
+    background-color: var(--cur-fg-muted); ${maskCss('sun-moon', '18px')}
+  }
+  :host(user-box) iron-icon[icon="icons:help"], :host(user-box) iron-icon[icon="icons:feedback"],
+  :host(ee-icon) iron-icon[icon="icons:help"], :host(ee-icon) iron-icon[icon="icons:feedback"] {
+    width: 18px !important; height: 18px !important; ${maskCss('help', '18px')}
+  }
+  :host(ee-icon) iron-icon[icon="icons:feedback"] { ${maskCss('feedback', '18px')} }
+  :host(ee-refresh-button) iron-icon { color: var(--cur-fg-muted); }
+  :host(ee-refresh-button) ee-button:hover iron-icon { color: var(--cur-fg-strong); }
+
+  /* panel tab strips: Scripts/Docs/Assets/AI and Inspector/Console/Tasks/Ask */
+  :host(ee-tab-panel) .header {
+    background: var(--cur-bg-side) !important; border-bottom: 1px solid var(--cur-border);
+    padding-left: 6px !important; display: flex; align-items: stretch; gap: 2px;
+  }
+  :host(ee-tab-panel) .header button {
+    background: transparent !important; color: var(--cur-fg-muted) !important;
+    border: 0 !important; border-bottom: 1px solid transparent !important; border-radius: 0 !important;
+    margin: 0 !important; padding: 4px 8px !important;
+    font: 500 11px/14px var(--cur-font-ui) !important; text-transform: uppercase; letter-spacing: .04em;
+    cursor: pointer; transition: color .12s;
+  }
+  :host(ee-tab-panel) .header button:hover { color: var(--cur-fg) !important; }
+  :host(ee-tab-panel) .header button.selected {
+    color: var(--cur-fg-strong) !important; border-bottom-color: var(--cur-fg-strong) !important;
+  }
+  :host(ee-tab-panel) .header button.selected .tab-icon,
+  :host(ee-tab-panel) .header button .tab-icon { color: inherit !important; }
+  :host(ee-tab-panel) .header button.highlight,
+  :host(ee-tab-panel) .header button.error { color: var(--cur-warning) !important; }
+  :host(ee-tab-panel) .header button.error.selected { border-bottom-color: var(--cur-warning) !important; }
+  :host(ee-tab-panel) .header button.processing { background: transparent !important; color: var(--cur-accent) !important; animation: none; }
+  /* the activity rail drives these panels: their own tab strips go away */
+  :host(ee-tab-panel[cur-railed]) .header { display: none !important; }
+  :host(ee-tab) .wrapper, :host(ee-tab) .tab { background: var(--cur-bg-side); color: var(--cur-fg); }
+
+  /* title-bar search: compact "command centre" */
+  :host(ee-search-box) .search-field {
+    background: var(--cur-bg-elev) !important; border: 1px solid var(--cur-border-strong) !important;
+    border-radius: 8px !important; box-shadow: none !important; height: 30px !important;
+    display: flex; align-items: center; box-sizing: border-box;
+  }
+  :host(ee-search-box) .search-field:hover { border-color: #4a4a4a !important; }
+  :host(ee-search-box) .search-textbox { height: 28px !important; font-size: 13px !important; font-family: var(--cur-font-ui) !important; }
+  :host(ee-search-box) .search-icon { width: 15px !important; height: 15px !important; margin: 0 6px 0 10px !important; }
+  :host(ee-search-box) .search-field.focus { border-color: var(--cur-accent) !important; }
+  :host(ee-search-box) .search-field.open { border-radius: var(--cur-radius) var(--cur-radius) 0 0 !important; }
+  :host(ee-search-box) .search-textbox { background: transparent !important; color: var(--cur-fg) !important; }
+  :host(ee-search-box) .search-textbox::placeholder { color: var(--cur-fg-subtle); }
+  :host(ee-search-box) .search-icon { color: var(--cur-fg-muted); }
+  :host(ee-search-box) .results-pane {
+    background: var(--cur-bg-elev) !important; border: 1px solid var(--cur-border-strong) !important; border-top: 0 !important;
+    box-shadow: var(--cur-shadow) !important; color: var(--cur-fg);
+  }
+  :host(ee-search-box) .search-source { border-color: var(--cur-border) !important; }
+  :host(ee-search-source) .search-heading { color: var(--cur-fg-subtle) !important; }
+  :host(ee-search-source) .search-result:hover, :host(ee-search-source) .search-result.selected,
+  :host(ee-search-source) .search-result:focus { background: var(--cur-accent-soft) !important; }
+
+  /* user / project box */
+  :host(user-box) .user-box { background: transparent !important; }
+  :host(user-box) .project-label {
+    background: var(--cur-bg-elev) !important; border: 1px solid var(--cur-border-strong); box-shadow: none !important; color: var(--cur-fg);
+  }
+  :host(user-box) .project-label .project-id { color: var(--cur-fg) !important; }
+  :host(user-box) #toogleModeButton, :host(user-box) .material-icons { color: var(--cur-fg-muted) !important; }
+  :host(ee-icon) iron-icon { color: var(--ee-icon-color, var(--cur-fg-muted)); }
+
+  /* paper / mwc primitives */
+  :host(paper-item), :host(paper-item) .paper-item, .paper-item { background: transparent !important; color: var(--cur-fg) !important; }
+  :host(paper-item:hover) { background: var(--cur-accent-soft) !important; }
+  :host(ee-menu-button) paper-item:hover { background: var(--cur-accent-soft) !important; }
+  :host(ee-menu-button) paper-item.divider { border-color: var(--cur-border) !important; }
+  :host(paper-menu-button) .dropdown-content {
+    background: var(--cur-bg-elev) !important; border: 1px solid var(--cur-border-strong); border-radius: var(--cur-radius) !important; box-shadow: var(--cur-shadow) !important;
+  }
+  :host(paper-tooltip) #tooltip { background: #252526 !important; color: var(--cur-fg) !important; border: 1px solid var(--cur-border-strong); border-radius: var(--cur-radius-sm) !important; }
+  :host(paper-button) { border-radius: var(--cur-radius-sm) !important; }
+  :host(ee-button) paper-button { border-radius: var(--cur-radius-sm) !important; }
+  :host(ee-button) paper-button.legacy { box-shadow: none !important; border: 1px solid var(--cur-border-strong); }
+  :host(ee-button) paper-button.action, :host(ee-button) paper-button.menu,
+  :host(ee-button) paper-button.action.legacy, :host(ee-button) paper-button.menu.legacy {
+    background: var(--cur-accent) !important; color: #fff !important; border-color: var(--cur-accent);
+  }
+  :host(ee-button) paper-button:hover { filter: brightness(1.12); }
+  :host(mwc-menu-surface) .mdc-menu-surface { border: 1px solid var(--cur-border-strong); border-radius: var(--cur-radius) !important; box-shadow: var(--cur-shadow) !important; }
+
+  /* zippy (tree headers, console objects) */
+  :host(ee-zippy) .zippy > ::slotted([slot="header"]:hover) { background: var(--cur-bg-hover) !important; }
+
+  /* docs */
+  :host(ee-docs-list) .search {
+    background: var(--cur-bg-elev) !important; color: var(--cur-fg) !important;
+    border: 1px solid var(--cur-border-strong) !important; border-radius: var(--cur-radius-sm) !important; box-shadow: none !important;
+  }
+  :host(ee-docs-list) .search:focus { border-color: var(--cur-accent) !important; }
+  :host(ee-docs-list) { --cur-indent-guide: #262626; }
+  :host(ee-docs-list:hover) { --cur-indent-guide: #383838; }
+  :host(ee-docs-list) .header {
+    font-weight: 400 !important; color: var(--cur-fg); min-height: 22px; line-height: 22px;
+    padding: 0 4px 0 20px !important; border-radius: var(--cur-radius-sm); position: relative;
+  }
+  :host(ee-docs-list) .header:hover { background: var(--cur-bg-hover); }
+  :host(ee-docs-list) ee-zippy > [slot="body"] {
+    background: linear-gradient(var(--cur-indent-guide), var(--cur-indent-guide)) no-repeat 8px 0 / 1px 100%;
+  }
+  :host(ee-node-summary) .docs-method-header {
+    color: var(--cur-fg); font-family: var(--cur-font-code) !important; font-size: 12px;
+    line-height: 22px; border-radius: var(--cur-radius-sm) !important;
+  }
+  :host(ee-node-summary:not([popup])) .docs-method-header:hover { background: var(--cur-bg-hover) !important; }
+  :host(ee-node-summary) .docs-method-header .method-name, :host(ee-node-summary) b { color: var(--cur-syn-function); }
+  :host(ee-node-summary[popup]) .docs-method-header { background: var(--cur-bg-hover) !important; color: var(--cur-fg-strong) !important; }
+  :host(ee-node-summary) .docs-method-header.deprecated { color: var(--cur-error) !important; }
+  :host(ee-node-summary) .docs-method-header.preview { color: var(--cur-syn-type) !important; }
+  :host(ee-node-summary) .highlight { background: rgba(229,192,123,.25) !important; color: var(--cur-fg-strong) !important; }
+  :host(ee-node-summary) table, :host(ee-node-summary) td, :host(ee-node-summary) th { border-color: var(--cur-border) !important; }
+
+  /* console */
+  :host(ee-console) { font-family: var(--cur-font-code) !important; }
+  :host(ee-console) hr, :host(ee-console-log) hr { border-color: var(--cur-border) !important; }
+  :host(ee-console) .intro-message.console-message {
+    background: var(--cur-bg-elev) !important; color: var(--cur-fg) !important;
+    border-left: 2px solid var(--cur-accent) !important; border-radius: var(--cur-radius-sm) !important;
+  }
+  :host(ee-console) .intro-message a { color: var(--cur-accent) !important; }
+  :host(ee-console-log) .message.severity-error, :host(ee-console-log) .message.has-inner-error {
+    background: var(--cur-error-soft) !important; color: var(--cur-fg) !important;
+    border-left: 2px solid var(--cur-error); border-radius: 0 var(--cur-radius-sm) var(--cur-radius-sm) 0 !important;
+  }
+  :host(ee-console-log) .message.severity-warning { background: var(--cur-warning-soft) !important; color: var(--cur-warning) !important; }
+  :host(ee-console-log) .error-text { color: var(--cur-fg) !important; }
+  :host(ee-console-log) .error-label, :host(ee-console-log) .error-icon { color: var(--cur-error) !important; }
+  :host(ee-console-log) .message .cardinality { background: var(--cur-bg-active) !important; color: var(--cur-fg) !important; border-color: transparent !important; }
+  :host(ee-console-log) .ask-gemini-button { background: var(--cur-bg-hover) !important; --mdc-theme-primary: var(--cur-fg); }
+
+  /* tasks */
+  :host(ee-task-pane), :host(ee-remote-task-list) { color: var(--cur-fg); }
+  :host(ee-task-pane) .divider { border-color: var(--cur-border) !important; }
+  :host(ee-task-pane) .section-title, :host(ee-remote-task-list) .section-title,
+  :host(ee-task-pane) .header { color: var(--cur-fg-muted) !important; }
+  :host(ee-task-pane) .task-list-empty, :host(ee-remote-task-list) .task-list-empty,
+  :host(ee-task-pane) .running-time, :host(ee-remote-task-list) .running-time { color: var(--cur-fg-subtle) !important; }
+  :host(ee-task-pane) .task.legacy .content, :host(ee-remote-task-list) .task.legacy .content {
+    background: var(--cur-bg-elev) !important; color: var(--cur-fg) !important;
+    border: 1px solid var(--cur-border-strong) !important; border-left: 3px solid var(--cur-fg-subtle) !important;
+    border-radius: var(--cur-radius-sm) !important;
+  }
+  :host(ee-task-pane) .task.legacy.completed .content, :host(ee-remote-task-list) .task.legacy.completed .content { border-left-color: var(--cur-success) !important; }
+  :host(ee-task-pane) .task.legacy.failed .content, :host(ee-remote-task-list) .task.legacy.failed .content { border-left-color: var(--cur-error) !important; }
+  :host(ee-task-pane) .task.legacy.cancelled .content, :host(ee-remote-task-list) .task.legacy.cancelled .content { color: var(--cur-fg-muted) !important; }
+  :host(ee-task-pane) .task.legacy[class*="running"] .content, :host(ee-remote-task-list) .task.legacy[class*="running"] .content,
+  :host(ee-task-pane) .task.legacy.submitted-to-backend .content, :host(ee-remote-task-list) .task.legacy.submitted-to-backend .content { border-left-color: var(--cur-accent) !important; }
+  :host(ee-task-pane) .task.legacy .content::before, :host(ee-remote-task-list) .task.legacy .content::before { filter: invert(.85); }
+  :host(ee-task-pane) .task .info, :host(ee-remote-task-list) .task .info { color: var(--cur-fg) !important; }
+  :host(ee-task-pane) .info .links a, :host(ee-task-pane) .info .links button,
+  :host(ee-remote-task-list) .info .links a, :host(ee-remote-task-list) .info .links button {
+    background: var(--cur-bg-hover) !important; color: var(--cur-fg) !important; border-color: var(--cur-border-strong) !important;
+  }
+  :host(ee-remote-task-list) .show-more { background: var(--cur-accent) !important; border-radius: var(--cur-radius-sm) !important; }
+  :host(ee-task-pane) mwc-icon { color: var(--cur-fg-muted); }
+  :host(ee-staleness-indicator) .stale .text { color: var(--cur-fg-subtle) !important; }
+
+  /* settings */
+  :host(settings-menu) .settings-menu-button { background: transparent !important; border: 1px solid transparent !important; border-radius: var(--cur-radius-sm) !important; }
+  :host(settings-menu) .settings-menu-button:hover { background: var(--cur-bg-hover) !important; }
+  :host(settings-menu) iron-icon, :host(settings-menu) .settings-icon { color: var(--cur-fg-muted); }
+  :host(settings-menu) paper-item span.checked { color: var(--cur-accent) !important; }
+
+  /* drag & drop */
+  :host(drag-and-drop) #drag-container { background: var(--cur-bg-elev) !important; color: var(--cur-fg); border: 1px solid var(--cur-border-strong); border-radius: var(--cur-radius); box-shadow: var(--cur-shadow) !important; }
+  :host(drag-and-drop) #drag-summary, :host(drag-and-drop) #drag-copy { background: var(--cur-accent) !important; }
+
+  /* Gemini / Ask panel — styled like Cursor's chat */
+  :host(ee-gemini-panel) { color: var(--cur-fg); }
+  :host(ee-gemini-panel) .chat-history-display { border-color: var(--cur-border) !important; }
+  :host(ee-gemini-panel) .message-block.user-message { background: var(--cur-bg-hover) !important; border: 1px solid var(--cur-border-strong); border-radius: var(--cur-radius) !important; }
+  :host(ee-gemini-panel) .input-area { background: var(--cur-bg-elev) !important; border: 1px solid var(--cur-border-strong) !important; border-radius: 10px !important; }
+  :host(ee-gemini-panel) .input-area:hover { border-color: #4a4a4a !important; }
+  :host(ee-gemini-panel) .input-area:focus-within { background: var(--cur-bg-elev) !important; border-color: var(--cur-accent) !important; }
+  :host(ee-gemini-panel) .chat-input { color: var(--cur-fg) !important; caret-color: var(--cur-fg) !important; }
+  :host(ee-gemini-panel) .chat-input::placeholder { color: var(--cur-fg-subtle); }
+  :host(ee-gemini-panel) .api-key-warning { background: var(--cur-bg-elev) !important; }
+  :host(ee-gemini-panel) .send-button, :host(ee-gemini-panel) .gemini-icon { color: var(--cur-fg) !important; }
+  :host(ee-gemini-panel) pre, :host(ee-gemini-panel) code {
+    background: var(--cur-bg) !important; color: var(--cur-fg) !important; font-family: var(--cur-font-code) !important;
+    border-radius: var(--cur-radius-sm); border: 1px solid var(--cur-border);
+  }
+  :host(ee-gemini-panel) a { color: var(--cur-accent); }
+  `;
+
+  // ---------------------------------------------------------------------------
+  // Installation
+  // ---------------------------------------------------------------------------
+  // Re-running the script on a themed page only swaps the CSS (handy while tweaking).
+  const existing = window.__geeCursorTheme;
+  if (existing) {
+    existing.pageSheet.replaceSync(PAGE_CSS);
+    existing.shadowSheet.replaceSync(SHADOW_CSS);
+    return;
+  }
+
+  const pageSheet = new CSSStyleSheet();
+  const shadowSheet = new CSSStyleSheet();
+  pageSheet.replaceSync(PAGE_CSS);
+  shadowSheet.replaceSync(SHADOW_CSS);
+
+  const adopt = (root, sheet) => {
+    try {
+      const list = root.adoptedStyleSheets;
+      if (list.includes(sheet)) return;
+      root.adoptedStyleSheets = [...list, sheet]; // appended last => wins ties
+    } catch (_) { /* detached / unsupported root */ }
+  };
+
+  // Document: adopted sheets cascade after every <link>/<style>, including the ones
+  // Ace and GEE inject later at runtime.
+  adopt(document, pageSheet);
+
+  // Web fonts. @font-face rules registered by the document also serve shadow roots.
+  if (CONFIG.webFonts) {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = CONFIG.webFonts;
+    (document.head || document.documentElement).appendChild(link);
+  }
+
+  // Shadow roots: patch attachShadow (open AND closed roots). Lit assigns its own
+  // adoptedStyleSheets right after attachShadow, so ours is (re)appended a tick later.
+  // Weak references: the Docs tab alone creates thousands of components.
+  const roots = new Set();
+  const track = (root) => { roots.add(new WeakRef(root)); adopt(root, shadowSheet); };
+  const nativeAttach = Element.prototype.attachShadow;
+  Element.prototype.attachShadow = function (init) {
+    const root = nativeAttach.call(this, init);
+    track(root);
+    queueMicrotask(() => adopt(root, shadowSheet));
+    setTimeout(() => adopt(root, shadowSheet), 0);
+    return root;
+  };
+
+  // Components created before this script ran (e.g. when injected late).
+  const sweep = (node) => {
+    node.querySelectorAll('*').forEach((el) => {
+      if (el.shadowRoot) {
+        track(el.shadowRoot);
+        sweep(el.shadowRoot);
+      }
+    });
+  };
+  const start = () => {
+    adopt(document, pageSheet);
+    sweep(document);
+    // Safety net: some components replace adoptedStyleSheets on re-render.
+    setInterval(() => roots.forEach((ref) => {
+      const root = ref.deref();
+      if (root) adopt(root, shadowSheet); else roots.delete(ref);
+    }), 2000);
+    tuneAce();
+    initLayout();
+  };
+
+  // Ace caches glyph metrics; after the font changes it must re-measure.
+  const tuneAce = () => {
+    const tryIt = (n) => {
+      const el = document.querySelector('.ace_editor');
+      const ed = el && (el.env && el.env.editor || (window.ace && window.ace.edit && window.ace.edit(el)));
+      if (!ed) return n > 0 && setTimeout(() => tryIt(n - 1), 1000);
+      ed.setOption('fontFamily', getComputedStyle(el).fontFamily);
+      ed.setOption('fontSize', CONFIG.editorFontSize);
+      ed.renderer.updateFontSize && ed.renderer.updateFontSize();
+      ed.resize(true);
+    };
+    tryIt(30);
+    // Re-measure once the web fonts arrive (glyph width and line height change).
+    if (document.fonts) document.fonts.ready.then(() => tryIt(0));
+  };
+
+  // ---------------------------------------------------------------------------
+  // Layout switcher: map below / above / right / left of the code area.
+  //
+  // The editor is three nested Closure goog.ui.SplitPane components laid out in px:
+  //   outer (vertical):   [code group]  /  [map: .ui-root]
+  //   code group (horiz): [scripts | editor]  |  [console]
+  // GEE's build still exposes SplitPane#setOrientation, so the outer pane can be turned
+  // horizontal natively. GEE's resize handler, however, always sizes the inner panes as
+  // if the outer pane were vertical, so their (minified) setSize is wrapped to use the
+  // real size of the container they live in. Dragging the dividers stays native.
+  // ---------------------------------------------------------------------------
+  // orientation: outer pane (code vs map). code: orientation of the code group
+  // ([scripts | editor] vs console) — side by side the console docks under the editor,
+  // like Cursor's bottom panel. splits: share given to the FIRST container of
+  // [outer, code group, scripts|editor] when the user switches layout.
+  const LAYOUTS = {
+    'map-bottom': { orientation: 'vertical', code: 'horizontal', mapFirst: false, splits: [0.45, 0.74, 0.39], title: 'Map below the code' },
+    'map-top': { orientation: 'vertical', code: 'horizontal', mapFirst: true, splits: [0.55, 0.74, 0.39], title: 'Map above the code' },
+    'map-right': { orientation: 'horizontal', code: 'vertical', mapFirst: false, splits: [0.5, 0.68, 0.32], title: 'Map right of the code' },
+    'map-left': { orientation: 'horizontal', code: 'vertical', mapFirst: true, splits: [0.5, 0.68, 0.32], title: 'Map left of the code' },
+  };
+
+  // Move a SplitPane divider through Closure's own drag code (synthetic mouse events), so
+  // GEE lays everything out and remembers the size exactly as if the user had dragged it.
+  // A drag that starts from a divider left outside its pane (stale sizes) lands short, so it
+  // is repeated until the divider sits where it should.
+  const moveDivider = (paneEl, fraction, vertical) => {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const handle = paneEl.querySelector(':scope > .goog-splitpane-handle');
+      if (!handle) return;
+      const box = paneEl.getBoundingClientRect();
+      const h = handle.getBoundingClientRect();
+      const target = vertical ? box.top + box.height * fraction : box.left + box.width * fraction;
+      if (Math.abs((vertical ? h.top : h.left) - target) < 4) return;
+      dragHandle(handle, h, target, vertical);
+    }
+  };
+  const dragHandle = (handle, h, target, vertical) => {
+    const from = { clientX: h.left + h.width / 2, clientY: h.top + h.height / 2 };
+    const to = vertical
+      ? { clientX: from.clientX, clientY: target + h.height / 2 }
+      : { clientX: target + h.width / 2, clientY: from.clientY };
+    // goog.fx.Dragger reads screenX/Y as well as clientX/Y, so both must agree.
+    const fire = (target, type, at) => target.dispatchEvent(new MouseEvent(type, {
+      bubbles: true, cancelable: true, view: window, button: 0, buttons: type === 'mouseup' ? 0 : 1,
+      ...at, screenX: at.clientX, screenY: at.clientY,
+    }));
+    fire(handle, 'mousedown', from);
+    fire(document, 'mousemove', { clientX: (from.clientX + to.clientX) / 2, clientY: (from.clientY + to.clientY) / 2 });
+    fire(document, 'mousemove', to);
+    fire(document, 'mouseup', to);
+  };
+  const LAYOUT_KEY = 'geeCursorTheme.layout';
+  let currentLayout = 'map-bottom';
+
+  // Find the SplitPane component through the Closure listeners on its handle.
+  const splitPaneOf = (el) => {
+    const handle = el && el.querySelector(':scope > .goog-splitpane-handle');
+    if (!handle) return null;
+    const seen = new Set();
+    const search = (obj, depth) => {
+      if (!obj || typeof obj !== 'object' || seen.has(obj) || depth > 4 || obj instanceof Node || obj === window) return null;
+      seen.add(obj);
+      if (typeof obj.setOrientation === 'function') return obj;
+      for (const v of Object.values(obj)) {
+        const found = search(v, depth + 1);
+        if (found) return found;
+      }
+      return null;
+    };
+    for (const key of Object.keys(handle)) {
+      if (key.startsWith('closure_lm_')) {
+        const found = search(handle[key], 0);
+        if (found) return found;
+      }
+    }
+    return null;
+  };
+
+  // SplitPane#setSize is minified; decorateInternal calls it as this.X(new Size(a.width, a.height)).
+  const setSizeNameOf = (pane) => {
+    for (let p = Object.getPrototypeOf(pane); p && p !== Object.prototype; p = Object.getPrototypeOf(p)) {
+      for (const name of Object.getOwnPropertyNames(p)) {
+        const fn = p[name];
+        const m = typeof fn === 'function' && /this\.(\w+)\(new \w+\(\w\.width,\s*\w\.height\)\)/.exec(fn.toString());
+        if (m && typeof pane[m[1]] === 'function') return m[1];
+      }
+    }
+    return null;
+  };
+
+  // GEE also passes the first pane's size (px) it computed for the default layout; when the
+  // pane is turned (rotated), that size is meaningless, so the pane keeps its own instead.
+  const fitToContainer = (el, rotated = () => false) => {
+    const pane = splitPaneOf(el);
+    const name = pane && setSizeNameOf(pane);
+    if (!name || pane.__curFitted) return !!(pane && pane.__curFitted);
+    const original = pane[name];
+    pane[name] = function (size, ...rest) {
+      const box = el.parentElement;
+      // GEE sizes this pane from the viewport; the real box differs once the layout or the rail changes it.
+      if (size && box && box.clientWidth && box.clientHeight) {
+        size = new size.constructor(box.clientWidth, box.clientHeight);
+      }
+      return rotated() ? original.call(this, size) : original.call(this, size, ...rest);
+    };
+    pane.__curFitted = true;
+    return true;
+  };
+
+  const codeRotated = () => LAYOUTS[currentLayout].code !== 'horizontal';
+
+  const layoutParts = () => {
+    const outerEl = document.querySelector('#main > .goog-splitpane');
+    if (!outerEl) return null;
+    const first = outerEl.querySelector(':scope > .goog-splitpane-first-container');
+    const second = outerEl.querySelector(':scope > .goog-splitpane-second-container');
+    const code = outerEl.querySelector(':scope > div > .goog-splitpane');
+    const map = outerEl.querySelector(':scope > div > .ui-root');
+    const outer = splitPaneOf(outerEl);
+    if (!first || !second || !code || !map || !outer) return null;
+    const nested = code.querySelector(':scope > .goog-splitpane-first-container > .goog-splitpane');
+    return { outerEl, outer, first, second, code, codePane: splitPaneOf(code), nested, map };
+  };
+
+  const applyLayout = (mode, { resetSplit = false } = {}) => {
+    const parts = layoutParts();
+    const layout = LAYOUTS[mode];
+    if (!parts || !layout) return false;
+    if (!fitToContainer(parts.code, codeRotated) || (parts.nested && !fitToContainer(parts.nested))) return false;
+    currentLayout = mode;
+    const [a, b] = layout.mapFirst ? [parts.map, parts.code] : [parts.code, parts.map];
+    if (a.parentElement !== parts.first) parts.first.appendChild(a);
+    if (b.parentElement !== parts.second) parts.second.appendChild(b);
+    parts.outer.setOrientation(layout.orientation);
+    if (parts.codePane) parts.codePane.setOrientation(layout.code);
+    document.documentElement.dataset.curLayout = mode;
+    try { localStorage.setItem(LAYOUT_KEY, mode); } catch (_) { /* private mode */ }
+    // Let GEE run its own layout pass (outer pane, then the wrapped inner panes).
+    window.dispatchEvent(new Event('resize'));
+    const tick = () => new Promise((r) => setTimeout(r, 60));
+    // A pane squeezed below this (e.g. sizes GEE remembered from another layout) gets reset.
+    const MIN_PANE = 140;
+    const squeezed = (el, orientation) => {
+      if (!el) return false;
+      const axis = orientation === 'vertical' ? 'height' : 'width';
+      return [...el.querySelectorAll(':scope > .goog-splitpane-first-container, :scope > .goog-splitpane-second-container')]
+        .some((c) => c.getBoundingClientRect()[axis] < MIN_PANE);
+    };
+    (async () => {
+      await tick();
+      resetSplit = resetSplit || squeezed(parts.outerEl, layout.orientation)
+        || squeezed(parts.code, layout.code) || squeezed(parts.nested, 'horizontal');
+      if (resetSplit) {
+        // outer, then code group, then scripts|editor: each needs the previous layout pass
+        const panes = [[parts.outerEl, layout.orientation], [parts.code, layout.code], [parts.nested, 'horizontal']];
+        for (let i = 0; i < panes.length; i++) {
+          const [el, orientation] = panes[i];
+          if (!el) continue;
+          moveDivider(el, layout.splits[i], orientation === 'vertical');
+          window.dispatchEvent(new Event('resize'));
+          await tick();
+        }
+      }
+      relayout();
+      window.dispatchEvent(new Event('resize'));
+      const el = document.querySelector('.ace_editor');
+      const ed = el && el.env && el.env.editor;
+      if (ed) ed.resize(true);
+    })();
+    document.querySelectorAll('#cur-layout-switch button').forEach((btn) =>
+      btn.setAttribute('aria-pressed', String(btn.dataset.mode === mode)));
+    return true;
+  };
+
+  const initLayout = () => {
+    let saved = 'map-bottom';
+    try { saved = localStorage.getItem(LAYOUT_KEY) || saved; } catch (_) { /* ignore */ }
+    let tries = 120; // GEE builds its panes asynchronously: wait up to ~60 s
+    const attempt = () => {
+      const parts = layoutParts();
+      const head = document.querySelector('#head');
+      const userBox = head && head.querySelector('user-box');
+      if (!parts || !userBox || !fitToContainer(parts.code, codeRotated)) {
+        if (--tries > 0) setTimeout(attempt, 500);
+        return;
+      }
+      if (!document.getElementById('cur-layout-switch')) {
+        const bar = document.createElement('div');
+        bar.id = 'cur-layout-switch';
+        bar.setAttribute('role', 'group');
+        bar.setAttribute('aria-label', 'Map position');
+        for (const [mode, { title }] of Object.entries(LAYOUTS)) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.mode = mode;
+          btn.title = title;
+          btn.setAttribute('aria-label', title);
+          btn.setAttribute('aria-pressed', 'false');
+          btn.addEventListener('click', () => applyLayout(mode, { resetSplit: mode !== currentLayout }));
+          bar.appendChild(btn);
+        }
+        head.insertBefore(bar, userBox);
+      }
+      applyLayout(LAYOUTS[saved] ? saved : 'map-bottom');
+      initWorkbench();
+    };
+    attempt();
+  };
+
+  // ---------------------------------------------------------------------------
+  // Activity rail (left) and editor tabs.
+  //
+  // The rail is a proxy: its buttons click the original Scripts/Docs/Assets/AI and
+  // Inspector/Console/Tasks/Ask tabs (whose strips are then hidden) and mirror their state.
+  // The outer SplitPane is narrowed by the rail width through its wrapped setSize.
+  //
+  // Editor tabs: GEE has one editor and one "current script". A tab remembers a script's
+  // tree path (repo + folders + file) and, while it is in the background, its unsaved text.
+  // Switching opens the script through GEE's own tree (so Save/Run/Get Link keep working on
+  // the active tab), answers GEE's "abandon changes?" prompt (the text is already stashed),
+  // and puts the stashed text back. "New Script" tabs go through Reset > Clear script.
+  // ---------------------------------------------------------------------------
+  const RAIL_ICONS = {
+    scripts: 'files', docs: 'book-open', assets: 'database', ai: 'sparkles',
+    inspector: 'scan-search', console: 'terminal', tasks: 'list-checks', ask: 'messages-square',
+  };
+  const TABS_KEY = 'geeCursorTheme.tabs';
+  const NEW_LABEL = 'New Script';
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const waitFor = async (fn, ms = 4000) => {
+    for (const end = Date.now() + ms; ;) {
+      const v = fn();
+      if (v || Date.now() > end) return v;
+      await sleep(100);
+    }
+  };
+  const aceEditor = () => {
+    const el = document.querySelector('.editor-panel .ace_editor') || document.querySelector('.ace_editor');
+    return el && el.env && el.env.editor;
+  };
+  // GEE only re-lays out on a real viewport change (a synthetic resize event is ignored), so
+  // the outer SplitPane's setSize is called directly; it cascades to the inner panes. The
+  // goog.math.Size class comes from the Dragger's limits Rect (its getSize keeps its name).
+  let SizeCtor = null;
+  const sizeCtorOf = (pane) => {
+    if (SizeCtor) return SizeCtor;
+    for (const v of Object.values(pane)) {
+      if (!v || typeof v !== 'object' || v instanceof Node) continue;
+      for (const r of Object.values(v)) {
+        if (r && typeof r === 'object' && 'left' in r && 'width' in r && typeof r.getSize === 'function') {
+          SizeCtor = r.getSize().constructor;
+          return SizeCtor;
+        }
+      }
+    }
+    return null;
+  };
+  const relayout = () => {
+    const outerEl = document.querySelector('#main > .goog-splitpane');
+    const pane = outerEl && splitPaneOf(outerEl);
+    const name = pane && setSizeNameOf(pane);
+    const Size = pane && sizeCtorOf(pane);
+    if (!name || !Size) return false;
+    pane[name](new Size(outerEl.parentElement.clientWidth, parseFloat(outerEl.style.height) || outerEl.clientHeight));
+    // the outer pane sizes its children's elements but not their own layout: do the inner panes too
+    const code = outerEl.querySelector(':scope > div > .goog-splitpane');
+    const nested = code && code.querySelector(':scope > .goog-splitpane-first-container > .goog-splitpane');
+    for (const el of [code, nested]) {
+      const p = el && splitPaneOf(el);
+      const n = p && setSizeNameOf(p);
+      const box = el && el.parentElement;
+      if (n && box) p[n](new Size(box.clientWidth, box.clientHeight));
+    }
+    return true;
+  };
+  const resizeAll = () => {
+    relayout();
+    window.dispatchEvent(new Event('resize'));
+    setTimeout(() => { const ed = aceEditor(); if (ed) ed.resize(true); }, 60);
+  };
+  // Closure/Polymer widgets want the full pointer sequence, not just click().
+  const press = (el, types = ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) => {
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const at = { bubbles: true, cancelable: true, composed: true, view: window, button: 0,
+      clientX: r.left + Math.min(8, r.width / 2), clientY: r.top + r.height / 2 };
+    for (const type of types) {
+      el.dispatchEvent(type.startsWith('pointer') ? new PointerEvent(type, at) : new MouseEvent(type, at));
+    }
+  };
+
+  // ----- outer pane narrowed by the rail -----
+  const fitOuter = (outerEl) => {
+    const pane = splitPaneOf(outerEl);
+    const name = pane && setSizeNameOf(pane);
+    if (!name) return false;
+    if (pane.__curOuter) return true;
+    const original = pane[name];
+    pane[name] = function (size, ...rest) {
+      const main = outerEl.parentElement;
+      if (size && main && main.clientWidth && document.documentElement.classList.contains('cur-rail')) {
+        size = new size.constructor(main.clientWidth, size.height);
+      }
+      return original.call(this, size, ...rest);
+    };
+    pane.__curOuter = true;
+    return true;
+  };
+
+  // ----- rail -----
+  let panels = { side: null, panel: null };
+  let railSig = '';
+  const tabButtons = (tp) => (tp && tp.shadowRoot ? [...tp.shadowRoot.querySelectorAll('.header > button')] : []);
+  const tabLabel = (btn) => [...btn.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim()
+    || btn.textContent.trim();
+  const findPanels = () => {
+    const parts = layoutParts();
+    if (!parts || !parts.nested) return null;
+    const sideBox = parts.nested.querySelector(':scope > .goog-splitpane-first-container');
+    const panelBox = parts.code.querySelector(':scope > .goog-splitpane-second-container');
+    const all = [...document.querySelectorAll('ee-tab-panel')];
+    const side = all.find((tp) => sideBox && sideBox.contains(tp));
+    const panel = all.find((tp) => panelBox && panelBox.contains(tp));
+    return side && panel && tabButtons(side).length && tabButtons(panel).length ? { side, panel } : null;
+  };
+  const sideContainer = () => {
+    const parts = layoutParts();
+    return parts && parts.nested && parts.nested.querySelector(':scope > .goog-splitpane-first-container');
+  };
+  const sideCollapsed = () => { const c = sideContainer(); return !!c && c.getBoundingClientRect().width < 4; };
+  // SplitPane's own double-click on the divider snaps the first pane closed and back open.
+  const toggleSide = () => {
+    const parts = layoutParts();
+    const handle = parts && parts.nested && parts.nested.querySelector(':scope > .goog-splitpane-handle');
+    if (handle) handle.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    setTimeout(() => { const ed = aceEditor(); if (ed) ed.resize(true); updateRail(); }, 60);
+  };
+
+  const railButton = (key, icon, label, onClick) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.key = key;
+    b.setAttribute('aria-label', label);
+    b.setAttribute('aria-pressed', 'false');
+    b.style.setProperty('--cur-rail-icon', `var(--cur-icon-${icon})`);
+    b.innerHTML = '<span class="cur-rail-bar"></span><span class="cur-rail-tip"></span><span class="cur-rail-badge"></span>';
+    b.querySelector('.cur-rail-tip').textContent = label;
+    b.addEventListener('click', onClick);
+    return b;
+  };
+  const railPiece = (cls) => { const d = document.createElement('div'); d.className = cls; return d; };
+
+  const buildRail = () => {
+    const found = findPanels();
+    if (!found) return false;
+    panels = found;
+    let rail = document.getElementById('cur-rail');
+    if (!rail) {
+      rail = document.createElement('nav');
+      rail.id = 'cur-rail';
+      rail.setAttribute('aria-label', 'Activity bar');
+      document.body.appendChild(rail);
+    }
+    const sideBtns = tabButtons(panels.side);
+    const panelBtns = tabButtons(panels.panel);
+    const sig = [...sideBtns, '|', ...panelBtns].map((b) => (b === '|' ? b : tabLabel(b))).join(',');
+    if (sig !== railSig) {
+      railSig = sig;
+      rail.textContent = '';
+      rail.appendChild(railButton('code', 'code-xml', 'Editor', () => {
+        if (!sideCollapsed()) toggleSide();
+        const ed = aceEditor();
+        if (ed) ed.focus();
+      }));
+      rail.appendChild(railPiece('cur-rail-sep'));
+      sideBtns.forEach((b, i) => {
+        const label = tabLabel(b);
+        rail.appendChild(railButton(`side:${i}`, RAIL_ICONS[label.toLowerCase()] || 'circle', label, () => {
+          const btn = tabButtons(panels.side)[i];
+          if (!btn) return;
+          if (sideCollapsed()) { btn.click(); toggleSide(); } else if (btn.classList.contains('selected')) toggleSide(); else btn.click();
+          setTimeout(updateRail, 30);
+        }));
+      });
+      rail.appendChild(railPiece('cur-rail-sep'));
+      panelBtns.forEach((b, i) => {
+        const label = tabLabel(b);
+        rail.appendChild(railButton(`panel:${i}`, RAIL_ICONS[label.toLowerCase()] || 'circle', label, () => {
+          const btn = tabButtons(panels.panel)[i];
+          if (btn) btn.click();
+          setTimeout(updateRail, 30);
+        }));
+      });
+      rail.appendChild(railPiece('cur-rail-spacer'));
+    }
+    panels.side.setAttribute('cur-railed', '');
+    panels.panel.setAttribute('cur-railed', '');
+    updateRail();
+    return true;
+  };
+
+  const updateRail = () => {
+    const rail = document.getElementById('cur-rail');
+    if (!rail || !panels.side) return;
+    const collapsed = sideCollapsed();
+    const sideBtns = tabButtons(panels.side);
+    const panelBtns = tabButtons(panels.panel);
+    if ([...sideBtns, '|', ...panelBtns].map((b) => (b === '|' ? b : tabLabel(b))).join(',') !== railSig) { buildRail(); return; }
+    rail.querySelectorAll('button[data-key]').forEach((rb) => {
+      const [group, idx] = rb.dataset.key.split(':');
+      let pressed = false;
+      if (group === 'code') {
+        pressed = collapsed;
+        const n = tabs.length;
+        rb.querySelector('.cur-rail-badge').textContent = n > 1 ? String(n) : '';
+        rb.querySelector('.cur-rail-tip').textContent = n > 1 ? `Editor · ${n} open` : 'Editor';
+      } else {
+        const src = (group === 'side' ? sideBtns : panelBtns)[+idx];
+        if (!src) return;
+        pressed = src.classList.contains('selected') && !(group === 'side' && collapsed);
+        for (const cls of ['error', 'highlight', 'processing']) rb.classList.toggle(cls, src.classList.contains(cls));
+      }
+      rb.setAttribute('aria-pressed', String(pressed));
+    });
+  };
+
+  // ----- script tree helpers -----
+  const itemName = (item) => {
+    const n = item.querySelector(':scope > drag-and-drop .tree-item-name') || item.querySelector(':scope > drag-and-drop');
+    return n ? n.textContent.trim() : '';
+  };
+  const repoName = (zippy) => {
+    const h = zippy.querySelector(':scope > .header drag-and-drop') || zippy.querySelector(':scope > .header');
+    return h ? h.textContent.trim() : '';
+  };
+  const ownerOf = (item) => {
+    const p = item.parentElement && item.parentElement.closest('.tree-item.tree-folder, .zippy.tree');
+    if (p && p.classList.contains('tree-root')) return p.parentElement && p.parentElement.closest('.zippy.tree');
+    return p;
+  };
+  const treePathOf = (file) => {
+    const names = [itemName(file)];
+    for (let o = ownerOf(file); o; o = o.classList.contains('zippy') ? null : ownerOf(o)) {
+      names.unshift(o.classList.contains('zippy') ? repoName(o) : itemName(o));
+    }
+    return names;
+  };
+  const levelItems = (owner) => [...owner.querySelectorAll('.tree-item:not(.tree-root)')].filter((i) => ownerOf(i) === owner);
+  const findTreeFile = async (names) => {
+    const [repo, ...rest] = names;
+    for (const zippy of [...document.querySelectorAll('.zippy.tree')].filter((z) => repoName(z) === repo)) {
+      let owner = zippy;
+      for (let i = 0; owner && i < rest.length; i++) {
+        const last = i === rest.length - 1;
+        const find = () => levelItems(owner).find((it) => itemName(it) === rest[i]
+          && it.classList.contains(last ? 'tree-file' : 'tree-folder'));
+        let it = find();
+        if (!it) { // expand this level once, then wait for GEE to load it
+          const toggle = owner.classList.contains('zippy')
+            ? owner.querySelector(':scope > .header') : owner.querySelector(':scope > drag-and-drop');
+          if (toggle) toggle.click();
+          it = await waitFor(find, 6000);
+        }
+        owner = it;
+      }
+      if (owner && owner !== zippy) return owner;
+    }
+    return null;
+  };
+  const resolveByLabel = (label) => {
+    const hits = new Map();
+    document.querySelectorAll('.tree-item.tree-file').forEach((f) => {
+      if (itemName(f) === label) { const names = treePathOf(f); hits.set(names.join('/'), names); }
+    });
+    return hits.size === 1 ? [...hits.values()][0] : null;
+  };
+
+  // ----- GEE state -----
+  const scriptTitle = () => {
+    // "Name.js - Earth Engine Code Editor", "*New Script - ...", or just the app name while loading
+    const m = /^(\*?)(.*?)\s+-\s+Earth Engine/.exec(document.title);
+    return m ? { label: m[2], dirty: !!m[1] } : { label: NEW_LABEL, dirty: false };
+  };
+  // GEE's "Unsaved changes ... Abandon changes?" prompt; its buttons live in the dialog's shadow root.
+  const abandonButton = () => {
+    for (const d of document.querySelectorAll('ee-dialog.popup-alert')) {
+      if (!/unsaved changes/i.test(d.textContent)) continue;
+      const ok = (d.shadowRoot || d).querySelector('ee-button.ok-button');
+      if (ok && ok.getBoundingClientRect().width > 0) return ok;
+    }
+    return null;
+  };
+  // Wait for GEE to reach a state, answering "abandon changes?" on the way (text is stashed).
+  const settle = async (done, ms = 10000) => {
+    for (const end = Date.now() + ms; Date.now() < end;) {
+      if (done()) { await sleep(120); return true; }
+      const ok = abandonButton();
+      if (ok) { press(ok); await sleep(250); }
+      await sleep(100);
+    }
+    return false;
+  };
+  const clearScript = async () => {
+    const reset = document.querySelector('.editor-panel .reset-button');
+    const menuButton = reset && reset.nextElementSibling;
+    if (!menuButton) return false;
+    press(menuButton, ['mousedown', 'mouseup']);
+    const item = await waitFor(() => [...document.querySelectorAll('.goog-menu .goog-menuitem')]
+      .find((i) => i.offsetParent && /clear script/i.test(i.textContent)), 1500);
+    if (!item) { press(menuButton, ['mousedown', 'mouseup']); return false; }
+    press(item, ['mouseover', 'mousedown', 'mouseup', 'click']);
+    return settle(() => { const s = scriptTitle(); return s.label === NEW_LABEL && !s.dirty; });
+  };
+
+  // ----- tabs model -----
+  let tabs = [];
+  let activeId = null;
+  let busy = false;
+  let pendingOpen = null;
+  let seq = 0;
+  const newId = () => `t${Date.now().toString(36)}${(seq++).toString(36)}`;
+  const activeTab = () => tabs.find((t) => t.id === activeId) || null;
+  const tabKey = (t) => (t.kind === 'file' && t.names ? t.names.join('/') : null);
+
+  const save = () => {
+    const cur = activeTab();
+    const ed = aceEditor();
+    if (cur && ed) {
+      const { dirty } = scriptTitle();
+      cur.dirty = dirty;
+      cur.text = dirty || cur.kind === 'new' ? ed.getValue() : null;
+    }
+    try {
+      localStorage.setItem(TABS_KEY, JSON.stringify({
+        activeId, tabs: tabs.map(({ id, kind, names, label, dirty, text }) => ({ id, kind, names, label, dirty, text })),
+      }));
+    } catch (_) { /* quota / private mode */ }
+  };
+  const stashActive = () => save();
+
+  const renderTabs = () => {
+    const header = document.querySelector('.editor-panel > .header');
+    if (!header) return;
+    let strip = document.getElementById('cur-editor-tabs');
+    if (!strip || strip.parentElement !== header) {
+      strip = document.createElement('div');
+      strip.id = 'cur-editor-tabs';
+      strip.setAttribute('role', 'tablist');
+      header.insertBefore(strip, header.firstChild);
+    }
+    strip.textContent = '';
+    const live = scriptTitle();
+    for (const t of tabs) {
+      const isActive = t.id === activeId;
+      const el = document.createElement('div');
+      el.className = 'cur-etab';
+      el.setAttribute('role', 'tab');
+      el.setAttribute('aria-selected', String(isActive));
+      el.dataset.kind = t.kind;
+      el.title = t.names ? `${t.names[0]}:${t.names.slice(1).join('/')}` : t.label;
+      const dirty = isActive ? live.dirty : (t.dirty || (t.kind === 'new' && !!t.text));
+      if (dirty) el.dataset.dirty = '';
+      if (t.confirm) el.dataset.confirm = '';
+      if (busy && isActive) el.dataset.busy = '';
+      const label = document.createElement('span');
+      label.className = 'cur-etab-label';
+      label.textContent = isActive ? live.label : t.label;
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.className = 'cur-etab-close';
+      close.title = t.confirm ? 'Unsaved changes: click again to discard' : 'Close';
+      close.setAttribute('aria-label', close.title);
+      close.addEventListener('click', (e) => { e.stopPropagation(); closeTab(t.id); });
+      el.addEventListener('click', () => activate(t.id));
+      el.addEventListener('auxclick', (e) => { if (e.button === 1) closeTab(t.id); });
+      el.append(label, close);
+      strip.appendChild(el);
+      if (isActive) setTimeout(() => el.scrollIntoView({ block: 'nearest', inline: 'nearest' }), 0);
+    }
+    const plus = document.createElement('button');
+    plus.type = 'button';
+    plus.className = 'cur-etab-new';
+    plus.title = 'New script tab (open more from the Scripts tree)';
+    plus.setAttribute('aria-label', plus.title);
+    plus.addEventListener('click', () => newTab());
+    strip.appendChild(plus);
+    updateRail();
+  };
+
+  const withBusy = async (fn) => {
+    if (busy) return false;
+    busy = true;
+    renderTabs();
+    try { return await fn(); } finally { busy = false; save(); renderTabs(); }
+  };
+
+  // Bring tab `t` into GEE's editor (the previous one must already be stashed).
+  const load = async (t) => {
+    if (t.kind === 'file' && !t.names) t.names = resolveByLabel(t.label);
+    let ok;
+    if (t.kind === 'file' && t.names) {
+      const file = await findTreeFile(t.names);
+      if (file) file.click();
+      ok = !!file && await settle(() => { const s = scriptTitle(); return s.label === t.label && !s.dirty; });
+    } else {
+      ok = await clearScript();
+    }
+    if (!ok) return false;
+    activeId = t.id;
+    const ed = aceEditor();
+    if (ed && t.text != null && (t.dirty || t.kind === 'new') && ed.getValue() !== t.text) ed.setValue(t.text, -1);
+    return true;
+  };
+
+  const activate = (id) => withBusy(async () => {
+    const t = tabs.find((x) => x.id === id);
+    if (!t || id === activeId) return;
+    stashActive();
+    if (!(await load(t))) console.warn('[gee-cursor-theme] could not open', t.label);
+  });
+
+  const newTab = () => withBusy(async () => {
+    stashActive();
+    const t = { id: newId(), kind: 'new', names: null, label: NEW_LABEL, dirty: false, text: '' };
+    if (await clearScript()) { tabs.push(t); activeId = t.id; }
+  });
+
+  const closeTab = async (id) => {
+    if (busy) return;
+    const t = tabs.find((x) => x.id === id);
+    if (!t) return;
+    const isActive = id === activeId;
+    const dirty = isActive ? scriptTitle().dirty : (t.dirty || (t.kind === 'new' && !!t.text));
+    if (dirty && !t.confirm) { // first click arms, second discards
+      t.confirm = true;
+      renderTabs();
+      setTimeout(() => { t.confirm = false; renderTabs(); }, 2500);
+      return;
+    }
+    const idx = tabs.indexOf(t);
+    if (!isActive) { tabs.splice(idx, 1); save(); renderTabs(); return; }
+    const next = tabs[idx + 1] || tabs[idx - 1];
+    await withBusy(async () => {
+      tabs.splice(idx, 1);
+      activeId = null;
+      if (next) { if (await load(next)) return; }
+      const blank = { id: newId(), kind: 'new', names: null, label: NEW_LABEL, dirty: false, text: '' };
+      tabs.push(blank);
+      await clearScript();
+      activeId = blank.id;
+    });
+  };
+
+  // A script opened outside the tabs (tree click, Save As, Clear script, a shared link...).
+  const onTitle = () => {
+    if (busy) return;
+    const { label } = scriptTitle();
+    const cur = activeTab();
+    if (pendingOpen && label === pendingOpen.label) {
+      const { names } = pendingOpen;
+      pendingOpen = null;
+      const key = names.join('/');
+      const known = tabs.find((t) => tabKey(t) === key);
+      if (known) {
+        activeId = known.id;
+        const ed = aceEditor();
+        if (known.dirty && known.text != null && ed) setTimeout(() => ed.setValue(known.text, -1), 150);
+      } else {
+        const t = { id: newId(), kind: 'file', names, label, dirty: false, text: null };
+        tabs.splice(cur ? tabs.indexOf(cur) + 1 : tabs.length, 0, t);
+        activeId = t.id;
+      }
+    } else if (cur && label !== cur.label) {
+      if (label === NEW_LABEL) { // Reset > Clear script
+        const t = { id: newId(), kind: 'new', names: null, label, dirty: false, text: '' };
+        tabs.splice(tabs.indexOf(cur) + 1, 0, t);
+        activeId = t.id;
+      } else if (cur.kind === 'new') { // saved under a name
+        Object.assign(cur, { kind: 'file', label, names: resolveByLabel(label) });
+        if (!cur.names) setTimeout(() => { if (!cur.names) { cur.names = resolveByLabel(cur.label); save(); } }, 2000);
+      } else {
+        const names = resolveByLabel(label);
+        const known = names && tabs.find((t) => tabKey(t) === names.join('/'));
+        if (known) activeId = known.id;
+        else {
+          const t = { id: newId(), kind: 'file', names, label, dirty: false, text: null };
+          tabs.splice(tabs.indexOf(cur) + 1, 0, t);
+          activeId = t.id;
+        }
+      }
+    }
+    save();
+    renderTabs();
+  };
+
+  const initTabs = () => {
+    let stored = null;
+    try { stored = JSON.parse(localStorage.getItem(TABS_KEY) || 'null'); } catch (_) { /* ignore */ }
+    const { label } = scriptTitle();
+    tabs = stored && Array.isArray(stored.tabs) ? stored.tabs.filter((t) => t && t.id && t.label) : [];
+    // the script GEE shows right now is the active tab
+    let cur = tabs.find((t) => t.id === (stored && stored.activeId) && t.label === label)
+      || tabs.find((t) => t.label === label && (t.kind === 'new') === (label === NEW_LABEL));
+    const ed = aceEditor();
+    const pristineNew = label === NEW_LABEL && ed && !ed.getValue();
+    const wanted = stored && tabs.find((t) => t.id === stored.activeId);
+    if (!cur && pristineNew && wanted) {
+      // GEE starts on an empty New Script: reopen the tab that was active last time.
+      activeId = null;
+      withBusy(async () => {
+        if (!(await load(wanted))) {
+          const t = { id: newId(), kind: 'new', names: null, label: NEW_LABEL, dirty: false, text: '' };
+          tabs.push(t);
+          activeId = t.id;
+        }
+      });
+    } else {
+      if (!cur) {
+        cur = { id: newId(), kind: label === NEW_LABEL ? 'new' : 'file', names: label === NEW_LABEL ? null : resolveByLabel(label),
+          label, dirty: false, text: null };
+        tabs.push(cur);
+      }
+      activeId = cur.id;
+      if (ed && cur.text && pristineNew && cur.kind === 'new') ed.setValue(cur.text, -1);
+      save();
+      renderTabs();
+    }
+
+    // tree clicks: stash the current tab first, then let GEE open the script
+    document.addEventListener('click', (e) => {
+      if (busy || !e.isTrusted) return;
+      const item = e.target.closest && e.target.closest('.tree-item.tree-file');
+      if (!item || e.target.closest('.button')) return;
+      const names = treePathOf(item);
+      const cur2 = activeTab();
+      if (cur2 && tabKey(cur2) === names.join('/')) return;
+      stashActive();
+      pendingOpen = { names, label: names[names.length - 1] };
+      settle(() => !pendingOpen || scriptTitle().label === pendingOpen.label, 8000);
+    }, true);
+
+    const titleEl = document.querySelector('title');
+    if (titleEl) new MutationObserver(() => { onTitle(); }).observe(titleEl, { childList: true, characterData: true, subtree: true });
+    let saveTimer = 0;
+    const ed2 = aceEditor();
+    if (ed2) ed2.on('change', () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => { if (!busy) save(); }, 800); });
+  };
+
+  const initWorkbench = () => {
+    let tries = 60;
+    const attempt = () => {
+      const parts = layoutParts();
+      if (!parts || !fitOuter(parts.outerEl) || !findPanels() || !aceEditor()) {
+        if (--tries > 0) setTimeout(attempt, 500);
+        return;
+      }
+      const head = document.querySelector('#head');
+      const setHead = () => document.documentElement.style.setProperty('--cur-head-h', `${head ? Math.round(head.getBoundingClientRect().bottom) : 61}px`);
+      setHead();
+      document.documentElement.classList.add('cur-rail', 'cur-tabs');
+      buildRail();
+      for (const tp of [panels.side, panels.panel]) {
+        new MutationObserver(() => updateRail()).observe(tp.shadowRoot, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+      }
+      window.addEventListener('resize', () => { setHead(); setTimeout(updateRail, 100); });
+      document.addEventListener('dblclick', () => setTimeout(updateRail, 60), true);
+      document.addEventListener('mouseup', () => setTimeout(updateRail, 60), true);
+      initTabs();
+      resizeAll();
+    };
+    attempt();
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start, { once: true });
+  } else {
+    start();
+  }
+
+  // Expose a tiny handle for debugging / live tweaking from DevTools.
+  window.__geeCursorTheme = { CONFIG, pageSheet, shadowSheet, roots };
+})();

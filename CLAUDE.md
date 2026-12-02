@@ -1,0 +1,41 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+A Cursor-style dark theme for the Google Earth Engine Code Editor (`code.earthengine.google.com`), distributed as a userscript (Tampermonkey/Violentmonkey). There is no build, lint or test tooling. `node --check gee-cursor-theme.user.js` is the only automated check (syntax).
+
+- `gee-cursor-theme.user.js`: the theme (current).
+- `google-earth-engine-dark-mode.user.css`: the old Stylus theme. It is no longer maintained, and Stylus cannot reach the Shadow DOM parts of today's editor.
+- `misc/processing.gif`: used only by the legacy CSS, through an absolute raw.githubusercontent.com URL.
+
+## Architecture of the userscript
+
+The GEE editor mixes three styling worlds, and the script handles each one differently:
+
+1. **Light DOM**: Closure `goog-*` / `jfk-*` widgets, Ace editor, `ui.*` widgets, `.tree-manager`, `.explorer` console output. Styled by `PAGE_CSS`, which is pushed onto `document.adoptedStyleSheets`. Adopted sheets cascade after every `<style>`/`<link>`, so they win ties against `playground.css` and the styles Ace injects at runtime.
+2. **Shadow DOM**: Lit/Polymer components such as `ee-tab-panel`, `ee-console`, `ee-console-log`, `ee-task-pane`, `ee-remote-task-list`, `ee-search-box`, `user-box`, `ee-docs-list`, `ee-node-summary`, `ee-gemini-panel`, `paper-*` and `mwc-*`. The script patches `Element.prototype.attachShadow` (runs at `document-start`) and adopts one shared `SHADOW_CSS` sheet into every root. It re-adds the sheet a tick later because Lit overwrites `adoptedStyleSheets` right after `attachShadow`, and a 2 s interval re-checks the roots, held as `WeakRef` (the Docs tab creates more than 3,000 roots). Rules are scoped per component with `:host(<tag>) ...`.
+3. **CSS custom properties** on `<html>` (`--ee-legacy-blue`, `--google-material-grey-*`, `--paper-grey-*`, `--mdc-theme-*`, ...). They pierce shadow boundaries and are remapped in `GEE_VARS`. The grey scales are **inverted**: low numbers become surfaces, high numbers become text.
+
+**Fonts and icons.** `CONFIG.webFonts` injects a Google Fonts `<link>` (Geist for the UI, JetBrains Mono for code). fonts.googleapis.com is already allowed by GEE's CSP. `tuneAce` re-measures Ace after `document.fonts.ready`, because Ace caches glyph metrics, and the line height comes from CSS `line-height` on `.ace_editor`. Icons are Lucide SVGs turned into `--cur-icon-*` data-URI variables and drawn as CSS masks (`background-color: currentColor`). `IRON_ICONS` maps GEE `iron-icon[icon=...]` names to an icon and a colour; the original SVG is hidden inside each iron-icon's shadow root. Tree chevrons replace GEE's `zippy-tab.svg` on `.zippy > .header::before` / `ee-zippy > [slot=header]::before`. The GEE logo must keep its original colours: only its coloured mark is shown, cropped from GEE's own `/images/GoogleEarthEngine_v2.png` with a background-position, and the name is plain text (the dark wordmark would vanish on the dark bar).
+
+**Layout switcher** (`LAYOUTS`, `applyLayout`). The editor is three nested Closure `goog.ui.SplitPane`s sized in px: outer (code group / `.ui-root` map), code group (`[scripts | editor] | console`), and scripts | editor. The script finds each SplitPane instance through the `closure_lm_*` listeners on its handle, moves the map and code group between the outer containers, and calls the (unminified) `setOrientation`. GEE's resize handler sizes the inner panes as if the default layout were active, so their minified `setSize` (found by regex on the prototype) is wrapped to use the real container size; for the rotated code group it also drops GEE's second argument (a first-pane px size computed for the default layout, which otherwise snaps the console back). Initial splits are set by synthetic mouse drags on the handles (`goog.fx.Dragger` needs `screenX/Y` as well as `clientX/Y`). The mode is stored in `localStorage` (`geeCursorTheme.layout`). Hot reload does not re-run the layout code.
+
+**Activity rail and editor tabs** (`initWorkbench`). The rail is a proxy: its buttons click the original `ee-tab-panel` buttons (the panels get a `cur-railed` attribute that hides their own strips) and mirror their `selected`/`error`/`processing` classes. `#main` gets a 48px margin, and the outer SplitPane's setSize is wrapped to use `#main`'s width. GEE ignores synthetic resize events, so `relayout()` calls the panes' setSize directly; it builds the `goog.math.Size` from the Dragger's limits Rect (`getSize` keeps its name). The side panel is collapsed with the SplitPane's own double-click on the divider. Editor tabs rely on GEE's single editor: a tab stores the script's tree path (repo + folders + file) and, in the background, its unsaved text. Switching tabs works like this: open the script by clicking its tree item (expanding folders as needed), answer GEE's "Unsaved changes, abandon?" `ee-dialog.popup-alert` (its buttons are in the dialog's shadow root and need pointer events), then `setValue` the stashed text. Blank tabs use Reset > "Clear script". The current script comes from `document.title` (`*Name - Earth Engine Code Editor`). Tabs persist in `localStorage` (`geeCursorTheme.tabs`).
+
+All colours derive from the `--cur-*` variables in `PALETTE`. Change colours there rather than hard-coding them in rules.
+
+## Gotchas learned from the live DOM
+
+- Never set `font-family` on a bare `:host` in `SHADOW_CSS`. Icon components (`mwc-icon`, `iron-icon`) get their ligature font from `:host`, so icons would render as text (for example "error_outline").
+- GEE writes `background-color: white` **inline** on every `ui.*` widget. Only that default is overridden (attribute selectors on `[style*="background-color: white"]` etc.), so user-set colours (legend swatches) survive. Google Charts defaults are remapped the same way, by `fill` attribute value.
+- GEE's own Ace token rules use `!important`, so token rules need `.ace_editor .ace_line ...` specificity plus `!important`. JS token classes in GEE include `ace_ee_static`, `ace_ee_instance` and `ace_ee_constructor`.
+- `.map-control-list .layer .name` also carries the class `expand`; don't filter/invert `.expand`.
+- GEE has a native light/dark toggle (`#toogleModeButton` in `user-box`, adds `.dark`). Third-party extensions (for example eeol) also inject dark CSS that is invisible in `document.styleSheets`. Test with them disabled.
+
+## Testing changes
+
+No automated tests beyond the syntax check. Verify in a logged-in Code Editor tab. Re-running the script on an already-themed page only hot-swaps `PAGE_CSS`/`SHADOW_CSS` (see `window.__geeCursorTheme`), so CSS can be iterated without a reload. Open every tab (Scripts/Docs/Assets, Inspector/Console/Tasks) and run a script that prints objects, a chart and an error, and that adds a `ui.Panel` with widgets to the map.
+
+Bump `@version` in the userscript header when releasing; userscript managers update from `@updateURL` (raw file on `master`).
