@@ -9,14 +9,15 @@ A dark theme for the [GEE Code Editor](https://code.earthengine.google.com) insp
 It themes the whole interface, not just the code editor:
 
 - the code editor (Ace): syntax colours, gutter, selection, brackets and indent guides
-- the Scripts / Docs / Assets and Inspector / Console / Tasks / Ask panels
+- the Scripts / Docs / Assets and Inspector / Console / Tasks / Ask panels, with one type scale: printed values and pixel data in JetBrains Mono, titles, hints, errors and tasks in Geist
 - the title bar (the GEE mark in its original colours; search centred like Cursor's command bar), menus, dialogs and tooltips
 - `ui.*` widgets in apps and map panels: glassy floating panels, labels, buttons, selects, textboxes, checkboxes, sliders, date sliders and charts
-- the map's layer list and controls (the map tiles stay the same)
+- the controls floating on the map, as dark glass cards with modern icons: drawing tools, zoom, Map / Satellite (one segmented control), full screen, the Layers panel with its checkboxes and opacity sliders, and the layer visualization editor (segmented band / gamma-palette switches, clean fields, sliders and palette tools) (the map tiles stay the same)
 
 It also reorganises the workspace like Cursor:
 
 - **Activity rail** on the left: large icons (with tooltips) replace the Scripts / Docs / Assets / AI and Inspector / Console / Tasks / Ask tabs. The first icon is the editor: it hides the side panel to give the code more room. Clicking the active side icon hides the panel too.
+- **Editor toolbar**: a single **▶ Run** button and a **⋯** menu with the other actions, grouped in cascading submenus: Save, Save as, Save with a description; Run with profiler; Get Link (snapshot link, manage links, copy script path); Reset (clear map/inspector/console, clear script); Apps; Settings. Keyboard shortcuts (Ctrl/⌘+Enter, Ctrl/⌘+S) still work.
 - **Editor tabs**: every script you open from the Scripts tree gets its own tab, and **+** opens a blank script. Unsaved changes are kept per tab (a dot marks them) and survive a page reload. Closing a tab with unsaved changes asks for a second click. Save, Run and Get Link act on the active tab. GEE runs one script at a time, so running a tab replaces the previous run's map layers and console output.
 
 It also adds a **map position switch** to the title bar (four buttons next to your account): map below the code (GEE's default), above it, to the right or to the left. Side by side, the console docks under the editor, like Cursor's bottom panel. Your choice is remembered, and the dividers can still be dragged.

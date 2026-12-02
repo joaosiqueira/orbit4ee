@@ -24,6 +24,8 @@ The GEE editor mixes three styling worlds, and the script handles each one diffe
 
 **Activity rail and editor tabs** (`initWorkbench`). The rail is a proxy: its buttons click the original `ee-tab-panel` buttons (the panels get a `cur-railed` attribute that hides their own strips) and mirror their `selected`/`error`/`processing` classes. `#main` gets a 48px margin, and the outer SplitPane's setSize is wrapped to use `#main`'s width. GEE ignores synthetic resize events, so `relayout()` calls the panes' setSize directly; it builds the `goog.math.Size` from the Dragger's limits Rect (`getSize` keeps its name). The side panel is collapsed with the SplitPane's own double-click on the divider. Editor tabs rely on GEE's single editor: a tab stores the script's tree path (repo + folders + file) and, in the background, its unsaved text. Switching tabs works like this: open the script by clicking its tree item (expanding folders as needed), answer GEE's "Unsaved changes, abandon?" `ee-dialog.popup-alert` (its buttons are in the dialog's shadow root and need pointer events), then `setValue` the stashed text. Blank tabs use Reset > "Clear script". The current script comes from `document.title` (`*Name - Earth Engine Code Editor`). Tabs persist in `localStorage` (`geeCursorTheme.tabs`).
 
+**Editor toolbar** (`initToolbar`, `MENU`). GEE's own toolbar buttons stay in the DOM but are made invisible and inert (class `cur-gee-tools`), because the "⋯" menu drives them: buttons via `.click()`, dropdown items via `pickFrom` (opens the `goog-flat-menu-button` next to a button with mousedown/mouseup and presses the matching `goog-menuitem`; `html.cur-proxy` hides the menu meanwhile). Settings clicks the hidden gear inside `settings-menu`'s shadow root (`[cur-hidden]`), so GEE's settings dropdown still anchors at the top right.
+
 All colours derive from the `--cur-*` variables in `PALETTE`. Change colours there rather than hard-coding them in rules.
 
 ## Gotchas learned from the live DOM
@@ -31,6 +33,9 @@ All colours derive from the `--cur-*` variables in `PALETTE`. Change colours the
 - Never set `font-family` on a bare `:host` in `SHADOW_CSS`. Icon components (`mwc-icon`, `iron-icon`) get their ligature font from `:host`, so icons would render as text (for example "error_outline").
 - GEE writes `background-color: white` **inline** on every `ui.*` widget. Only that default is overridden (attribute selectors on `[style*="background-color: white"]` etc.), so user-set colours (legend swatches) survive. Google Charts defaults are remapped the same way, by `fill` attribute value.
 - GEE's own Ace token rules use `!important`, so token rules need `.ace_editor .ace_line ...` specificity plus `!important`. JS token classes in GEE include `ace_ee_static`, `ace_ee_instance` and `ace_ee_constructor`.
+- Never force `display: ... !important` on GEE/Closure widgets: GEE hides parts (gamma slider, palette, RGB band selects in the layer visualization editor, the dialog close button) with an inline `display: none`, which only `!important` can beat.
+- Popups opened from a dialog can stack below it: the palette colour picker (`.jfk-bubble.ee-colorpicker`, z-index 15) sat under the visualization dialog (z-index 20), so the theme raises it.
+- Layer checkboxes in the Layers panel show/hide a sprite `<img>` (inline `display`); the theme draws the box with `:has()` on that img.
 - `.map-control-list .layer .name` also carries the class `expand`; don't filter/invert `.expand`.
 - GEE has a native light/dark toggle (`#toogleModeButton` in `user-box`, adds `.dark`). Third-party extensions (for example eeol) also inject dark CSS that is invisible in `document.styleSheets`. Test with them disabled.
 
