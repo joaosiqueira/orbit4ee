@@ -111,6 +111,9 @@
     'log-out': `<path d='m16 17 5-5-5-5'/><path d='M21 12H9'/><path d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4'/>`,
     cloud: `<path d='M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z'/>`,
     info: `<circle cx='12' cy='12' r='10'/><path d='M12 16v-4'/><path d='M12 8h.01'/>`,
+    'scale-bar': `<path d='M3 9v6h18V9'/>`,
+    keyboard: `<path d='M10 8h.01'/><path d='M12 12h.01'/><path d='M14 8h.01'/><path d='M16 12h.01'/><path d='M18 8h.01'/><path d='M6 8h.01'/><path d='M7 16h10'/><path d='M8 12h.01'/><rect width='20' height='16' x='2' y='4' rx='2'/>`,
+    'external-link': `<path d='M15 3h6v6'/><path d='M10 14 21 3'/><path d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3'/>`,
     'arrow-left-right': `<path d='M8 3 4 7l4 4'/><path d='M4 7h16'/><path d='m16 21 4-4-4-4'/><path d='M20 17H4'/>`,
     'circle-plus': `<circle cx='12' cy='12' r='10'/><path d='M8 12h8'/><path d='M12 8v8'/>`,
     lock: `<rect width='18' height='11' x='3' y='11' rx='2' ry='2'/><path d='M7 11V7a5 5 0 0 1 10 0v4'/>`,
@@ -1549,7 +1552,7 @@
     background: var(--cur-kit-bg) !important; backdrop-filter: blur(12px) saturate(1.2);
     border: 1px solid var(--cur-glass-border); border-radius: 10px !important; box-shadow: var(--cur-glass-shadow) !important;
   }
-  .gm-style .gm-bundled-control > .gmnoprint { transform: translate(-13px, -33px); }
+  .gm-style .gm-bundled-control > .gmnoprint { transform: translate(-13px, -19px); }
   .gm-style .gm-bundled-control button.gm-control-active { width: 36px !important; height: 36px !important; }
   .gm-style .gm-bundled-control .gmnoprint > div > div { background: var(--cur-border-strong) !important; margin: 0 8px !important; }
   .gm-style button.gm-control-active, .gm-style .gm-fullscreen-control {
@@ -1587,6 +1590,38 @@
     background: var(--cur-bg-active); color: var(--cur-fg-strong);
   }
   .gm-style .cur-basemap button:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
+  /* map footer: info and scale tiles under the base map; the scale sits in a tile-sized slot and
+     grows to the left out of it, so the column does not move */
+  .gm-style .cur-basemap .cur-kit-scale-slot { position: relative; width: var(--cur-tile); height: var(--cur-tile); }
+  .gm-style .cur-basemap .cur-kit-scale-slot > button { position: absolute; right: 0; bottom: 0; }
+  .gm-style .cur-basemap button.cur-kit-info::before { ${maskCss('info', '18px')} }
+  .gm-style .cur-basemap button.cur-kit-scale {
+    width: auto; min-width: var(--cur-tile); display: flex; align-items: center; gap: 10px; padding: 0 9px; white-space: nowrap;
+  }
+  .gm-style .cur-basemap button.cur-kit-scale::before { flex: none; ${maskCss('scale-bar', '18px')} }
+  .gm-style .cur-kit-scale .cur-scale-text { font: 500 12px/16px var(--cur-font-ui); }
+  .gm-style .cur-kit-scale .cur-scale-bar { height: 8px; border: 2px solid currentColor; border-top: 0; box-sizing: border-box; }
+  .gm-style .cur-kit-scale .cur-scale-text, .gm-style .cur-kit-scale .cur-scale-bar { display: none; }
+  /* hover or focus opens the tile into the scale */
+  .gm-style .cur-basemap button.cur-kit-scale:is(:hover, :focus-visible) { padding-right: 12px; background: var(--cur-bg-active); color: var(--cur-fg-strong); }
+  .gm-style .cur-kit-scale:is(:hover, :focus-visible) .cur-scale-text { display: inline; }
+  .gm-style .cur-kit-scale:is(:hover, :focus-visible) .cur-scale-bar { display: block; }
+  .gm-style .cur-kit-scale:not([data-ready]) { display: none !important; }
+  /* Google's footer strip: shortcuts and scale move into the kit tiles (kept in the DOM, they still
+     work); the attribution and Terms stay visible, as the Maps terms require, as a small glass strip.
+     cur-cc / cur-cc-row are set by syncMapFooter. */
+  .gm-style [cur-cc="shortcuts"], .gm-style [cur-cc="scale"] { display: none !important; }
+  .gm-style [cur-cc-row] {
+    height: 16px; align-items: center; padding: 0 4px; border-top-left-radius: 6px;
+    background: var(--cur-kit-bg); backdrop-filter: blur(12px) saturate(1.2);
+  }
+  .gm-style [cur-cc-row] .gm-style-cc > div:first-child:not(:last-child) { display: none !important; }
+  .gm-style [cur-cc-row] .gm-style-cc, .gm-style [cur-cc-row] .gm-style-cc div, .gm-style [cur-cc-row] .gm-style-cc span,
+  .gm-style [cur-cc-row] .gm-style-cc button, .gm-style [cur-cc-row] .gm-style-cc a {
+    font-family: var(--cur-font-ui) !important; font-size: 10px !important; color: var(--cur-fg-muted) !important; background: transparent !important;
+  }
+  .gm-style [cur-cc-row] [cur-cc="terms"] a { color: var(--cur-fg) !important; text-decoration: none !important; }
+  .gm-style [cur-cc-row] [cur-cc="terms"] a:hover { text-decoration: underline !important; }
   /* base map menu: 28px rows with the type's icon, check on the current type */
   .cur-menu.cur-basemap-menu { min-width: 220px; animation: cur-pop .14s ease-out; }
   /* Maps list (map kit): 36px rows, name and the map's scripts, rename / close on hover */
@@ -2830,24 +2865,24 @@
   let kitMap = null; // GEE's map, for the Maps list (views)
   // Dark: a styled base map in the theme's greys (Orbit's default; the choice is kept in orbit.basemap)
   const DARK_STYLE = [
-    { elementType: 'geometry', stylers: [{ color: '#1b1d21' }] },
+    { elementType: 'geometry', stylers: [{ color: '#1e1e1e' }] },
     { elementType: 'labels.icon', stylers: [{ visibility: 'off' }] },
     { elementType: 'labels.text.fill', stylers: [{ color: '#8b8b8b' }] },
     { elementType: 'labels.text.stroke', stylers: [{ color: '#141414' }] },
-    { featureType: 'administrative', elementType: 'geometry.stroke', stylers: [{ color: '#3a3e46' }] },
-    { featureType: 'administrative.country', elementType: 'geometry.stroke', stylers: [{ color: '#50555e' }] },
+    { featureType: 'administrative', elementType: 'geometry.stroke', stylers: [{ color: '#333333' }] },
+    { featureType: 'administrative.country', elementType: 'geometry.stroke', stylers: [{ color: '#4a4a4a' }] },
     { featureType: 'administrative.land_parcel', stylers: [{ visibility: 'off' }] },
     { featureType: 'administrative.locality', elementType: 'labels.text.fill', stylers: [{ color: '#a6a6a6' }] },
-    { featureType: 'landscape.natural', elementType: 'geometry', stylers: [{ color: '#1d2024' }] },
+    { featureType: 'landscape.natural', elementType: 'geometry', stylers: [{ color: '#1c1c1c' }] },
     { featureType: 'poi', stylers: [{ visibility: 'off' }] },
-    { featureType: 'poi.park', elementType: 'geometry', stylers: [{ visibility: 'on' }, { color: '#1a2420' }] },
-    { featureType: 'road', elementType: 'geometry.fill', stylers: [{ color: '#2a2d33' }] },
+    { featureType: 'poi.park', elementType: 'geometry', stylers: [{ visibility: 'on' }, { color: '#1d201d' }] },
+    { featureType: 'road', elementType: 'geometry.fill', stylers: [{ color: '#2b2b2b' }] },
     { featureType: 'road', elementType: 'geometry.stroke', stylers: [{ visibility: 'off' }] },
     { featureType: 'road', elementType: 'labels.text.fill', stylers: [{ color: '#6f6f6f' }] },
-    { featureType: 'road.highway', elementType: 'geometry.fill', stylers: [{ color: '#34373e' }] },
+    { featureType: 'road.highway', elementType: 'geometry.fill', stylers: [{ color: '#363636' }] },
     { featureType: 'transit', stylers: [{ visibility: 'off' }] },
-    { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#0e1820' }] },
-    { featureType: 'water', elementType: 'labels.text.fill', stylers: [{ color: '#4b6878' }] },
+    { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#0b0b0b' }] },
+    { featureType: 'water', elementType: 'labels.text.fill', stylers: [{ color: '#5e5e5e' }] },
   ];
   // Orbit Light: the map in the theme's neutral greys, Apple-Maps-like (Orbit Light's default)
   const LIGHT_STYLE = [
@@ -2898,6 +2933,58 @@
       el.setAttribute('role', 'menuitemradio');
       el.setAttribute('aria-checked', types[i].id === current ? 'true' : 'false');
     });
+    document.body.appendChild(menuEl);
+    const r = anchor.getBoundingClientRect();
+    menuEl.style.right = `${Math.round(window.innerWidth - r.left + 8)}px`;
+    menuEl.style.bottom = `${Math.max(6, Math.round(window.innerHeight - r.bottom))}px`;
+    anchor.setAttribute('aria-expanded', 'true');
+  };
+  // Google's footer strip, found by content: the scale (a button with a label and a bar), Terms
+  // (a link), the data attribution (©) and keyboard shortcuts (a button, the rest)
+  const mapFooter = (map) => {
+    const root = map.getDiv();
+    const scale = [...root.querySelectorAll('button.gm-style-cc')].find((b) => b.querySelector('span'));
+    const out = { scale: null, shortcuts: null, data: null, terms: null, row: null, logo: root.querySelector('a[href*="maps.google"]') };
+    if (!scale || !scale.parentElement) return out;
+    out.scale = scale;
+    out.row = scale.parentElement;
+    for (const c of out.row.children) {
+      if (c === scale) continue;
+      if (c.querySelector('a[href]')) out.terms = c;
+      else if (/©/.test(c.textContent)) out.data = c;
+      else if (c.querySelector('button')) out.shortcuts = c;
+    }
+    return out;
+  };
+  const syncMapFooter = (map) => {
+    const f = mapFooter(map);
+    if (!f.row) return;
+    if (!f.row.hasAttribute('cur-cc-row')) f.row.setAttribute('cur-cc-row', '');
+    for (const k of ['scale', 'shortcuts', 'data', 'terms']) if (f[k] && f[k].getAttribute('cur-cc') !== k) f[k].setAttribute('cur-cc', k);
+    const tile = map.getDiv().querySelector('.cur-kit-scale');
+    const label = f.scale.querySelector('span');
+    const bar = label && label.nextElementSibling;
+    if (!tile || !label) return;
+    const text = label.textContent.trim();
+    tile.querySelector('.cur-scale-text').textContent = text;
+    tile.querySelector('.cur-scale-bar').style.width = (bar && bar.style.width) || '60px';
+    tile.setAttribute('aria-label', `Scale: ${text}. Click to switch units`);
+    tile.setAttribute('data-ready', '');
+  };
+  // Map info (map kit): Google's keyboard shortcuts, map data and "open in Google Maps", run by
+  // clicking Google's own (hidden or visible) controls
+  const openMapInfoMenu = (map, anchor) => {
+    if (menuEl) { const was = anchor.getAttribute('aria-expanded') === 'true'; closeMenu(); if (was) return; }
+    const f = mapFooter(map);
+    const shortcutBtn = f.shortcuts && f.shortcuts.querySelector('button');
+    const dataBtn = f.data && f.data.querySelector('button');
+    const items = [{ header: 'Map' }];
+    if (shortcutBtn) items.push({ label: 'Keyboard shortcuts', icon: 'keyboard', run: () => shortcutBtn.click() });
+    if (dataBtn) items.push({ label: 'Map data', icon: 'info', run: () => dataBtn.click() });
+    if (f.logo) items.push({ label: 'Open in Google Maps', icon: 'external-link', run: () => f.logo.click() });
+    menuEl = buildMenu(items);
+    menuEl.classList.add('cur-basemap-menu');
+    menuEl.setAttribute('aria-label', 'Map info');
     document.body.appendChild(menuEl);
     const r = anchor.getBoundingClientRect();
     menuEl.style.right = `${Math.round(window.innerWidth - r.left + 8)}px`;
@@ -2966,6 +3053,31 @@
     btn.setAttribute('aria-expanded', 'false');
     btn.addEventListener('click', (e) => { e.stopPropagation(); openBasemapMenu(map, btn); });
     wrap.appendChild(btn);
+    // map footer: info and scale tiles under the base map button
+    const info = document.createElement('button');
+    info.type = 'button';
+    info.className = 'cur-kit-info';
+    info.title = 'Map info';
+    info.setAttribute('aria-label', 'Map info');
+    info.setAttribute('aria-haspopup', 'menu');
+    info.setAttribute('aria-expanded', 'false');
+    info.addEventListener('click', (e) => { e.stopPropagation(); openMapInfoMenu(map, info); });
+    const scale = document.createElement('button');
+    scale.type = 'button';
+    scale.className = 'cur-kit-scale';
+    scale.title = 'Scale: click to switch units';
+    scale.innerHTML = '<span class="cur-scale-text"></span><span class="cur-scale-bar" aria-hidden="true"></span>';
+    scale.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const f = mapFooter(map);
+      if (f.scale) { f.scale.click(); [50, 250, 600].forEach((t) => setTimeout(() => syncMapFooter(map), t)); }
+    });
+    const slot = document.createElement('div');
+    slot.className = 'cur-kit-scale-slot';
+    slot.appendChild(scale);
+    wrap.append(info, slot);
+    g.event.addListener(map, 'idle', () => setTimeout(() => syncMapFooter(map), 0));
+    setInterval(() => syncMapFooter(map), 1500);
     // A negative index puts the group before Google's zoom, i.e. at the very bottom.
     wrap.index = -1;
     map.controls[P.RIGHT_BOTTOM].push(wrap);
