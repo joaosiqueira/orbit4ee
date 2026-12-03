@@ -75,6 +75,11 @@
     'panel-left': `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M9 3v18'/>`,
     'chevron-down': `<path d='m6 9 6 6 6-6'/>`,
     check: `<path d='M20 6 9 17l-5-5'/>`,
+    crosshair: `<circle cx='12' cy='12' r='10'/><path d='M22 12h-4'/><path d='M6 12H2'/><path d='M12 6V2'/><path d='M12 22v-4'/>`,
+    copy: `<rect width='14' height='14' x='8' y='8' rx='2' ry='2'/><path d='M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'/>`,
+    bookmark: `<path d='m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z'/>`,
+    'bookmark-plus': `<path d='m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z'/><path d='M12 7v6'/><path d='M15 10H9'/>`,
+    'locate-fixed': `<path d='M2 12h3'/><path d='M19 12h3'/><path d='M12 2v3'/><path d='M12 19v3'/><circle cx='12' cy='12' r='7'/><circle cx='12' cy='12' r='3'/>`,
     // activity rail
     'code-xml': `<path d='m18 16 4-4-4-4'/><path d='m6 8-4 4 4 4'/><path d='m14.5 4-5 16'/>`,
     files: `<path d='M20 7h-3a2 2 0 0 1-2-2V2'/><path d='M9 18a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7l4 4v10a2 2 0 0 1-2 2Z'/><path d='M3 7.6v12.8A1.6 1.6 0 0 0 4.6 22h9.8'/>`,
@@ -1604,6 +1609,86 @@
     font-variant-numeric: tabular-nums;
   }
   .cur-measure-label:empty { display: none; }
+  /* saved views tile and menu (36px rows with a bookmark, delete on hover) */
+  .gm-style .cur-basemap button.cur-kit-views::before { ${maskCss('bookmark', '18px')} }
+  .cur-views-menu .cur-map-row::before {
+    content: ''; position: absolute; left: 10px; top: 10px; width: 16px; height: 16px; background: var(--cur-fg-muted); ${maskCss('bookmark', '16px')}
+  }
+  .cur-views-menu .cur-map-meta { font-family: var(--cur-font-code); }
+  .cur-views-menu .cur-views-empty { padding: 4px 8px 8px 34px; font: 400 12px/16px var(--cur-font-ui); color: var(--cur-fg-muted); }
+  .cur-maps-menu.cur-views-menu .cur-map-new.cur-view-new::before { ${maskCss('bookmark-plus', '16px')} }
+  .cur-views-menu .cur-view-name { height: 28px; margin: 4px 0; box-shadow: 0 0 0 3px var(--cur-accent-soft); }
+  /* toggle rows (base map menu > Show on map): a 14px checkbox where the icon goes */
+  .cur-menu-item.cur-mi-toggle::before {
+    left: 9px; top: 7px; width: 14px; height: 14px; box-sizing: border-box; border-radius: 4px; -webkit-mask: none; mask: none;
+    background: transparent; border: 1px solid var(--cur-field-border);
+  }
+  .cur-menu-item.cur-mi-toggle[aria-checked="true"]::before {
+    border-color: var(--cur-accent-strong);
+    background: var(--cur-accent-strong);
+  }
+  .cur-menu-item.cur-mi-toggle[aria-checked="true"]::after {
+    content: ''; position: absolute; left: 11px; top: 9px; width: 10px; height: 10px; background: #fff; ${maskCss('check', '10px')}
+  }
+  /* right-click menu on the map: the point's coordinates on top */
+  .cur-menu.cur-map-menu { position: fixed; min-width: 264px; }
+  .cur-menu .cur-mm-coords { font: 400 11px/14px var(--cur-font-code); letter-spacing: 0; text-transform: none; color: var(--cur-fg-muted); }
+  /* coordinates under the cursor: a pill at the bottom centre */
+  .cur-coords {
+    position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 1000001; height: 28px; box-sizing: border-box;
+    display: flex; align-items: center; gap: 6px; padding: 0 4px 0 10px; white-space: nowrap;
+    background: var(--cur-kit-bg); border: 1px solid var(--cur-glass-border); border-radius: 999px; box-shadow: var(--cur-glass-shadow);
+    backdrop-filter: blur(12px) saturate(1.2);
+  }
+  .cur-coords:not([data-ready]), .cur-coords.is-off:not(.is-copied) { display: none; }
+  .cur-coords button { all: unset; box-sizing: border-box; cursor: pointer; }
+  .cur-coords .cur-coords-copy { display: flex; align-items: center; gap: 8px; height: 20px; }
+  .cur-coords .cur-coords-copy::before { content: ''; width: 14px; height: 14px; background: var(--cur-fg-muted); ${maskCss('crosshair', '14px')} }
+  .cur-coords .cur-coords-text { font: 400 12px/16px var(--cur-font-code); color: var(--cur-fg-strong); font-variant-numeric: tabular-nums; }
+  .cur-coords .cur-coords-copy:hover .cur-coords-text { color: var(--cur-accent); }
+  .cur-coords .cur-coords-sep { width: 1px; height: 14px; background: var(--cur-border-strong); }
+  .cur-coords .cur-coords-fmt {
+    height: 20px; padding: 0 6px; border-radius: 4px; font: 600 11px/20px var(--cur-font-ui); color: var(--cur-fg-muted);
+  }
+  .cur-coords .cur-coords-fmt:hover { background: var(--cur-bg-hover); color: var(--cur-fg-strong); }
+  .cur-coords button:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; border-radius: 4px; }
+  .cur-coords.is-copied .cur-coords-copy::before { background: var(--cur-accent); ${maskCss('check', '14px')} }
+  .cur-coords.is-copied .cur-coords-text { font-family: var(--cur-font-ui); font-weight: 500; }
+  .cur-coords.is-copied .cur-coords-sep, .cur-coords.is-copied .cur-coords-fmt { display: none; }
+  .cur-coords.is-copied { padding-right: 12px; }
+  /* lat / long grid over the map, under its controls */
+  .gm-style > svg.cur-grid { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 0; }
+  .cur-grid .cur-grid-line { stroke: var(--cur-fg); stroke-opacity: .18; stroke-width: 1; fill: none; }
+  .cur-grid .cur-grid-chip { fill: var(--cur-kit-bg); }
+  .cur-grid text { font: 400 10px var(--cur-font-code); fill: var(--cur-fg-muted); }
+  /* overview map, bottom left above Google's logo */
+  .cur-overview {
+    position: absolute; left: 10px; bottom: 30px; z-index: 1000001; width: 200px; height: 132px; box-sizing: border-box; overflow: hidden;
+    border-radius: 10px; border: 1px solid var(--cur-glass-border); box-shadow: var(--cur-glass-shadow); background: var(--cur-kit-bg);
+  }
+  .cur-overview .cur-overview-map { position: absolute; inset: 0; }
+  /* its Google credits stay (Maps terms), on the kit's ground */
+  .cur-overview .gm-style-cc div { background: var(--cur-kit-bg) !important; opacity: 1 !important; }
+  .cur-overview .gm-style-cc, .cur-overview .gm-style-cc span, .cur-overview .gm-style-cc a, .cur-overview .gm-style-cc button {
+    font-size: 9px !important; color: var(--cur-fg-muted) !important;
+  }
+  /* go to / centre here: an accent ring that fades */
+  .cur-map-pulse {
+    position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 999px; background: var(--cur-accent);
+    border: 2px solid #fff; box-sizing: border-box; pointer-events: none; animation: cur-pulse 2.6s ease-out forwards;
+  }
+  @keyframes cur-pulse {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--cur-accent) 60%, transparent); }
+    60% { box-shadow: 0 0 0 18px color-mix(in srgb, var(--cur-accent) 0%, transparent); opacity: 1; }
+    100% { box-shadow: 0 0 0 18px transparent; opacity: 0; }
+  }
+  /* measure: Distance | Area segments in the pill */
+  .cur-measure-pill .cur-mp-seg { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--cur-border-strong); border-radius: 6px; }
+  .cur-measure-pill .cur-mp-seg button {
+    width: auto; height: 24px; padding: 0 10px; border-radius: 4px; font: 500 12px/24px var(--cur-font-ui); color: var(--cur-fg-muted);
+  }
+  .cur-measure-pill .cur-mp-seg button::before { display: none; }
+  .cur-measure-pill .cur-mp-seg button[aria-pressed="true"] { background: var(--cur-accent-soft); color: var(--cur-accent); }
   /* status pill at the top centre, like GEE's drawing status: what to click, and an × to stop */
   .cur-measure-pill {
     position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 1000002; height: 38px; box-sizing: border-box;
@@ -1618,7 +1703,7 @@
   .cur-measure-pill button {
     all: unset; box-sizing: border-box; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 6px; cursor: pointer; color: var(--cur-fg);
   }
-  .cur-measure-pill button::before { content: ''; width: 16px; height: 16px; background: currentColor; ${maskCss('x', '16px')} }
+  .cur-measure-pill .cur-mp-close::before { content: ''; width: 16px; height: 16px; background: currentColor; ${maskCss('x', '16px')} }
   .cur-measure-pill button:hover { background: var(--cur-bg-hover); color: var(--cur-fg-strong); }
   .cur-measure-pill button:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
   .gm-style .cur-basemap button.cur-kit-scale {
@@ -2328,6 +2413,24 @@
     background: var(--cur-bg-elev) !important; border: 1px solid var(--cur-border-strong) !important;
     border-radius: 10px !important; box-shadow: var(--cur-shadow) !important; color: var(--cur-fg);
   }
+  /* Coordinates (go to): Orbit's own section on top of GEE's results (syncGoto) */
+  :host(ee-search-box) .cur-goto { padding: 0 0 4px; margin: 0 0 4px; border-bottom: 1px solid var(--cur-border); }
+  :host(ee-search-box) .cur-goto[hidden] { display: none; }
+  :host(ee-search-box) .cur-goto-head {
+    display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 8px;
+    font: 600 11px/14px var(--cur-font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--cur-fg-muted);
+  }
+  :host(ee-search-box) .cur-goto-head::before { content: ''; width: 14px; height: 14px; background: currentColor; ${maskCss('map-pin', '14px')} }
+  :host(ee-search-box) .cur-goto-row {
+    all: unset; box-sizing: border-box; width: 100%; height: 28px; padding: 0 8px; border-radius: 4px; cursor: pointer;
+    display: flex; align-items: center; gap: 8px; font: 400 13px/18px var(--cur-font-ui); color: var(--cur-fg);
+  }
+  :host(ee-search-box) .cur-goto-row:first-of-type, :host(ee-search-box) .cur-goto-row:hover, :host(ee-search-box) .cur-goto-row:focus-visible { background: var(--cur-bg-hover); }
+  :host(ee-search-box) .cur-goto:hover .cur-goto-row:first-of-type:not(:hover) { background: transparent; }
+  :host(ee-search-box) .cur-goto-label { white-space: nowrap; }
+  :host(ee-search-box) .cur-goto-label b { font: 400 12px/16px var(--cur-font-code); color: var(--cur-fg-strong); }
+  :host(ee-search-box) .cur-goto-note { flex: 1; font: 400 11px/14px var(--cur-font-ui); color: var(--cur-fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  :host(ee-search-box) .cur-goto-key { font: 400 11px/14px var(--cur-font-code); color: var(--cur-fg-muted); }
   :host(ee-search-box) ee-search-source { display: block; border: 0 !important; margin: 0 !important; padding: 0 !important; }
   /* sections with no results (GEE fades them) are hidden; cur-empty is set by syncSearchKinds */
   :host(ee-search-box) ee-search-source[cur-empty] { display: none !important; }
@@ -2967,12 +3070,16 @@
     } });
     const items = [{ header: 'Base map' }, ...known.map(row)];
     if (custom.length) items.push('-', { header: 'Custom' }, ...custom.map(row));
+    const show = mapShow();
+    items.push('-', { header: 'Show on map' },
+      ...[['coords', 'Coordinates'], ['grid', 'Grid'], ['overview', 'Overview map']]
+        .map(([k, label]) => ({ label, toggle: show[k], run: (on) => setMapShow(k, on) })));
     menuEl = buildMenu(items);
     menuEl.classList.add('cur-basemap-menu');
     menuEl.setAttribute('aria-label', 'Base map');
     // each row leads with its map type's icon (custom types share the layers icon)
     const types = [...known, ...custom];
-    menuEl.querySelectorAll('.cur-menu-item').forEach((el, i) => {
+    menuEl.querySelectorAll('.cur-menu-item:not(.cur-mi-toggle)').forEach((el, i) => {
       if (!types[i]) return;
       el.setAttribute('role', 'menuitemradio');
       el.setAttribute('aria-checked', types[i].id === current ? 'true' : 'false');
@@ -3035,19 +3142,54 @@
     menuEl.style.bottom = `${Math.max(6, Math.round(window.innerHeight - r.bottom))}px`;
     anchor.setAttribute('aria-expanded', 'true');
   };
-  // Measure distance (map kit ruler): click point 1, then point 2; a geodesic line with the
-  // distance at its middle, in the scale's units. Another click starts a new measure; Esc, the
-  // pill's × or the ruler again stop.
+  // Measure (the drawing palette's ruler). Distance: click point 1, then point 2; a geodesic line
+  // with the distance at its middle. Area: click vertices, double-click (or click the first point,
+  // or Enter) to close; area and perimeter at the centroid. Units follow the scale. Another click
+  // starts again; Esc, the pill's × or the ruler stop. Returns { start(mode, latLng), stop }.
+  const R_EARTH = 6371008.8;
+  const rad = (d) => (d * Math.PI) / 180;
+  const geoDist = (p, q) => {
+    const dLat = rad(q.lat() - p.lat()), dLng = rad(q.lng() - p.lng());
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(p.lat())) * Math.cos(rad(q.lat())) * Math.sin(dLng / 2) ** 2;
+    return 2 * R_EARTH * Math.asin(Math.min(1, Math.sqrt(h)));
+  };
+  // spherical polygon area (the same formula as google.maps.geometry.spherical.computeArea)
+  const geoArea = (pts) => {
+    let t = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i], q = pts[(i + 1) % pts.length];
+      const t1 = Math.tan((Math.PI / 2 - rad(p.lat())) / 2), t2 = Math.tan((Math.PI / 2 - rad(q.lat())) / 2);
+      const dl = rad(p.lng() - q.lng()), k = t1 * t2;
+      t += 2 * Math.atan2(k * Math.sin(dl), 1 + k * Math.cos(dl));
+    }
+    return Math.abs(t) * R_EARTH * R_EARTH;
+  };
+  const scaleImperial = () => {
+    const t = document.querySelector('.cur-kit-scale .cur-scale-text');
+    return !!t && /\b(mi|ft)\b/.test(t.textContent);
+  };
+  const numFmt = (v, d) => v.toLocaleString(undefined, { maximumFractionDigits: d, minimumFractionDigits: d });
+  const fmtDist = (m) => {
+    if (scaleImperial()) {
+      const mi = m / 1609.344;
+      return mi < 0.1 ? `${numFmt(m * 3.28084, 0)} ft` : `${numFmt(mi, mi < 10 ? 2 : mi < 100 ? 1 : 0)} mi`;
+    }
+    return m < 1000 ? `${numFmt(m, 0)} m` : `${numFmt(m / 1000, m < 10000 ? 2 : m < 100000 ? 1 : 0)} km`;
+  };
+  const fmtArea = (m2) => {
+    const sig = (v) => numFmt(v, v < 10 ? 2 : v < 100 ? 1 : 0);
+    if (scaleImperial()) {
+      const ac = m2 / 4046.8564224;
+      if (ac < 1) return `${numFmt(m2 * 10.7639, 0)} ft²`;
+      return ac < 64000 ? `${sig(ac)} ac` : `${sig(m2 / 2589988.11)} mi²`;
+    }
+    if (m2 < 10000) return `${numFmt(m2, 0)} m²`;
+    return m2 < 1e9 ? `${sig(m2 / 10000)} ha` : `${sig(m2 / 1e6)} km²`;
+  };
   const setupMeasure = (map, g, button) => {
-    let on = false, a = null, done = false, pill = null, dblZoom = null;
+    let on = false, mode = 'distance', pts = [], done = false, pill = null, dblZoom = null;
     const listeners = [];
     const accent = () => getComputedStyle(document.documentElement).getPropertyValue('--cur-accent').trim() || '#3a9ef6';
-    const rad = (d) => (d * Math.PI) / 180;
-    const dist = (p, q) => {
-      const dLat = rad(q.lat() - p.lat()), dLng = rad(q.lng() - p.lng());
-      const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(p.lat())) * Math.cos(rad(q.lat())) * Math.sin(dLng / 2) ** 2;
-      return 2 * 6371008.8 * Math.asin(Math.min(1, Math.sqrt(h)));
-    };
     // the great-circle midpoint, so the label sits on the geodesic line
     const mid = (p, q) => {
       const f1 = rad(p.lat()), l1 = rad(p.lng()), f2 = rad(q.lat()), dl = rad(q.lng() - p.lng());
@@ -3056,25 +3198,27 @@
       const l3 = l1 + Math.atan2(by, Math.cos(f1) + bx);
       return new g.LatLng((f3 * 180) / Math.PI, (l3 * 180) / Math.PI);
     };
-    const imperial = () => {
-      const t = document.querySelector('.cur-kit-scale .cur-scale-text');
-      return !!t && /\b(mi|ft)\b/.test(t.textContent);
-    };
-    const fmt = (m) => {
-      const n = (v, d) => v.toLocaleString(undefined, { maximumFractionDigits: d, minimumFractionDigits: d });
-      if (imperial()) {
-        const mi = m / 1609.344;
-        return mi < 0.1 ? `${n(m * 3.28084, 0)} ft` : `${n(mi, mi < 10 ? 2 : mi < 100 ? 1 : 0)} mi`;
+    // the polygon's centroid in (lng, lat), good enough to place a label
+    const centroid = (ps) => {
+      let a = 0, x = 0, y = 0;
+      for (let i = 0; i < ps.length; i++) {
+        const p = ps[i], q = ps[(i + 1) % ps.length];
+        const c = p.lng() * q.lat() - q.lng() * p.lat();
+        a += c; x += (p.lng() + q.lng()) * c; y += (p.lat() + q.lat()) * c;
       }
-      return m < 1000 ? `${n(m, 0)} m` : `${n(m / 1000, m < 10000 ? 2 : m < 100000 ? 1 : 0)} km`;
+      if (Math.abs(a) < 1e-12) return ps[0];
+      return new g.LatLng(y / (3 * a), x / (3 * a));
     };
     const dot = () => ({ path: g.SymbolPath.CIRCLE, scale: 5, fillColor: accent(), fillOpacity: 1, strokeColor: '#ffffff', strokeWeight: 2 });
     const solid = new g.Polyline({ geodesic: true, clickable: false, strokeWeight: 3, zIndex: 1000000 });
     const dashed = new g.Polyline({ geodesic: true, clickable: false, strokeOpacity: 0, zIndex: 1000000 });
+    const area = new g.Polygon({ geodesic: true, clickable: false, strokeWeight: 0, fillOpacity: 0.14, zIndex: 999999 });
+    let vertices = [];
     const paint = () => {
       const c = accent();
-      solid.setOptions({ strokeColor: c, icons: [{ icon: dot(), offset: '0%' }, { icon: dot(), offset: '100%' }] });
-      dashed.setOptions({ icons: [{ icon: { path: 'M 0,-1 0,1', strokeOpacity: 1, strokeColor: c, scale: 3 }, offset: '0', repeat: '12px' }, { icon: dot(), offset: '0%' }] });
+      solid.setOptions({ strokeColor: c, icons: mode === 'distance' ? [{ icon: dot(), offset: '0%' }, { icon: dot(), offset: '100%' }] : [] });
+      dashed.setOptions({ icons: [{ icon: { path: 'M 0,-1 0,1', strokeOpacity: 1, strokeColor: c, scale: 3 }, offset: '0', repeat: '12px' }] });
+      area.setOptions({ fillColor: c });
     };
     class Label extends g.OverlayView {
       constructor() { super(); this.div = document.createElement('div'); this.div.className = 'cur-measure-label'; this.pos = null; }
@@ -3091,54 +3235,125 @@
     }
     const label = new Label();
     const hint = (t) => { if (pill) pill.querySelector('.cur-mp-hint').textContent = t; };
-    const update = (b) => {
-      const d = dist(a, b);
-      label.show(mid(a, b), d > 0 ? fmt(d) : '');
+    const clearShapes = () => {
+      solid.setMap(null); dashed.setMap(null); area.setMap(null);
+      vertices.forEach((v) => v.setMap(null)); vertices = [];
+      label.show(null, '');
+    };
+    const addVertex = (p, first) => {
+      const v = new g.Marker({ position: p, map, icon: dot(), clickable: !!first, cursor: first ? 'pointer' : undefined, zIndex: 1000001 });
+      if (first) v.addListener('click', () => { if (mode === 'area' && !done && pts.length >= 3) finishArea(); });
+      vertices.push(v);
+    };
+    // pixel distance between two points (to drop a double click's repeated vertex)
+    const near = (p, q, px = 6) => {
+      const s = 256 * 2 ** map.getZoom() / 360;
+      return Math.abs(p.lat() - q.lat()) * s < px && Math.abs(p.lng() - q.lng()) * s < px;
+    };
+    const areaText = (ps) => {
+      let per = 0;
+      for (let i = 0; i < ps.length; i++) per += geoDist(ps[i], ps[(i + 1) % ps.length]);
+      return `${fmtArea(geoArea(ps))} · ${fmtDist(per)}`;
+    };
+    const finishArea = () => {
+      if (pts.length < 3) return;
+      done = true;
+      dashed.setMap(null);
+      solid.setPath([...pts, pts[0]]);
+      solid.setMap(map);
+      area.setPath(pts);
+      area.setMap(map);
+      label.show(centroid(pts), areaText(pts));
+      hint('Click a point to start again');
+    };
+    const begin = (p) => {
+      clearShapes();
+      pts = [p];
+      done = false;
+      if (mode === 'distance') {
+        addVertex(p);
+        dashed.setPath([p, p]);
+        dashed.setMap(map);
+        hint('Click the second point');
+      } else {
+        addVertex(p, true);
+        hint('Click the next point');
+      }
     };
     const onClick = (e) => {
       if (!e.latLng) return;
-      if (!a || done) {
-        a = e.latLng;
-        done = false;
-        solid.setMap(null);
-        dashed.setPath([a, a]);
-        dashed.setMap(map);
-        label.show(a, '');
-        hint('Click the second point');
+      if (!pts.length || done) { begin(e.latLng); return; }
+      if (mode === 'distance') {
+        done = true;
+        dashed.setMap(null);
+        vertices.forEach((v) => v.setMap(null)); vertices = [];
+        solid.setPath([pts[0], e.latLng]);
+        solid.setMap(map);
+        label.show(mid(pts[0], e.latLng), fmtDist(geoDist(pts[0], e.latLng)));
+        hint('Click a point to start again');
         return;
       }
-      done = true;
-      dashed.setMap(null);
-      solid.setPath([a, e.latLng]);
+      if (pts.length >= 3 && near(e.latLng, pts[0], 8)) { finishArea(); return; }
+      pts.push(e.latLng);
+      addVertex(e.latLng);
+      solid.setPath(pts);
       solid.setMap(map);
-      update(e.latLng);
-      hint('Click a point to start again');
+      hint(pts.length >= 3 ? 'Double-click to finish' : 'Click the next point');
     };
     const onMove = (e) => {
-      if (!a || done || !e.latLng) return;
-      dashed.setPath([a, e.latLng]);
-      update(e.latLng);
+      if (!pts.length || done || !e.latLng) return;
+      const last = pts[pts.length - 1];
+      if (mode === 'distance') {
+        dashed.setPath([last, e.latLng]);
+        label.show(mid(last, e.latLng), fmtDist(geoDist(last, e.latLng)));
+        return;
+      }
+      dashed.setPath(pts.length > 1 ? [last, e.latLng, pts[0]] : [last, e.latLng]);
+      dashed.setMap(map);
+      const ring = [...pts, e.latLng];
+      area.setPath(ring);
+      area.setMap(ring.length >= 3 ? map : null);
+      label.show(ring.length >= 3 ? centroid(ring) : null, ring.length >= 3 ? areaText(ring) : '');
     };
-    // two quick clicks reach Google as a double click: take it as the second point
-    const onDbl = (e) => { if (a && !done) onClick(e); };
-    const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); stop(); } };
+    // two quick clicks reach Google as one click and a double click
+    const onDbl = (e) => {
+      if (!pts.length || done || !e.latLng) return;
+      if (mode === 'distance') { onClick(e); return; }
+      if (!near(e.latLng, pts[pts.length - 1])) { pts.push(e.latLng); addVertex(e.latLng); }
+      finishArea();
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); stop(); }
+      if (e.key === 'Enter' && mode === 'area' && !done && pts.length >= 3) { e.preventDefault(); e.stopPropagation(); finishArea(); }
+    };
+    const setMode = (m) => {
+      mode = m;
+      clearShapes();
+      pts = [];
+      done = false;
+      paint();
+      if (pill) {
+        pill.querySelectorAll('.cur-mp-seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
+        hint(m === 'area' ? 'Click the first point' : 'Click a point');
+      }
+    };
     const stop = () => {
       if (!on) return;
       on = false;
       listeners.splice(0).forEach((l) => l.remove());
       document.removeEventListener('keydown', onKey, true);
-      solid.setMap(null);
-      dashed.setMap(null);
+      clearShapes();
       label.setMap(null);
+      pts = [];
       if (pill) { pill.remove(); pill = null; }
       map.setOptions({ draggableCursor: null, disableDoubleClickZoom: dblZoom });
       const bar = button.closest('.gmnoprint[role="menubar"]');
       if (bar) bar.removeAttribute('cur-measuring');
       button.setAttribute('aria-pressed', 'false');
-      button.title = 'Measure distance';
+      button.title = 'Measure';
     };
-    const start = () => {
-      if (on) return;
+    const start = (m = mode, at = null) => {
+      if (on) { setMode(m); if (at) begin(at); return; }
       // a drawing tool would add vertices on the same clicks: go back to the hand first (before
       // turning on, so the palette's own listener does not take this click as leaving the measure)
       const bar = map.getDiv().querySelector('.gmnoprint[role="menubar"]');
@@ -3146,26 +3361,27 @@
       const active = bar && bar.querySelector('[aria-checked="true"]');
       if (hand && active && active !== hand) hand.click();
       on = true;
-      a = null;
-      done = false;
-      paint();
       if (bar) bar.setAttribute('cur-measuring', '');
       label.setMap(map);
       listeners.push(g.event.addListener(map, 'click', onClick), g.event.addListener(map, 'mousemove', onMove), g.event.addListener(map, 'dblclick', onDbl));
       dblZoom = !!map.get('disableDoubleClickZoom');
-      map.setOptions({ disableDoubleClickZoom: true });
+      map.setOptions({ disableDoubleClickZoom: true, draggableCursor: 'crosshair' });
       document.addEventListener('keydown', onKey, true);
-      map.setOptions({ draggableCursor: 'crosshair' });
       pill = document.createElement('div');
       pill.className = 'cur-measure-pill';
       pill.setAttribute('role', 'status');
-      pill.innerHTML = '<span class="cur-mp-dot"></span><span class="cur-mp-title">Measure</span><span class="cur-mp-hint">Click a point</span>'
-        + '<span class="cur-mp-sep" aria-hidden="true"></span><button type="button" aria-label="Stop measuring" title="Stop measuring (Esc)"></button>';
-      pill.querySelector('button').addEventListener('click', (e) => { e.stopPropagation(); stop(); });
-      ['mousedown', 'dblclick', 'click'].forEach((t) => pill.addEventListener(t, (e) => e.stopPropagation()));
+      pill.innerHTML = '<span class="cur-mp-dot"></span><span class="cur-mp-title">Measure</span>'
+        + '<span class="cur-mp-seg" role="group" aria-label="Measure"><button type="button" data-mode="distance">Distance</button><button type="button" data-mode="area">Area</button></span>'
+        + '<span class="cur-mp-hint"></span><span class="cur-mp-sep" aria-hidden="true"></span>'
+        + '<button type="button" class="cur-mp-close" aria-label="Stop measuring" title="Stop measuring (Esc)"></button>';
+      pill.querySelector('.cur-mp-close').addEventListener('click', (e) => { e.stopPropagation(); stop(); });
+      pill.querySelectorAll('.cur-mp-seg button').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); setMode(b.dataset.mode); }));
+      ['mousedown', 'dblclick', 'click', 'contextmenu'].forEach((t) => pill.addEventListener(t, (e) => e.stopPropagation()));
       map.getDiv().appendChild(pill);
       button.setAttribute('aria-pressed', 'true');
       button.title = 'Stop measuring (Esc)';
+      setMode(m);
+      if (at) begin(at);
     };
     button.addEventListener('click', (e) => { e.stopPropagation(); if (on) stop(); else start(); });
     // the ruler lives in GEE's drawing palette, which GEE creates (and may re-create) after the map
@@ -3185,6 +3401,441 @@
     };
     place();
     setInterval(place, 500);
+    return { start, stop };
+  };
+  // ----- Map tools: coordinates, right-click menu, grid, overview map, saved views, go to -----
+  // What the map shows on top (base map menu > Show on map), kept in orbit.mapShow
+  const SHOW_KEY = 'orbit.mapShow';
+  const mapShow = () => {
+    let v = {};
+    try { v = JSON.parse(localStorage.getItem(SHOW_KEY) || '{}') || {}; } catch (_) { /* ignore */ }
+    return { coords: v.coords !== false, grid: !!v.grid, overview: !!v.overview };
+  };
+  const setMapShow = (k, on) => {
+    const v = mapShow();
+    v[k] = on;
+    try { localStorage.setItem(SHOW_KEY, JSON.stringify(v)); } catch (_) { /* ignore */ }
+    if (MAPTOOLS) MAPTOOLS.sync();
+  };
+  let MAPTOOLS = null; // { sync, measure, coords }
+  const COORD_KEY = 'orbit.coordFormat';
+  const coordFormat = () => { try { return localStorage.getItem(COORD_KEY) === 'dms' ? 'dms' : 'dd'; } catch (_) { return 'dd'; } };
+  const dms = (v, pos, neg) => {
+    const a = Math.abs(v);
+    let d = Math.floor(a), m = Math.floor((a - d) * 60), s = Math.round(((a - d) * 60 - m) * 60);
+    if (s === 60) { s = 0; m += 1; }
+    if (m === 60) { m = 0; d += 1; }
+    return `${d}°${String(m).padStart(2, '0')}′${String(s).padStart(2, '0')}″ ${v < 0 ? neg : pos}`;
+  };
+  const fmtLatLng = (lat, lng, f = coordFormat()) => (f === 'dms'
+    ? `${dms(lat, 'N', 'S')}, ${dms(lng, 'E', 'W')}`
+    : `${lat.toFixed(5)}, ${lng.toFixed(5)}`);
+  const fx = (v) => Number(v.toFixed(6));
+  const copyText = (text) => {
+    const done = () => { if (MAPTOOLS) MAPTOOLS.coords.copied(); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => {});
+    else {
+      const t = document.createElement('textarea');
+      t.value = text;
+      document.body.appendChild(t);
+      t.select();
+      try { document.execCommand('copy'); done(); } catch (_) { /* ignore */ }
+      t.remove();
+    }
+  };
+  // a short-lived accent ring where the map was sent (go to, center here)
+  const pulseAt = (map, g, latLng) => {
+    class Pulse extends g.OverlayView {
+      onAdd() { this.div = document.createElement('div'); this.div.className = 'cur-map-pulse'; this.getPanes().floatPane.appendChild(this.div); }
+      draw() {
+        const p = this.getProjection().fromLatLngToDivPixel(latLng);
+        if (p) { this.div.style.left = `${p.x}px`; this.div.style.top = `${p.y}px`; }
+      }
+      onRemove() { this.div.remove(); }
+    }
+    const o = new Pulse();
+    o.setMap(map);
+    setTimeout(() => o.setMap(null), 2600);
+  };
+  const goToLatLng = (lat, lng) => {
+    const g = window.google && window.google.maps;
+    if (!kitMap || !g) return;
+    const p = new g.LatLng(lat, lng);
+    kitMap.panTo(p);
+    if (kitMap.getZoom() < 11) kitMap.setZoom(11);
+    pulseAt(kitMap, g, p);
+  };
+
+  // Coordinates under the cursor: a pill at the bottom centre. A click copies them; DD / DMS
+  // switches the format (orbit.coordFormat).
+  const setupCoords = (map, g) => {
+    const pill = document.createElement('div');
+    pill.className = 'cur-coords';
+    pill.innerHTML = '<button type="button" class="cur-coords-copy" title="Copy coordinates"><span class="cur-coords-text"></span></button>'
+      + '<span class="cur-coords-sep" aria-hidden="true"></span><button type="button" class="cur-coords-fmt" title="Switch format (degrees / degrees, minutes, seconds)"></button>';
+    const text = pill.querySelector('.cur-coords-text');
+    const copyBtn = pill.querySelector('.cur-coords-copy');
+    const fmtBtn = pill.querySelector('.cur-coords-fmt');
+    let last = null, timer = 0;
+    const paint = () => {
+      fmtBtn.textContent = coordFormat() === 'dms' ? 'DMS' : 'DD';
+      if (!pill.classList.contains('is-copied')) text.textContent = last ? fmtLatLng(last.lat(), last.lng()) : '';
+      copyBtn.setAttribute('aria-label', last ? `Copy coordinates ${text.textContent}` : 'Coordinates');
+      pill.toggleAttribute('data-ready', !!last);
+    };
+    g.event.addListener(map, 'mousemove', (e) => { if (e.latLng) { last = e.latLng; if (!pill.classList.contains('is-copied')) paint(); } });
+    copyBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (last) copyText(`${fx(last.lat())}, ${fx(last.lng())}`);
+    });
+    fmtBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      try { localStorage.setItem(COORD_KEY, coordFormat() === 'dms' ? 'dd' : 'dms'); } catch (_) { /* ignore */ }
+      paint();
+    });
+    ['mousedown', 'dblclick', 'click', 'contextmenu'].forEach((t) => pill.addEventListener(t, (e) => e.stopPropagation()));
+    map.getDiv().appendChild(pill);
+    paint();
+    return {
+      el: pill,
+      // the pill confirms copies (also from the right-click menu), shown even while it is off
+      copied() {
+        clearTimeout(timer);
+        pill.classList.add('is-copied');
+        pill.setAttribute('data-ready', '');
+        text.textContent = 'Copied';
+        timer = setTimeout(() => { pill.classList.remove('is-copied'); paint(); }, 1200);
+      },
+    };
+  };
+
+  // Lat / long grid: an SVG over the map (under its controls), redrawn as the view moves. The step
+  // keeps lines about 90px or more apart; labels sit on the top and left edges.
+  const GRID_STEPS = [90, 45, 30, 20, 10, 5, 2, 1, 0.5, 0.25, 0.1, 0.05, 0.025, 0.01, 0.005, 0.0025, 0.001, 0.0005, 0.00025, 0.0001];
+  const setupGrid = (map, g) => {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'cur-grid');
+    svg.setAttribute('aria-hidden', 'true');
+    let on = false, raf = 0;
+    const deg = (v, step, pos, neg) => {
+      const d = Math.max(0, Math.ceil(-Math.log10(step) - 1e-9) + (String(step).includes('25') ? 1 : 0));
+      const a = Math.abs(v);
+      return `${a.toFixed(Math.min(d, 4))}°${a < 1e-9 ? '' : v < 0 ? neg : pos}`;
+    };
+    const draw = () => {
+      raf = 0;
+      const proj = map.getProjection();
+      const c = map.getCenter();
+      const b = map.getBounds();
+      if (!on || !proj || !c || !b) return;
+      const w = map.getDiv().clientWidth, h = map.getDiv().clientHeight;
+      const z = 2 ** map.getZoom();
+      const cp = proj.fromLatLngToPoint(c);
+      const pxPerDeg = (256 * z) / 360;
+      const step = [...GRID_STEPS].reverse().find((s) => s * pxPerDeg >= 90) || 90;
+      const x0 = c.lng() - w / 2 / pxPerDeg, x1 = c.lng() + w / 2 / pxPerDeg;
+      const yOf = (lat) => (proj.fromLatLngToPoint(new g.LatLng(lat, 0)).y - cp.y) * z + h / 2;
+      const s = b.getSouthWest().lat(), n = b.getNorthEast().lat();
+      let out = '';
+      let labels = '';
+      for (let lng = Math.ceil(x0 / step) * step; lng <= x1; lng += step) {
+        const x = Math.round((lng - c.lng()) * pxPerDeg + w / 2) + 0.5;
+        out += `M${x} 0V${h}`;
+        let v = ((lng + 180) % 360 + 360) % 360 - 180;
+        if (Math.abs(v + 180) < 1e-9 && lng > 0) v = 180;
+        labels += `<g transform="translate(${x} 6)"><rect class="cur-grid-chip" x="-22" y="0" width="44" height="16" rx="4"/><text x="0" y="12" text-anchor="middle">${deg(v, step, 'E', 'W')}</text></g>`;
+      }
+      const lat0 = Math.max(-85, Math.floor(s / step) * step);
+      for (let lat = lat0; lat <= Math.min(85, n); lat += step) {
+        if (lat < s) continue;
+        const y = Math.round(yOf(lat)) + 0.5;
+        out += `M0 ${y}H${w}`;
+        labels += `<g transform="translate(6 ${y})"><rect class="cur-grid-chip" x="0" y="-8" width="44" height="16" rx="4"/><text x="22" y="4" text-anchor="middle">${deg(lat, step, 'N', 'S')}</text></g>`;
+      }
+      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      svg.setAttribute('width', w);
+      svg.setAttribute('height', h);
+      svg.innerHTML = `<path class="cur-grid-line" d="${out}"/>${labels}`;
+    };
+    const queue = () => { if (on && !raf) raf = requestAnimationFrame(draw); };
+    g.event.addListener(map, 'bounds_changed', queue);
+    return {
+      set(v) {
+        on = v;
+        if (!v) { svg.remove(); return; }
+        const gm = map.getDiv().querySelector('.gm-style');
+        const panes = gm && gm.firstElementChild;
+        if (panes && svg.previousElementSibling !== panes) panes.after(svg);
+        queue();
+      },
+    };
+  };
+
+  // Overview map: a second, small google.maps.Map bottom left, five zoom levels out, with the view
+  // as a rectangle; a click there moves the main map. hookMaps must not take it for GEE's map.
+  let buildingOwnMap = false;
+  const setupOverview = (map, g) => {
+    let mini = null, rect = null, card = null, raf = 0;
+    const sync = () => {
+      raf = 0;
+      if (!mini || !map.getBounds()) return;
+      mini.setCenter(map.getCenter());
+      mini.setZoom(Math.max(0, map.getZoom() - 5));
+      rect.setBounds(map.getBounds());
+      const c = getComputedStyle(document.documentElement).getPropertyValue('--cur-accent').trim();
+      if (c && rect.get('strokeColor') !== c) rect.setOptions({ strokeColor: c, fillColor: c }); // follows the theme
+      const t = map.getMapTypeId();
+      if (mini.getMapTypeId() !== t) mini.setMapTypeId(STYLED_IDS.includes(t) || ['roadmap', 'terrain', 'satellite', 'hybrid'].includes(t) ? t : 'roadmap');
+    };
+    const queue = () => { if (mini && !raf) raf = requestAnimationFrame(sync); };
+    g.event.addListener(map, 'bounds_changed', queue);
+    g.event.addListener(map, 'maptypeid_changed', queue);
+    return {
+      set(v) {
+        if (!v) { if (card) { card.remove(); card = null; mini = null; rect = null; } return; }
+        if (card) return;
+        card = document.createElement('div');
+        card.className = 'cur-overview';
+        card.setAttribute('aria-label', 'Overview map');
+        const box = document.createElement('div');
+        box.className = 'cur-overview-map';
+        card.appendChild(box);
+        ['mousedown', 'dblclick', 'click', 'contextmenu', 'wheel'].forEach((t) => card.addEventListener(t, (e) => e.stopPropagation()));
+        map.getDiv().appendChild(card);
+        buildingOwnMap = true;
+        try {
+          mini = new g.Map(box, {
+            center: map.getCenter(), zoom: Math.max(0, map.getZoom() - 5), disableDefaultUI: true, gestureHandling: 'none',
+            keyboardShortcuts: false, clickableIcons: false, backgroundColor: 'transparent', draggableCursor: 'pointer',
+          });
+        } finally { buildingOwnMap = false; }
+        kitMaps.add(mini);
+        mini.mapTypes.set(DARK_ID, new g.StyledMapType(DARK_STYLE, { name: 'Orbit Dark' }));
+        mini.mapTypes.set(LIGHT_ID, new g.StyledMapType(LIGHT_STYLE, { name: 'Orbit Light' }));
+        const c = getComputedStyle(document.documentElement).getPropertyValue('--cur-accent').trim() || '#3a9ef6';
+        rect = new g.Rectangle({ map: mini, clickable: false, strokeColor: c, strokeWeight: 1.5, fillColor: c, fillOpacity: 0.12 });
+        mini.addListener('click', (e) => { if (e.latLng) map.panTo(e.latLng); });
+        sync();
+      },
+    };
+  };
+
+  // Saved views (map kit bookmark tile): name, centre and zoom, in orbit.views
+  const VIEWS_KEY = 'orbit.views';
+  const savedViews = () => { try { return JSON.parse(localStorage.getItem(VIEWS_KEY) || '[]') || []; } catch (_) { return []; } };
+  const storeViews = (list) => { try { localStorage.setItem(VIEWS_KEY, JSON.stringify(list)); } catch (_) { /* ignore */ } };
+  const openViewsMenu = (anchor, naming = false) => {
+    if (menuEl) { const was = anchor.getAttribute('aria-expanded') === 'true'; closeMenu(); if (was && !naming) return; }
+    if (!kitMap) return;
+    const box = document.createElement('div');
+    box.className = 'cur-menu cur-maps-menu cur-views-menu';
+    box.setAttribute('role', 'menu');
+    box.setAttribute('aria-label', 'Saved views');
+    const head = document.createElement('div');
+    head.className = 'cur-menu-header';
+    head.textContent = 'Saved views';
+    box.appendChild(head);
+    const list = savedViews();
+    if (!list.length) {
+      const empty = document.createElement('div');
+      empty.className = 'cur-views-empty';
+      empty.textContent = 'No saved views yet';
+      box.appendChild(empty);
+    }
+    for (const v of list) {
+      const row = document.createElement('div');
+      row.className = 'cur-map-row';
+      row.setAttribute('role', 'menuitem');
+      row.tabIndex = 0;
+      row.innerHTML = '<span class="cur-map-text"><span class="cur-map-name"></span><span class="cur-map-meta"></span></span>';
+      row.querySelector('.cur-map-name').textContent = v.name;
+      row.querySelector('.cur-map-meta').textContent = `z ${v.zoom} · ${v.center.lat.toFixed(2)}, ${v.center.lng.toFixed(2)}`;
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.title = `Delete ${v.name}`;
+      del.setAttribute('aria-label', del.title);
+      del.style.setProperty('--i', 'var(--cur-icon-trash)');
+      del.addEventListener('click', (e) => {
+        e.stopPropagation();
+        storeViews(savedViews().filter((x) => x.id !== v.id));
+        closeMenu();
+        openViewsMenu(anchor);
+      });
+      row.appendChild(del);
+      const go = () => { closeMenu(); kitMap.setCenter(v.center); kitMap.setZoom(v.zoom); };
+      row.addEventListener('click', go);
+      row.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+      box.appendChild(row);
+    }
+    const sep = document.createElement('div');
+    sep.className = 'cur-menu-sep';
+    box.appendChild(sep);
+    const add = document.createElement('button');
+    add.type = 'button';
+    add.className = 'cur-menu-item cur-map-new cur-view-new';
+    add.textContent = 'Save current view';
+    const name = () => {
+      const input = document.createElement('input');
+      input.className = 'cur-map-rename cur-view-name';
+      input.placeholder = 'View name';
+      input.value = `View ${savedViews().length + 1}`;
+      input.setAttribute('aria-label', 'View name');
+      add.replaceWith(input);
+      input.focus();
+      input.select();
+      let ended = false;
+      const end = (save) => {
+        if (ended) return;
+        ended = true;
+        if (save && input.value.trim()) {
+          const c = kitMap.getCenter();
+          storeViews([...savedViews(), { id: Date.now(), name: input.value.trim(), center: { lat: fx(c.lat()), lng: fx(c.lng()) }, zoom: kitMap.getZoom() }]);
+        }
+        closeMenu();
+      };
+      input.addEventListener('keydown', (e) => {
+        e.stopPropagation();
+        if (e.key === 'Enter') end(true);
+        if (e.key === 'Escape') end(false);
+      });
+      input.addEventListener('click', (e) => e.stopPropagation());
+      input.addEventListener('blur', () => end(false));
+    };
+    add.addEventListener('click', (e) => { e.stopPropagation(); name(); });
+    box.appendChild(add);
+    menuEl = box;
+    document.body.appendChild(box);
+    const r = anchor.getBoundingClientRect();
+    box.style.right = `${Math.round(window.innerWidth - r.left + 8)}px`;
+    box.style.bottom = `${Math.max(6, Math.round(window.innerHeight - r.bottom))}px`;
+    anchor.setAttribute('aria-expanded', 'true');
+    if (naming) name();
+  };
+
+  // Right-click on the map: coordinates, copy as Earth Engine code, measure from here, centre here,
+  // save the view
+  const setupMapMenu = (map, g, viewsTile) => {
+    let at = null;
+    g.event.addListener(map, 'rightclick', (e) => {
+      if (!e.latLng) return;
+      at = e.latLng;
+      const ev = e.domEvent;
+      if (ev && ev.preventDefault) ev.preventDefault();
+      closeMenu();
+      const lat = at.lat(), lng = at.lng();
+      const b = map.getBounds();
+      const items = [
+        { node: () => { const h = document.createElement('div'); h.className = 'cur-menu-header cur-mm-coords'; h.textContent = fmtLatLng(lat, lng); return h; } },
+        { label: 'Copy coordinates', icon: 'copy', run: () => copyText(`${fx(lat)}, ${fx(lng)}`) },
+        { label: 'Copy as ee.Geometry.Point', icon: 'map-pin', run: () => copyText(`ee.Geometry.Point([${fx(lng)}, ${fx(lat)}])`) },
+      ];
+      if (b) {
+        const sw = b.getSouthWest(), ne = b.getNorthEast();
+        items.push({ label: 'Copy view as ee.Geometry.Rectangle', icon: 'square', run: () => copyText(`ee.Geometry.Rectangle([${fx(sw.lng())}, ${fx(sw.lat())}, ${fx(ne.lng())}, ${fx(ne.lat())}])`) });
+      }
+      items.push('-',
+        { label: 'Measure distance from here', icon: 'ruler', run: () => MAPTOOLS && MAPTOOLS.measure.start('distance', at) },
+        { label: 'Measure area from here', icon: 'pentagon', run: () => MAPTOOLS && MAPTOOLS.measure.start('area', at) },
+        { label: 'Center map here', icon: 'locate-fixed', run: () => { map.panTo(at); pulseAt(map, g, at); } },
+        '-',
+        { label: 'Save this view', icon: 'bookmark-plus', run: () => setTimeout(() => openViewsMenu(viewsTile, true), 0) });
+      menuEl = buildMenu(items);
+      menuEl.classList.add('cur-map-menu');
+      menuEl.setAttribute('aria-label', 'Map');
+      document.body.appendChild(menuEl);
+      const x = ev ? ev.clientX : 0, y = ev ? ev.clientY : 0;
+      const mw = menuEl.offsetWidth, mh = menuEl.offsetHeight;
+      menuEl.style.left = `${Math.round(Math.min(x + 2, window.innerWidth - mw - 6))}px`;
+      menuEl.style.top = `${Math.round(Math.min(y + 2, window.innerHeight - mh - 6))}px`;
+    });
+    // no browser menu over the map itself (its controls, panels and fields keep theirs)
+    map.getDiv().addEventListener('contextmenu', (e) => {
+      const panes = map.getDiv().querySelector('.gm-style > div:first-child');
+      if (panes && panes.contains(e.target)) e.preventDefault();
+    });
+  };
+
+  const setupMapTools = (map, g, ruler, viewsTile) => {
+    const measure = setupMeasure(map, g, ruler);
+    const coords = setupCoords(map, g);
+    const grid = setupGrid(map, g);
+    const overview = setupOverview(map, g);
+    setupMapMenu(map, g, viewsTile);
+    const sync = () => {
+      const s = mapShow();
+      coords.el.classList.toggle('is-off', !s.coords);
+      grid.set(s.grid);
+      overview.set(s.overview);
+    };
+    MAPTOOLS = { sync, measure, coords };
+    // Google builds .gm-style after the first tiles: place the grid once it exists
+    const wait = setInterval(() => { if (map.getDiv().querySelector('.gm-style > div')) { clearInterval(wait); sync(); } }, 300);
+  };
+
+  // Go to coordinates from the title-bar search: "lat, lng" (or "lng, lat", Earth Engine's order)
+  // adds a Coordinates section on top of GEE's results; Enter goes to the first.
+  const parseCoords = (q) => {
+    const m = /^\s*(-?\d+(?:\.\d+)?)\s*°?\s*([NSEW])?\s*[,;\s]\s*(-?\d+(?:\.\d+)?)\s*°?\s*([NSEW])?\s*$/i.exec(q || '');
+    if (!m) return [];
+    let a = Number(m[1]), b = Number(m[3]);
+    const ha = (m[2] || '').toUpperCase(), hb = (m[4] || '').toUpperCase();
+    if (/[SW]/.test(ha)) a = -Math.abs(a);
+    if (/[SW]/.test(hb)) b = -Math.abs(b);
+    const ok = (lat, lng) => Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+    if (/[EW]/.test(ha) || /[NS]/.test(hb)) return ok(b, a) ? [{ lat: b, lng: a, note: 'lat, lng' }] : [];
+    if (ha || hb) return ok(a, b) ? [{ lat: a, lng: b, note: 'lat, lng' }] : [];
+    const out = [];
+    if (ok(a, b)) out.push({ lat: a, lng: b, note: 'lat, lng' });
+    if (ok(b, a) && a !== b) out.push({ lat: b, lng: a, note: 'lng, lat (Earth Engine order)' });
+    return out;
+  };
+  const syncGoto = () => {
+    const sb = document.querySelector('ee-search-box');
+    const root = sb && sb.shadowRoot;
+    const input = root && root.querySelector('input.search-textbox');
+    const pane = root && root.querySelector('.results-pane');
+    if (!input || !pane || input.__curGoto) return;
+    input.__curGoto = true;
+    const box = document.createElement('div');
+    box.className = 'cur-goto';
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', 'Coordinates');
+    let hits = [];
+    const go = (h) => {
+      goToLatLng(h.lat, h.lng);
+      input.blur();
+      box.hidden = true;
+    };
+    const render = () => {
+      hits = parseCoords(input.value);
+      box.hidden = !hits.length;
+      if (!hits.length) return;
+      if (pane.firstElementChild !== box) pane.prepend(box);
+      box.innerHTML = '<div class="cur-goto-head">Coordinates</div>';
+      hits.forEach((h, i) => {
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'cur-goto-row';
+        row.innerHTML = '<span class="cur-goto-label"></span><span class="cur-goto-note"></span><span class="cur-goto-key"></span>';
+        const lab = row.querySelector('.cur-goto-label');
+        lab.textContent = 'Go to ';
+        lab.appendChild(document.createElement('b')).textContent = `${h.lat.toFixed(5)}, ${h.lng.toFixed(5)}`;
+        row.querySelector('.cur-goto-note').textContent = h.note;
+        row.querySelector('.cur-goto-key').textContent = i === 0 ? '↵' : '';
+        row.addEventListener('mousedown', (e) => e.preventDefault());
+        row.addEventListener('click', (e) => { e.stopPropagation(); go(h); });
+        box.appendChild(row);
+      });
+    };
+    input.addEventListener('input', render);
+    input.addEventListener('focus', render);
+    input.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || !hits.length) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      go(hits[0]);
+    }, true);
   };
   const setupMapKit = (map) => {
     const g = window.google.maps;
@@ -3273,11 +3924,20 @@
     const ruler = document.createElement('button');
     ruler.type = 'button';
     ruler.className = 'cur-kit-ruler';
-    ruler.title = 'Measure distance';
-    ruler.setAttribute('aria-label', 'Measure distance');
+    ruler.title = 'Measure';
+    ruler.setAttribute('aria-label', 'Measure distance and area');
     ruler.setAttribute('aria-pressed', 'false');
-    setupMeasure(map, g, ruler);
-    wrap.append(info, slot);
+    // saved views, after the base map
+    const views = document.createElement('button');
+    views.type = 'button';
+    views.className = 'cur-kit-views';
+    views.title = 'Saved views';
+    views.setAttribute('aria-label', 'Saved views');
+    views.setAttribute('aria-haspopup', 'menu');
+    views.setAttribute('aria-expanded', 'false');
+    views.addEventListener('click', (e) => { e.stopPropagation(); openViewsMenu(views); });
+    setupMapTools(map, g, ruler, views);
+    wrap.append(views, info, slot);
     g.event.addListener(map, 'idle', () => setTimeout(() => syncMapFooter(map), 0));
     setInterval(() => syncMapFooter(map), 1500);
     // A negative index puts the group before Google's zoom, i.e. at the very bottom.
@@ -3400,7 +4060,7 @@
         if (!d || typeof d.value !== 'function' || !d.writable) continue;
         const f = d.value;
         p[k] = function curMapHook(...args) {
-          if (this instanceof M && !kitMaps.has(this)) {
+          if (this instanceof M && !buildingOwnMap && !kitMaps.has(this)) {
             kitMaps.add(this);
             const map = this;
             setTimeout(() => { try { setupMapKit(map); } catch (e) { console.warn('[orbit] map kit', e); } }, 0);
@@ -4800,6 +5460,21 @@
       const row = document.createElement('div');
       row.className = 'cur-menu-item';
       row.setAttribute('role', 'menuitem');
+      if ('toggle' in it) {
+        row.className = 'cur-menu-item cur-mi-toggle';
+        row.setAttribute('role', 'menuitemcheckbox');
+        row.setAttribute('aria-checked', String(!!it.toggle));
+        row.innerHTML = '<span class="cur-mi-label"></span>';
+        row.querySelector('.cur-mi-label').textContent = it.label;
+        row.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const on = row.getAttribute('aria-checked') !== 'true';
+          row.setAttribute('aria-checked', String(on));
+          it.run(on);
+        });
+        m.appendChild(row);
+        continue;
+      }
       if (it.icon) row.style.setProperty('--cur-mi-icon', `var(--cur-icon-${it.icon})`);
       else if (it.checked) { row.style.setProperty('--cur-mi-icon', 'var(--cur-icon-check)'); row.setAttribute('aria-checked', 'true'); }
       else row.classList.add('no-icon');
@@ -5208,6 +5883,7 @@
         syncRunning();
         syncSideHeads();
         syncSearchKinds();
+        syncGoto();
         // Manage Apps: the header's New app is primary, Add Cloud project a ghost button
         for (const apps of document.querySelectorAll('ee-app-management-dialog')) {
           if (!apps.shadowRoot) continue;
