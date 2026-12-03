@@ -75,6 +75,7 @@
     'panel-left': `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M9 3v18'/>`,
     'chevron-down': `<path d='m6 9 6 6 6-6'/>`,
     check: `<path d='M20 6 9 17l-5-5'/>`,
+    'land-plot': `<path d='m12 8 6-3-6-3v10'/><path d='m8 11.99-5.5 3.14a1 1 0 0 0 0 1.74l8.5 4.86a2 2 0 0 0 2 0l8.5-4.86a1 1 0 0 0 0-1.74L16 12'/><path d='m6.49 12.85 11.02 6.3'/><path d='M17.51 12.85 6.5 19.15'/>`,
     'navigation-2': `<path d='M12 2 19 21 12 17 5 21 12 2' fill='black' stroke='none'/>`,
     crosshair: `<circle cx='12' cy='12' r='10'/><path d='M22 12h-4'/><path d='M6 12H2'/><path d='M12 6V2'/><path d='M12 22v-4'/>`,
     copy: `<rect width='14' height='14' x='8' y='8' rx='2' ry='2'/><path d='M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'/>`,
@@ -1552,14 +1553,12 @@
     /* one grid for every map control: 38px tiles, 10px from the map edges */
     --cur-tile: 38px;
   }
-  /* zoom +/-: one card with a hairline. Google places the zoom for its own (narrower) size:
-     widen it and shift it onto the 10px edge */
+  /* Google's zoom +/- (switched off by the map kit, which has its own; styled in case it shows) */
   .gm-style .gm-bundled-control .gmnoprint > div {
     width: var(--cur-tile) !important; height: auto !important; box-sizing: border-box; overflow: hidden;
     background: var(--cur-kit-bg) !important; backdrop-filter: blur(12px) saturate(1.2);
     border: 1px solid var(--cur-glass-border); border-radius: 10px !important; box-shadow: var(--cur-glass-shadow) !important;
   }
-  .gm-style .gm-bundled-control > .gmnoprint { transform: translate(-13px, -19px); }
   .gm-style .gm-bundled-control button.gm-control-active { width: 36px !important; height: 36px !important; }
   .gm-style .gm-bundled-control .gmnoprint > div > div { background: var(--cur-border-strong) !important; margin: 0 8px !important; }
   .gm-style button.gm-control-active, .gm-style .gm-fullscreen-control {
@@ -1638,7 +1637,7 @@
   .cur-coords {
     position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 1000001; height: 28px; box-sizing: border-box;
     display: flex; align-items: center; gap: 6px; padding: 0 4px 0 10px; white-space: nowrap;
-    background: var(--cur-kit-bg); border: 1px solid var(--cur-glass-border); border-radius: 999px; box-shadow: var(--cur-glass-shadow);
+    background: var(--cur-kit-bg); border: 1px solid var(--cur-glass-border); border-radius: 8px; box-shadow: var(--cur-glass-shadow);
     backdrop-filter: blur(12px) saturate(1.2);
   }
   .cur-coords:not([data-ready]), .cur-coords.is-off:not(.is-copied) { display: none; }
@@ -1672,16 +1671,25 @@
   /* the main map below already shows Google's logo and credits: the overview drops its own */
   .cur-overview .gm-style a[href*="maps.google"], .cur-overview .gm-style-cc, .cur-overview .gmnoprint,
   .cur-overview .gm-style > div:not(:first-child) { display: none !important; }
-  /* north arrow (decorative): a tile bottom left, above the overview when it is shown */
-  .cur-north {
-    position: absolute; left: 10px; bottom: 30px; z-index: 1000001; width: var(--cur-tile); height: var(--cur-tile); box-sizing: border-box;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; pointer-events: none;
+  /* north arrow (decorative, the map never rotates): the first tile of the kit column */
+  .gm-style .cur-basemap .cur-north {
+    width: var(--cur-tile); height: var(--cur-tile); box-sizing: border-box; pointer-events: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
     border-radius: 10px; background: var(--cur-kit-bg); border: 1px solid var(--cur-glass-border); box-shadow: var(--cur-glass-shadow);
   }
-  .cur-north span { font: 600 10px/12px var(--cur-font-ui); color: var(--cur-fg-strong); }
-  .cur-north::after { content: ''; width: 14px; height: 14px; background: var(--cur-fg-strong); ${maskCss('navigation-2', '14px')} }
-  .cur-north.above-overview { bottom: 172px; }
-  .cur-north.is-off { display: none; }
+  .gm-style .cur-basemap .cur-north span { font: 600 10px/12px var(--cur-font-ui); color: var(--cur-fg-strong); }
+  .gm-style .cur-basemap .cur-north::after { content: ''; width: 14px; height: 14px; background: var(--cur-fg-strong); ${maskCss('navigation-2', '14px')} }
+  .gm-style .cur-basemap .cur-north.is-off { display: none; }
+  /* the kit's zoom: one card, + and − (36px) with a hairline */
+  .gm-style .cur-basemap .cur-kit-zoom {
+    width: var(--cur-tile); box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden;
+    border-radius: 10px; background: var(--cur-kit-bg); border: 1px solid var(--cur-glass-border); box-shadow: var(--cur-glass-shadow);
+  }
+  .gm-style .cur-basemap .cur-kit-zoom button { width: 36px; height: 36px; border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+  .gm-style .cur-basemap .cur-kit-zoom button:hover { background: var(--cur-bg-hover); }
+  .gm-style .cur-basemap .cur-kit-zoom button.cur-kit-zoom-in::before { ${maskCss('plus', '18px')} }
+  .gm-style .cur-basemap .cur-kit-zoom button.cur-kit-zoom-out::before { ${maskCss('minus', '18px')} }
+  .gm-style .cur-basemap .cur-kit-zoom-sep { height: 1px; margin: 0 8px; background: var(--cur-border-strong); }
   /* labels on the map: geometry names (dot in the geometry's colour) and FeatureCollection values */
   .cur-map-labels { position: absolute; left: 0; top: 0; pointer-events: none; }
   .cur-map-label {
@@ -1700,7 +1708,8 @@
   .map-control-list.layer-list .layer > .cur-layer-label[aria-expanded="true"] { display: grid; }
   .map-control-list.layer-list .layer > .cur-layer-label::before { content: ''; width: 14px; height: 14px; background: currentColor; ${maskCss('tag', '14px')} }
   .map-control-list.layer-list .layer > .cur-layer-label:hover { background: var(--cur-bg-active); color: var(--cur-fg-strong); }
-  .map-control-list.layer-list .layer > .cur-layer-label[aria-pressed="true"] { background: var(--cur-accent-soft); color: var(--cur-accent); }
+  .map-control-list.layer-list .layer > .cur-layer-label[aria-pressed="true"] { color: var(--cur-accent); }
+  .map-control-list.layer-list .layer > .cur-layer-label[aria-pressed="true"]:hover { background: var(--cur-bg-hover); }
   .map-control-list.layer-list .layer > .cur-layer-label:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
   .cur-menu.cur-label-menu { position: fixed; min-width: 220px; }
   /* go to / centre here: an accent ring that fades */
@@ -1713,13 +1722,8 @@
     60% { box-shadow: 0 0 0 18px color-mix(in srgb, var(--cur-accent) 0%, transparent); opacity: 1; }
     100% { box-shadow: 0 0 0 18px transparent; opacity: 0; }
   }
-  /* measure: Distance | Area segments in the pill */
-  .cur-measure-pill .cur-mp-seg { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--cur-border-strong); border-radius: 6px; }
-  .cur-measure-pill .cur-mp-seg button {
-    width: auto; height: 24px; padding: 0 10px; border-radius: 4px; font: 500 12px/24px var(--cur-font-ui); color: var(--cur-fg-muted);
-  }
-  .cur-measure-pill .cur-mp-seg button::before { display: none; }
-  .cur-measure-pill .cur-mp-seg button[aria-pressed="true"] { background: var(--cur-accent-soft); color: var(--cur-accent); }
+  /* a path's running total sits beside its end */
+  .cur-measure-label.is-end { transform: translate(12px, -50%); }
   /* status pill at the top centre, like GEE's drawing status: what to click, and an × to stop */
   .cur-measure-pill {
     position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 1000002; height: 38px; box-sizing: border-box;
@@ -1826,9 +1830,8 @@
   /* drawing, re-laid out (positions and looks only; GEE/Google keep all behaviour):
      vertical tool palette on the left, Geometry Imports right below it, and the drawing
      status as a pill at the top centre of the map */
-  /* below the palette, which is 199px tall (5 tools and the ruler x 30px, its 9px separator, 8px
-     padding, 2px border) */
-  .gm-style .map-control-list.geometry-editor { left: 0 !important; top: 206px !important; }
+  /* below Orbit's palette, which is 79px tall (2 groups x 30px, a 9px separator, 8px padding, 2px border) */
+  .gm-style .map-control-list.geometry-editor { left: 0 !important; top: 86px !important; }
   .gm-style .drawingmanager-message { left: 50% !important; top: 0 !important; transform: translateX(-50%); }
   /* Geometry Imports collapses to an icon (badge added by syncGeoBadges) and expands on hover */
   .gm-style .map-control-list.geometry-editor:not(:hover) {
@@ -1875,23 +1878,42 @@
   .ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw) button[aria-checked="true"] {
     color: var(--cur-accent) !important; background: var(--cur-accent-soft) !important; box-shadow: none !important;
   }
-  /* Orbit's ruler (measure distance), last in the palette after a separator; while it measures it
-     is the active tool and the hand (still GEE's map mode) is not shown as active */
-  .ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw) > .cur-measure-slot { display: flex; flex-direction: column; align-items: center; }
-  .ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw) > .cur-measure-slot::before {
-    content: ''; width: 22px; height: 1px; margin: 4px 0; background: var(--cur-border-strong);
+  /* GEE's palette stays in the DOM (Orbit's palette clicks its buttons) but out of sight */
+  .ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw) { visibility: hidden !important; pointer-events: none !important; }
+  /* Orbit's palette: two grouped buttons (draw: hand and GEE's drawing tools; measure: distance and
+     area). A click opens the group to the right as a flyout card; the button shows the picked icon */
+  .ui-root .cur-palette {
+    position: absolute; left: 10px; top: 10px; z-index: 2; width: 38px; padding: 4px 0; box-sizing: border-box;
+    display: flex; flex-direction: column; align-items: center;
+    border-radius: 10px; background: var(--cur-glass); backdrop-filter: blur(12px) saturate(1.2);
+    border: 1px solid var(--cur-glass-border); box-shadow: var(--cur-glass-shadow);
   }
-  .ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw) > .cur-measure-slot button {
-    border: 0 !important; margin: 0 !important; outline: none; cursor: pointer; appearance: none;
+  .ui-root .cur-palette[hidden] { display: none; }
+  .cur-palette .cur-pal-group { position: relative; }
+  .cur-palette button {
+    all: unset; box-sizing: border-box; position: relative; width: 30px; height: 30px; border-radius: 6px; cursor: pointer;
+    display: grid; place-items: center; color: var(--cur-fg); transition: background .12s, color .12s;
   }
-  .ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw) > .cur-measure-slot button:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
-  .ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw) > .cur-measure-slot button::before { ${maskCss('ruler', '16px')} }
-  .ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw) > .cur-measure-slot button[aria-pressed="true"] {
-    color: var(--cur-accent) !important; background: var(--cur-accent-soft) !important;
+  .cur-palette button::before { content: ''; width: 16px; height: 16px; background: currentColor; -webkit-mask: var(--i) center / 16px 16px no-repeat; mask: var(--i) center / 16px 16px no-repeat; }
+  .cur-palette button:hover { background: var(--cur-bg-hover); color: var(--cur-fg-strong); }
+  .cur-palette button:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
+  /* the group's button: a corner mark says it opens */
+  .cur-palette .cur-pal-main::after {
+    content: ''; position: absolute; right: 3px; bottom: 3px; width: 4px; height: 4px; background: var(--cur-fg-muted);
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
   }
-  .ui-root .gmnoprint[role="menubar"][cur-measuring]:not(.gm-style-mtc-bbw) > div:first-child button[aria-checked="true"] {
-    color: var(--cur-fg) !important; background: transparent !important;
+  .cur-palette .cur-pal-main[data-on], .cur-palette .cur-pal-main[aria-pressed="true"],
+  .cur-palette .cur-pal-fly button[aria-checked="true"] { color: var(--cur-accent); background: var(--cur-accent-soft); }
+  .cur-palette .cur-pal-main[data-on]::after, .cur-palette .cur-pal-main[aria-pressed="true"]::after { background: var(--cur-accent); }
+  .cur-palette .cur-pal-main[aria-expanded="true"]:not([data-on]):not([aria-pressed="true"]) { background: var(--cur-bg-active); }
+  .cur-palette .cur-pal-sep { width: 22px; height: 1px; margin: 4px 0; background: var(--cur-border-strong); }
+  .cur-palette .cur-pal-fly {
+    display: none; position: absolute; left: 41px; top: -5px; height: 38px; padding: 0 4px; box-sizing: border-box; align-items: center;
+    border-radius: 10px; background: var(--cur-kit-bg); backdrop-filter: blur(12px) saturate(1.2);
+    border: 1px solid var(--cur-glass-border); box-shadow: var(--cur-glass-shadow); animation: cur-pop .14s ease-out;
   }
+  .cur-palette .cur-pal-main[aria-expanded="true"] + .cur-pal-fly { display: flex; }
+  .cur-palette .cur-pal-div { width: 1px; height: 18px; margin: 0 4px; background: var(--cur-border-strong); }
   /* GEE "Layers" and "Geometry Imports" cards: 240px glass, 36px header (icon + overline), 36px rows */
   .map-control-list.layer-list, .map-control-list.geometry-editor {
     background: transparent !important; box-shadow: none !important; border: 0 !important;
@@ -3173,10 +3195,11 @@
     menuEl.style.bottom = `${Math.max(6, Math.round(window.innerHeight - r.bottom))}px`;
     anchor.setAttribute('aria-expanded', 'true');
   };
-  // Measure (the drawing palette's ruler). Distance: click point 1, then point 2; a geodesic line
-  // with the distance at its middle. Area: click vertices, double-click (or click the first point,
-  // or Enter) to close; area and perimeter at the centroid. Units follow the scale. Another click
-  // starts again; Esc, the pill's × or the ruler stop. Returns { start(mode, latLng), stop }.
+  // Measure (the palette's measure group). Distance: a geodesic path of any number of segments
+  // (click the points; double-click, Enter or a click on the last point ends it), the running total
+  // beside its end. Area: click vertices, double-click (or click the first point, or Enter) to close;
+  // area and perimeter at the centroid. Units follow the scale. Another click starts again; Esc or the
+  // pill's × stop. Returns { start(mode, latLng), stop, isOn, mode }.
   const R_EARTH = 6371008.8;
   const rad = (d) => (d * Math.PI) / 180;
   const geoDist = (p, q) => {
@@ -3217,18 +3240,10 @@
     if (m2 < 10000) return `${numFmt(m2, 0)} m²`;
     return m2 < 1e9 ? `${sig(m2 / 10000)} ha` : `${sig(m2 / 1e6)} km²`;
   };
-  const setupMeasure = (map, g, button) => {
+  const setupMeasure = (map, g, onState) => {
     let on = false, mode = 'distance', pts = [], done = false, pill = null, dblZoom = null;
     const listeners = [];
     const accent = () => getComputedStyle(document.documentElement).getPropertyValue('--cur-accent').trim() || '#3a9ef6';
-    // the great-circle midpoint, so the label sits on the geodesic line
-    const mid = (p, q) => {
-      const f1 = rad(p.lat()), l1 = rad(p.lng()), f2 = rad(q.lat()), dl = rad(q.lng() - p.lng());
-      const bx = Math.cos(f2) * Math.cos(dl), by = Math.cos(f2) * Math.sin(dl);
-      const f3 = Math.atan2(Math.sin(f1) + Math.sin(f2), Math.sqrt((Math.cos(f1) + bx) ** 2 + by ** 2));
-      const l3 = l1 + Math.atan2(by, Math.cos(f1) + bx);
-      return new g.LatLng((f3 * 180) / Math.PI, (l3 * 180) / Math.PI);
-    };
     // the polygon's centroid in (lng, lat), good enough to place a label
     const centroid = (ps) => {
       let a = 0, x = 0, y = 0;
@@ -3247,7 +3262,7 @@
     let vertices = [];
     const paint = () => {
       const c = accent();
-      solid.setOptions({ strokeColor: c, icons: mode === 'distance' ? [{ icon: dot(), offset: '0%' }, { icon: dot(), offset: '100%' }] : [] });
+      solid.setOptions({ strokeColor: c });
       dashed.setOptions({ icons: [{ icon: { path: 'M 0,-1 0,1', strokeOpacity: 1, strokeColor: c, scale: 3 }, offset: '0', repeat: '12px' }] });
       area.setOptions({ fillColor: c });
     };
@@ -3262,7 +3277,8 @@
         this.div.style.top = `${p.y}px`;
       }
       onRemove() { this.div.remove(); }
-      show(pos, text) { this.pos = pos; this.div.textContent = text; this.draw(); }
+      // end: beside the point (a path's running total), else centred on it (an area)
+      show(pos, text, end = false) { this.pos = pos; this.div.textContent = text; this.div.classList.toggle('is-end', end); this.draw(); }
     }
     const label = new Label();
     const hint = (t) => { if (pill) pill.querySelector('.cur-mp-hint').textContent = t; };
@@ -3273,70 +3289,62 @@
     };
     const addVertex = (p, first) => {
       const v = new g.Marker({ position: p, map, icon: dot(), clickable: !!first, cursor: first ? 'pointer' : undefined, zIndex: 1000001 });
-      if (first) v.addListener('click', () => { if (mode === 'area' && !done && pts.length >= 3) finishArea(); });
+      if (first) v.addListener('click', () => { if (mode === 'area' && !done && pts.length >= 3) finish(); });
       vertices.push(v);
     };
-    // pixel distance between two points (to drop a double click's repeated vertex)
+    // pixel closeness of two points (to drop a double click's repeated vertex)
     const near = (p, q, px = 6) => {
       const s = 256 * 2 ** map.getZoom() / 360;
       return Math.abs(p.lat() - q.lat()) * s < px && Math.abs(p.lng() - q.lng()) * s < px;
     };
+    const pathLength = (ps) => ps.slice(1).reduce((a, p, i) => a + geoDist(ps[i], p), 0);
     const areaText = (ps) => {
       let per = 0;
       for (let i = 0; i < ps.length; i++) per += geoDist(ps[i], ps[(i + 1) % ps.length]);
       return `${fmtArea(geoArea(ps))} · ${fmtDist(per)}`;
     };
-    const finishArea = () => {
-      if (pts.length < 3) return;
+    const finish = () => {
+      if (pts.length < (mode === 'area' ? 3 : 2)) return;
       done = true;
       dashed.setMap(null);
-      solid.setPath([...pts, pts[0]]);
+      if (mode === 'area') {
+        solid.setPath([...pts, pts[0]]);
+        area.setPath(pts);
+        area.setMap(map);
+        label.show(centroid(pts), areaText(pts));
+      } else {
+        solid.setPath(pts);
+        label.show(pts[pts.length - 1], fmtDist(pathLength(pts)), true);
+      }
       solid.setMap(map);
-      area.setPath(pts);
-      area.setMap(map);
-      label.show(centroid(pts), areaText(pts));
       hint('Click a point to start again');
     };
     const begin = (p) => {
       clearShapes();
       pts = [p];
       done = false;
-      if (mode === 'distance') {
-        addVertex(p);
-        dashed.setPath([p, p]);
-        dashed.setMap(map);
-        hint('Click the second point');
-      } else {
-        addVertex(p, true);
-        hint('Click the next point');
-      }
+      addVertex(p, mode === 'area');
+      hint('Click the next point');
     };
     const onClick = (e) => {
       if (!e.latLng) return;
       if (!pts.length || done) { begin(e.latLng); return; }
-      if (mode === 'distance') {
-        done = true;
-        dashed.setMap(null);
-        vertices.forEach((v) => v.setMap(null)); vertices = [];
-        solid.setPath([pts[0], e.latLng]);
-        solid.setMap(map);
-        label.show(mid(pts[0], e.latLng), fmtDist(geoDist(pts[0], e.latLng)));
-        hint('Click a point to start again');
-        return;
-      }
-      if (pts.length >= 3 && near(e.latLng, pts[0], 8)) { finishArea(); return; }
+      if (mode === 'area' && pts.length >= 3 && near(e.latLng, pts[0], 8)) { finish(); return; }
+      if (near(e.latLng, pts[pts.length - 1], 8)) { finish(); return; } // a click on the last point ends the path
       pts.push(e.latLng);
       addVertex(e.latLng);
       solid.setPath(pts);
       solid.setMap(map);
-      hint(pts.length >= 3 ? 'Double-click to finish' : 'Click the next point');
+      if (mode === 'distance') label.show(e.latLng, fmtDist(pathLength(pts)), true);
+      hint(pts.length >= (mode === 'area' ? 3 : 2) ? 'Double-click to finish' : 'Click the next point');
     };
     const onMove = (e) => {
       if (!pts.length || done || !e.latLng) return;
       const last = pts[pts.length - 1];
       if (mode === 'distance') {
         dashed.setPath([last, e.latLng]);
-        label.show(mid(last, e.latLng), fmtDist(geoDist(last, e.latLng)));
+        dashed.setMap(map);
+        label.show(e.latLng, fmtDist(pathLength(pts) + geoDist(last, e.latLng)), true);
         return;
       }
       dashed.setPath(pts.length > 1 ? [last, e.latLng, pts[0]] : [last, e.latLng]);
@@ -3346,27 +3354,25 @@
       area.setMap(ring.length >= 3 ? map : null);
       label.show(ring.length >= 3 ? centroid(ring) : null, ring.length >= 3 ? areaText(ring) : '');
     };
-    // two quick clicks reach Google as one click and a double click
+    // two quick clicks reach Google as one click and a double click: the double click ends the shape
     const onDbl = (e) => {
       if (!pts.length || done || !e.latLng) return;
-      if (mode === 'distance') { onClick(e); return; }
       if (!near(e.latLng, pts[pts.length - 1])) { pts.push(e.latLng); addVertex(e.latLng); }
-      finishArea();
+      finish();
     };
     const onKey = (e) => {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); stop(); }
-      if (e.key === 'Enter' && mode === 'area' && !done && pts.length >= 3) { e.preventDefault(); e.stopPropagation(); finishArea(); }
+      if (e.key === 'Enter' && !done && pts.length >= (mode === 'area' ? 3 : 2)) { e.preventDefault(); e.stopPropagation(); finish(); }
     };
+    const titleOf = () => (mode === 'area' ? 'Area' : 'Distance');
     const setMode = (m) => {
       mode = m;
       clearShapes();
       pts = [];
       done = false;
       paint();
-      if (pill) {
-        pill.querySelectorAll('.cur-mp-seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
-        hint(m === 'area' ? 'Click the first point' : 'Click a point');
-      }
+      if (pill) { pill.querySelector('.cur-mp-title').textContent = titleOf(); hint('Click the first point'); }
+      onState();
     };
     const stop = () => {
       if (!on) return;
@@ -3378,21 +3384,17 @@
       pts = [];
       if (pill) { pill.remove(); pill = null; }
       map.setOptions({ draggableCursor: null, disableDoubleClickZoom: dblZoom });
-      const bar = button.closest('.gmnoprint[role="menubar"]');
-      if (bar) bar.removeAttribute('cur-measuring');
-      button.setAttribute('aria-pressed', 'false');
-      button.title = 'Measure';
+      onState();
     };
     const start = (m = mode, at = null) => {
       if (on) { setMode(m); if (at) begin(at); return; }
       // a drawing tool would add vertices on the same clicks: go back to the hand first (before
-      // turning on, so the palette's own listener does not take this click as leaving the measure)
+      // turning on, so the palette does not take this click as leaving the measure)
       const bar = map.getDiv().querySelector('.gmnoprint[role="menubar"]');
       const hand = bar && bar.querySelector('button, [role="menuitemradio"]');
       const active = bar && bar.querySelector('[aria-checked="true"]');
       if (hand && active && active !== hand) hand.click();
       on = true;
-      if (bar) bar.setAttribute('cur-measuring', '');
       label.setMap(map);
       listeners.push(g.event.addListener(map, 'click', onClick), g.event.addListener(map, 'mousemove', onMove), g.event.addListener(map, 'dblclick', onDbl));
       dblZoom = !!map.get('disableDoubleClickZoom');
@@ -3401,38 +3403,119 @@
       pill = document.createElement('div');
       pill.className = 'cur-measure-pill';
       pill.setAttribute('role', 'status');
-      pill.innerHTML = '<span class="cur-mp-dot"></span><span class="cur-mp-title">Measure</span>'
-        + '<span class="cur-mp-seg" role="group" aria-label="Measure"><button type="button" data-mode="distance">Distance</button><button type="button" data-mode="area">Area</button></span>'
-        + '<span class="cur-mp-hint"></span><span class="cur-mp-sep" aria-hidden="true"></span>'
+      pill.innerHTML = '<span class="cur-mp-dot"></span><span class="cur-mp-title"></span><span class="cur-mp-hint"></span>'
+        + '<span class="cur-mp-sep" aria-hidden="true"></span>'
         + '<button type="button" class="cur-mp-close" aria-label="Stop measuring" title="Stop measuring (Esc)"></button>';
       pill.querySelector('.cur-mp-close').addEventListener('click', (e) => { e.stopPropagation(); stop(); });
-      pill.querySelectorAll('.cur-mp-seg button').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); setMode(b.dataset.mode); }));
       ['mousedown', 'dblclick', 'click', 'contextmenu'].forEach((t) => pill.addEventListener(t, (e) => e.stopPropagation()));
       map.getDiv().appendChild(pill);
-      button.setAttribute('aria-pressed', 'true');
-      button.title = 'Stop measuring (Esc)';
       setMode(m);
       if (at) begin(at);
     };
-    button.addEventListener('click', (e) => { e.stopPropagation(); if (on) stop(); else start(); });
-    // the ruler lives in GEE's drawing palette, which GEE creates (and may re-create) after the map
-    const barsSeen = new WeakSet();
-    const slot = document.createElement('div');
-    slot.className = 'cur-measure-slot';
-    slot.appendChild(button);
-    const place = () => {
-      const bar = map.getDiv().querySelector('.gmnoprint[role="menubar"]');
-      if (!bar) return;
-      if (slot.parentElement !== bar) bar.appendChild(slot);
-      if (!barsSeen.has(bar)) {
-        barsSeen.add(bar);
-        // picking a drawing tool (or the hand) ends the measure
-        bar.addEventListener('click', (e) => { if (on && !slot.contains(e.target)) stop(); }, true);
-      }
+    return { start, stop, isOn: () => on, mode: () => mode };
+  };
+
+  // The drawing palette, Orbit's own: two grouped buttons. Draw shows the current tool (GEE's hand,
+  // point, line, polygon or rectangle); Measure shows the measure mode (distance or area). A click
+  // opens the group to the right; a pick runs it (GEE's own palette button, kept hidden in the DOM)
+  // and closes it, and the group's button takes the picked icon.
+  const DRAW_TOOLS = [['hand', 'Pan the map'], ['map-pin', 'Draw a point'], ['spline', 'Draw a line'], ['pentagon', 'Draw a polygon'], ['square', 'Draw a rectangle']];
+  const MEASURE_MODES = [['distance', 'ruler', 'Measure distance'], ['area', 'land-plot', 'Measure area']];
+  const setupPalette = (map, measure) => {
+    const geeBar = () => map.getDiv().querySelector('.gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw)');
+    const geeTools = () => { const b = geeBar(); return b ? [...b.querySelectorAll(':scope > div button')] : []; };
+    const pal = document.createElement('div');
+    pal.className = 'cur-palette';
+    pal.setAttribute('role', 'toolbar');
+    pal.setAttribute('aria-orientation', 'vertical');
+    pal.setAttribute('aria-label', 'Drawing tools');
+    const btn = (icon, title, cls) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      if (cls) b.className = cls;
+      b.title = title;
+      b.setAttribute('aria-label', title);
+      b.style.setProperty('--i', `var(--cur-icon-${icon})`);
+      return b;
     };
-    place();
-    setInterval(place, 500);
-    return { start, stop };
+    const group = (name, label) => {
+      const gEl = document.createElement('div');
+      gEl.className = 'cur-pal-group';
+      const main = btn('hand', label, 'cur-pal-main');
+      main.setAttribute('aria-haspopup', 'true');
+      main.setAttribute('aria-expanded', 'false');
+      const fly = document.createElement('div');
+      fly.className = 'cur-pal-fly';
+      fly.setAttribute('role', 'group');
+      fly.setAttribute('aria-label', label);
+      gEl.append(main, fly);
+      main.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = main.getAttribute('aria-expanded') === 'true';
+        closeFly();
+        if (!open) { main.setAttribute('aria-expanded', 'true'); const cur = fly.querySelector('[aria-checked="true"]') || fly.querySelector('button'); if (cur) cur.focus(); }
+      });
+      return { gEl, main, fly };
+    };
+    const draw = group('draw', 'Drawing tools');
+    const meas = group('measure', 'Measure');
+    const closeFly = () => pal.querySelectorAll('.cur-pal-main').forEach((m) => m.setAttribute('aria-expanded', 'false'));
+    DRAW_TOOLS.forEach(([icon, title], i) => {
+      if (i === 1) { const d = document.createElement('span'); d.className = 'cur-pal-div'; d.setAttribute('aria-hidden', 'true'); draw.fly.appendChild(d); }
+      const b = btn(icon, title);
+      b.setAttribute('role', 'menuitemradio');
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (measure.isOn()) measure.stop();
+        const t = geeTools()[i];
+        if (t && t.getAttribute('aria-checked') !== 'true') t.click();
+        closeFly();
+        setTimeout(sync, 0);
+      });
+      draw.fly.appendChild(b);
+    });
+    MEASURE_MODES.forEach(([mode, icon, title]) => {
+      const b = btn(icon, title);
+      b.setAttribute('role', 'menuitemradio');
+      b.dataset.mode = mode;
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeFly();
+        if (measure.isOn() && measure.mode() === mode) measure.stop(); // picking the running mode stops it
+        else measure.start(mode);
+        sync();
+      });
+      meas.fly.appendChild(b);
+    });
+    const sep = document.createElement('span');
+    sep.className = 'cur-pal-sep';
+    sep.setAttribute('aria-hidden', 'true');
+    pal.append(draw.gEl, sep, meas.gEl);
+    ['mousedown', 'dblclick', 'click', 'contextmenu', 'wheel'].forEach((t) => pal.addEventListener(t, (e) => e.stopPropagation()));
+    document.addEventListener('mousedown', (e) => { if (!pal.contains(e.target)) closeFly(); }, true);
+    pal.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pal.querySelector('.cur-pal-main[aria-expanded="true"]')) { e.stopPropagation(); closeFly(); } });
+    const sync = () => {
+      const bar = geeBar();
+      if (!bar || !bar.parentElement) { pal.hidden = true; return; }
+      if (pal.parentElement !== bar.parentElement) bar.parentElement.insertBefore(pal, bar);
+      // GEE hides its palette (inline display: none) where drawing is off
+      pal.hidden = /display:\s*none/.test(bar.getAttribute('style') || '');
+      const measuring = measure.isOn();
+      const idx = Math.max(0, geeTools().findIndex((t) => t.getAttribute('aria-checked') === 'true'));
+      const [icon, title] = DRAW_TOOLS[idx];
+      draw.main.style.setProperty('--i', `var(--cur-icon-${icon})`);
+      draw.main.title = `${title} (click for the drawing tools)`;
+      draw.main.toggleAttribute('data-on', idx > 0 && !measuring);
+      draw.fly.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-checked', String(i === idx && !measuring)));
+      const m = MEASURE_MODES.find((x) => x[0] === measure.mode()) || MEASURE_MODES[0];
+      meas.main.style.setProperty('--i', `var(--cur-icon-${m[1]})`);
+      meas.main.title = measuring ? `${m[2]} (on)` : `${m[2]} (click to choose distance or area)`;
+      meas.main.setAttribute('aria-pressed', String(measuring));
+      meas.fly.querySelectorAll('button').forEach((b) => b.setAttribute('aria-checked', String(measuring && b.dataset.mode === m[0])));
+    };
+    sync();
+    setInterval(sync, 400);
+    return sync;
   };
   // ----- Map tools: coordinates, right-click menu, grid, overview map, saved views, go to -----
   // What the map shows on top (base map menu > Show on map), kept in orbit.mapShow
@@ -4034,11 +4117,12 @@
     n.setAttribute('aria-label', 'North');
     n.title = 'North';
     n.innerHTML = '<span>N</span>';
-    map.getDiv().appendChild(n);
-    return n;
+    return n; // setupMapKit puts it at the top of the kit column
   };
-  const setupMapTools = (map, g, ruler, viewsTile) => {
-    const measure = setupMeasure(map, g, ruler);
+  const setupMapTools = (map, g, viewsTile) => {
+    let palSync = () => {};
+    const measure = setupMeasure(map, g, () => palSync());
+    palSync = setupPalette(map, measure);
     const coords = setupCoords(map, g);
     const grid = setupGrid(map, g);
     const overview = setupOverview(map, g);
@@ -4052,10 +4136,9 @@
       grid.set(s.grid);
       overview.set(s.overview);
       north.classList.toggle('is-off', !s.north);
-      north.classList.toggle('above-overview', s.overview);
       geoLabels.set(s.geoNames);
     };
-    MAPTOOLS = { sync, measure, coords, syncLayerLabels };
+    MAPTOOLS = { sync, measure, coords, syncLayerLabels, north };
     // Google builds .gm-style after the first tiles: place the grid once it exists
     const wait = setInterval(() => { if (map.getDiv().querySelector('.gm-style > div')) { clearInterval(wait); sync(); } }, 300);
   };
@@ -4140,14 +4223,14 @@
     });
     const apply = () => {
       if (map.get('mapTypeControl') !== false) map.setOptions({ mapTypeControl: false });
-      const z = map.get('zoomControlOptions');
-      if (!z || z.position !== P.RIGHT_BOTTOM) map.setOptions({ zoomControlOptions: { position: P.RIGHT_BOTTOM } });
+      // the kit has its own zoom, under the north arrow
+      if (map.get('zoomControl') !== false) map.setOptions({ zoomControl: false });
       // Google always puts its full-screen button at the very bottom; the kit has its own.
       if (map.get('fullscreenControl') !== false) map.setOptions({ fullscreenControl: false });
     };
     apply();
     // GEE (or a user script) may set these again: put them back.
-    ['maptypecontrol_changed', 'zoomcontroloptions_changed', 'fullscreencontrol_changed']
+    ['maptypecontrol_changed', 'zoomcontrol_changed', 'fullscreencontrol_changed']
       .forEach((ev) => g.event.addListener(map, ev, () => setTimeout(apply, 0)));
     const wrap = document.createElement('div');
     wrap.className = 'cur-basemap';
@@ -4208,12 +4291,6 @@
     const slot = document.createElement('div');
     slot.className = 'cur-kit-scale-slot';
     slot.appendChild(scale);
-    const ruler = document.createElement('button');
-    ruler.type = 'button';
-    ruler.className = 'cur-kit-ruler';
-    ruler.title = 'Measure';
-    ruler.setAttribute('aria-label', 'Measure distance and area');
-    ruler.setAttribute('aria-pressed', 'false');
     // saved views, after the base map
     const views = document.createElement('button');
     views.type = 'button';
@@ -4223,11 +4300,26 @@
     views.setAttribute('aria-haspopup', 'menu');
     views.setAttribute('aria-expanded', 'false');
     views.addEventListener('click', (e) => { e.stopPropagation(); openViewsMenu(views); });
-    setupMapTools(map, g, ruler, views);
+    setupMapTools(map, g, views);
     wrap.append(views, info, slot);
+    // zoom: one card, + and − with a hairline between, under the north arrow at the top
+    const zoom = document.createElement('div');
+    zoom.className = 'cur-kit-zoom';
+    zoom.setAttribute('role', 'group');
+    zoom.setAttribute('aria-label', 'Zoom');
+    [['cur-kit-zoom-in', 'Zoom in', 1], ['cur-kit-zoom-out', 'Zoom out', -1]].forEach(([cls, label, d], k) => {
+      if (k) { const hr = document.createElement('span'); hr.className = 'cur-kit-zoom-sep'; zoom.appendChild(hr); }
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = cls;
+      b.title = label;
+      b.setAttribute('aria-label', label);
+      b.addEventListener('click', (e) => { e.stopPropagation(); map.setZoom(map.getZoom() + d); });
+      zoom.appendChild(b);
+    });
+    wrap.prepend(MAPTOOLS.north, zoom);
     g.event.addListener(map, 'idle', () => setTimeout(() => syncMapFooter(map), 0));
     setInterval(() => syncMapFooter(map), 1500);
-    // A negative index puts the group before Google's zoom, i.e. at the very bottom.
     wrap.index = -1;
     map.controls[P.RIGHT_BOTTOM].push(wrap);
   };
