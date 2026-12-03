@@ -40,9 +40,12 @@
     webFonts: 'https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap',
     uiFont: `"Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`,
     uiFontSize: '13px',
-    editorFont: `"JetBrains Mono", "Fira Code", "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace`,
-    editorFontSize: '13px',
-    editorLineHeight: '22px',
+    // Monospace for data in the panels (console, inspector, tasks, numeric fields).
+    codeFont: `"JetBrains Mono", "Fira Code", "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace`,
+    // The code editor (Ace) itself.
+    editorFont: `Menlo, Monaco, "Courier New", monospace`,
+    editorFontSize: '14px',
+    editorLineHeight: '23px',
   };
 
   // ---------------------------------------------------------------------------
@@ -100,6 +103,13 @@
     pentagon: `<path d='M3.5 8.7c-.7.5-1 1.4-.7 2.2l2.8 8.7c.3.8 1 1.4 1.9 1.4h9.1c.9 0 1.6-.6 1.9-1.4l2.8-8.7c.3-.8 0-1.7-.7-2.2l-7.4-5.3a2.1 2.1 0 0 0-2.4 0Z'/>`,
     square: `<rect width='18' height='18' x='3' y='3' rx='2'/>`,
     pencil: `<path d='M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z'/><path d='m15 5 4 4'/>`,
+    palette: `<path d='M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z'/><circle cx='13.5' cy='6.5' r='.5' fill='black'/><circle cx='17.5' cy='10.5' r='.5' fill='black'/><circle cx='6.5' cy='12.5' r='.5' fill='black'/><circle cx='8.5' cy='7.5' r='.5' fill='black'/>`,
+    'circle-user': `<circle cx='12' cy='12' r='10'/><circle cx='12' cy='10' r='3'/><path d='M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662'/>`,
+    'log-out': `<path d='m16 17 5-5-5-5'/><path d='M21 12H9'/><path d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4'/>`,
+    cloud: `<path d='M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z'/>`,
+    info: `<circle cx='12' cy='12' r='10'/><path d='M12 16v-4'/><path d='M12 8h.01'/>`,
+    'arrow-left-right': `<path d='M8 3 4 7l4 4'/><path d='M4 7h16'/><path d='m16 21 4-4-4-4'/><path d='M20 17H4'/>`,
+    'circle-plus': `<circle cx='12' cy='12' r='10'/><path d='M8 12h8'/><path d='M12 8v8'/>`,
     'sun-moon': `<path d='M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4'/><path d='M12 2v2'/><path d='M12 20v2'/><path d='m4.9 4.9 1.4 1.4'/><path d='m17.7 17.7 1.4 1.4'/><path d='M2 12h2'/><path d='M20 12h2'/><path d='m6.3 17.7-1.4 1.4'/><path d='m19.1 4.9-1.4 1.4'/>`,
   };
   const ICON_VARS = Object.entries(ICONS).map(([k, v]) => `--cur-icon-${k}: ${svgIcon(v)};`).join('\n');
@@ -178,7 +188,8 @@
     --cur-radius-sm:     4px;
     --cur-shadow:        0 8px 24px rgba(0, 0, 0, .45);
     --cur-font-ui:       ${CONFIG.uiFont};
-    --cur-font-code:     ${CONFIG.editorFont};
+    --cur-font-code:     ${CONFIG.codeFont};
+    --cur-font-editor:   ${CONFIG.editorFont};
   `;
 
   // GEE's own variables, remapped. Grey scales are inverted (Material dark style):
@@ -272,6 +283,32 @@
   // ---------------------------------------------------------------------------
   // Light-DOM CSS
   // ---------------------------------------------------------------------------
+  // ---------------------------------------------------------------------------
+  // Editor colour schemes (menu ⋯ > Editor colours). Each one only overrides the
+  // --cur-syn-* variables, inline on <html>, so every rule that uses them follows.
+  // ---------------------------------------------------------------------------
+  const SYNTAX_KEYS = ['keyword', 'string', 'number', 'comment', 'function', 'type', 'constant', 'property', 'text', 'punct'];
+  const SYNTAX_THEMES = {
+    cursor:   { label: 'Cursor Dark', colors: ['#83d6c5', '#e394dc', '#ebc88d', '#6d6d6d', '#efb080', '#87c3ff', '#82d2ce', '#aa9bf5', '#d6d6dd', '#9a9aa2'] },
+    onedark:  { label: 'One Dark',    colors: ['#c678dd', '#98c379', '#d19a66', '#7f848e', '#61afef', '#e5c07b', '#56b6c2', '#e06c75', '#abb2bf', '#abb2bf'] },
+    tokyo:    { label: 'Tokyo Night', colors: ['#bb9af7', '#9ece6a', '#ff9e64', '#565f89', '#7aa2f7', '#2ac3de', '#7dcfff', '#73daca', '#c0caf5', '#89ddff'] },
+    github:   { label: 'GitHub Dark', colors: ['#ff7b72', '#a5d6ff', '#79c0ff', '#8b949e', '#d2a8ff', '#ffa657', '#79c0ff', '#7ee787', '#e6edf3', '#c9d1d9'] },
+    dracula:  { label: 'Dracula',     colors: ['#ff79c6', '#f1fa8c', '#bd93f9', '#6272a4', '#50fa7b', '#8be9fd', '#bd93f9', '#ffb86c', '#f8f8f2', '#f8f8f2'] },
+    monokai:  { label: 'Monokai',     colors: ['#f92672', '#e6db74', '#ae81ff', '#75715e', '#a6e22e', '#66d9ef', '#ae81ff', '#fd971f', '#f8f8f2', '#f8f8f2'] },
+    nord:     { label: 'Nord',        colors: ['#81a1c1', '#a3be8c', '#b48ead', '#616e88', '#88c0d0', '#8fbcbb', '#81a1c1', '#d08770', '#d8dee9', '#eceff4'] },
+  };
+  const SYNTAX_KEY = 'geeCursorTheme.syntax';
+  const savedSyntax = () => { try { const k = localStorage.getItem(SYNTAX_KEY); return SYNTAX_THEMES[k] ? k : 'cursor'; } catch (e) { return 'cursor'; } };
+  const paintSyntax = (key) => {
+    const t = SYNTAX_THEMES[key] || SYNTAX_THEMES.cursor;
+    SYNTAX_KEYS.forEach((k, i) => document.documentElement.style.setProperty(`--cur-syn-${k}`, t.colors[i]));
+  };
+  const setSyntax = (key) => {
+    try { localStorage.setItem(SYNTAX_KEY, key); } catch (e) { /* private mode */ }
+    paintSyntax(key);
+  };
+  paintSyntax(savedSyntax());
+
   const PAGE_CSS = `
   :root, html { ${PALETTE} ${GEE_VARS} ${ICON_VARS} color-scheme: dark; }
   ${IRON_ICON_CSS}
@@ -326,6 +363,13 @@
     border: 1px solid var(--cur-border-strong); border-radius: 8px; background: var(--cur-bg-elev);
   }
   #cur-layout-switch + user-box { margin-left: 4px !important; }
+  /* the account lives at the bottom of the rail: GEE's user-box stays rendered (its menu
+     items are driven from the rail's account menu) but leaves the title bar */
+  html.cur-account #head user-box {
+    position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important;
+    opacity: 0 !important; pointer-events: none !important; right: 0; top: 0;
+  }
+  html.cur-account #cur-layout-switch { margin-right: 6px; }
   #cur-layout-switch button {
     all: unset; width: 26px; height: 22px; border-radius: 6px; cursor: pointer;
     display: grid; place-items: center; color: var(--cur-fg-muted);
@@ -375,6 +419,21 @@
     color: var(--cur-fg-strong); font: 500 12px/1.2 var(--cur-font-ui); box-shadow: var(--cur-shadow);
   }
   #cur-rail button:hover .cur-rail-tip { opacity: 1; transform: translate(0, -50%); transition-delay: .25s; }
+  /* account (bottom of the rail) */
+  #cur-rail button.cur-rail-account::before { display: none; }
+  #cur-rail button.cur-rail-account img, #cur-rail button.cur-rail-account .cur-rail-initial {
+    width: 28px; height: 28px; border-radius: 50%; object-fit: cover; box-sizing: border-box;
+    box-shadow: 0 0 0 1.5px var(--cur-bg-side), 0 0 0 3px rgba(255, 255, 255, .14); transition: box-shadow .15s;
+  }
+  #cur-rail button.cur-rail-account .cur-rail-initial {
+    display: grid; place-items: center; background: var(--cur-accent); color: #fff; font: 600 12px var(--cur-font-ui);
+  }
+  #cur-rail button.cur-rail-account:hover { background: transparent; }
+  #cur-rail button.cur-rail-account:hover img, #cur-rail button.cur-rail-account:hover .cur-rail-initial,
+  #cur-rail button.cur-rail-account[aria-expanded="true"] img, #cur-rail button.cur-rail-account[aria-expanded="true"] .cur-rail-initial {
+    box-shadow: 0 0 0 1.5px var(--cur-bg-side), 0 0 0 3px var(--cur-accent);
+  }
+  #cur-rail button.cur-rail-account[aria-expanded="true"] .cur-rail-tip { display: none; }
 
   /* ---------- editor tabs (added by this script) ---------- */
   html.cur-tabs .editor-panel > .header > span { display: none !important; }
@@ -432,17 +491,27 @@
     display: flex; align-items: center; gap: 4px; margin-left: auto !important; padding: 0 6px 0 12px;
     position: relative; z-index: 1; flex: none;
   }
+  /* icon-only, in the same language as the map controls: small square, thin border, mask icon */
   #cur-run {
-    all: unset; display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 9px 0 7px;
-    border-radius: 5px; background: var(--cur-accent); color: #fff; font: 500 12px var(--cur-font-ui); cursor: pointer;
-    transition: background .12s;
+    all: unset; box-sizing: border-box; display: grid; place-items: center; width: 26px; height: 24px;
+    border-radius: 6px; cursor: pointer; color: var(--cur-accent);
+    background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .02));
+    border: 1px solid rgba(255, 255, 255, .09); box-shadow: 0 1px 2px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .04);
+    transition: background .15s, color .15s, border-color .15s, box-shadow .15s, transform .08s;
   }
-  #cur-run::before { content: ''; width: 10px; height: 10px; background: currentColor; ${maskCss('play', '10px')} }
-  #cur-run:hover { background: var(--cur-accent-hover); }
-  #cur-run:active { transform: translateY(.5px); }
+  #cur-run::before {
+    content: ''; width: 12px; height: 12px; margin-left: 1px; background: currentColor; ${maskCss('play', '12px')}
+    filter: drop-shadow(0 0 4px rgba(34, 141, 242, .5));
+  }
+  #cur-run:hover {
+    color: #fff; background: var(--cur-accent); border-color: transparent;
+    box-shadow: 0 0 0 3px var(--cur-accent-soft), 0 2px 8px rgba(0, 0, 0, .4);
+  }
+  #cur-run:hover::before { filter: none; }
+  #cur-run:active { transform: scale(.94); }
   #cur-run:focus-visible, #cur-more:focus-visible { outline: 2px solid var(--cur-accent-soft); outline-offset: 1px; }
   #cur-more {
-    all: unset; width: 24px; height: 22px; border-radius: 5px; display: grid; place-items: center;
+    all: unset; width: 26px; height: 24px; border-radius: 6px; display: grid; place-items: center;
     color: var(--cur-fg-muted); cursor: pointer;
   }
   #cur-more::before { content: ''; width: 18px; height: 18px; background: currentColor; ${maskCss('ellipsis', '18px')} }
@@ -464,6 +533,10 @@
   .cur-menu-item.no-icon::before { display: none; }
   .cur-menu-item .cur-mi-label { flex: 1; }
   .cur-menu-item .cur-mi-hint { color: var(--cur-fg-subtle); font-size: 12px; }
+  .cur-menu-item[aria-checked="true"]::before { background: var(--cur-accent); }
+  .cur-mi-swatches { display: flex; gap: 3px; padding: 3px 4px; border-radius: 5px; background: var(--cur-bg); }
+  .cur-mi-swatches i { width: 8px; height: 8px; border-radius: 50%; }
+  .cur-menu-item:hover .cur-mi-swatches { background: rgba(0, 0, 0, .35); }
   .cur-menu-item.has-sub::after {
     content: ''; width: 14px; height: 14px; margin-right: -4px; background: currentColor; opacity: .7; ${maskCss('chevron', '14px')}
   }
@@ -473,10 +546,67 @@
   .cur-menu-item.has-sub:hover > .cur-submenu { display: block; }
   .cur-menu-item[aria-disabled="true"] { opacity: .4; cursor: default; }
   .cur-menu-sep { height: 1px; margin: 4px 8px; background: var(--cur-border-strong); }
+  .cur-menu.plain .cur-menu-item { padding-left: 12px; }
+  .cur-menu-header {
+    padding: 8px 12px 4px; font: 600 10.5px/1.2 var(--cur-font-ui); letter-spacing: .06em; text-transform: uppercase;
+    color: var(--cur-fg-subtle); user-select: none;
+  }
+  .cur-menu-sep + .cur-menu-header { padding-top: 6px; }
+  .cur-menu-item.danger:hover:not([aria-disabled="true"]) { background: rgba(241, 76, 76, .16); color: #ff8a8a; }
+  .cur-menu-item.danger:hover:not([aria-disabled="true"])::before { background: #ff8a8a; }
+  /* menus opened from the rail grow to the right and upwards */
+  .cur-menu.cur-menu-right .cur-submenu { left: calc(100% - 2px); right: auto; top: auto; bottom: -5px; }
+  .cur-menu.cur-menu-right .cur-menu-item.has-sub::after { transform: none; }
+  /* account menu */
+  .cur-menu.cur-account-menu { min-width: 288px; padding: 6px; border-radius: 12px; animation: cur-pop .14s ease-out; }
+  @keyframes cur-pop { from { opacity: 0; transform: translateY(4px) scale(.98); } }
+  .cur-account-card { display: flex; align-items: center; gap: 12px; padding: 10px 10px 12px; }
+  .cur-account-card img, .cur-account-card .cur-rail-initial {
+    flex: none; width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
+    box-shadow: 0 0 0 2px #202020, 0 0 0 3.5px var(--cur-accent);
+  }
+  .cur-account-card .cur-rail-initial { display: grid; place-items: center; background: var(--cur-accent); color: #fff; font: 600 16px var(--cur-font-ui); }
+  .cur-account-who { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .cur-account-email { font: 500 13px/1.3 var(--cur-font-ui); color: var(--cur-fg-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cur-account-sub { font: 400 11.5px/1.3 var(--cur-font-ui); color: var(--cur-fg-subtle); }
+  .cur-account-project {
+    display: flex; align-items: center; gap: 10px; margin: 0 2px 6px; padding: 8px 10px;
+    border-radius: 8px; background: rgba(255, 255, 255, .035); border: 1px solid var(--cur-border);
+  }
+  .cur-account-project::before {
+    content: ''; flex: none; width: 16px; height: 16px; background: var(--cur-accent); ${maskCss('cloud', '16px')}
+  }
+  .cur-account-project div { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .cur-account-project small { font: 600 9.5px/1.2 var(--cur-font-ui); letter-spacing: .07em; text-transform: uppercase; color: var(--cur-fg-subtle); }
+  .cur-account-project span { font: 500 12.5px/1.3 var(--cur-font-code); color: var(--cur-fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   /* ---------- split panes ---------- */
-  .goog-splitpane-handle { background: var(--cur-bg-side) !important; border-color: var(--cur-border) !important; background-image: none !important; }
-  .goog-splitpane-handle:hover { background: var(--cur-accent) !important; transition: background .15s .2s; }
+  /* one hairline in the middle of the (wider, still draggable) handle; on hover it lights up
+     and a rounded blue grip appears at its centre */
+  .goog-splitpane-handle {
+    background: var(--cur-bg-side) !important; background-image: none !important;
+    border: 0 !important; box-shadow: none !important; overflow: visible !important;
+  }
+  .goog-splitpane-handle::before, .goog-splitpane-handle::after {
+    content: ''; position: absolute; pointer-events: none; transition: background .15s, opacity .15s, transform .15s;
+  }
+  .goog-splitpane-handle::before { background: var(--cur-border); }
+  .goog-splitpane-handle::after {
+    background: var(--cur-accent); border-radius: 999px; opacity: 0;
+    box-shadow: 0 0 0 2px var(--cur-bg-side), 0 0 8px rgba(34, 141, 242, .45);
+  }
+  .goog-splitpane-handle-horizontal::before { top: 0; bottom: 0; left: 50%; width: 1px; transform: translateX(-50%); }
+  .goog-splitpane-handle-vertical::before { left: 0; right: 0; top: 50%; height: 1px; transform: translateY(-50%); }
+  /* a handle at its pane's left edge (side panel collapsed) sits against the rail's border: one line only */
+  .goog-splitpane-handle-horizontal[style*="left: 0px"]::before { opacity: 0; }
+  .goog-splitpane-handle-horizontal::after { top: 50%; left: 50%; width: 4px; height: 36px; transform: translate(-50%, -50%) scaleY(.6); }
+  .goog-splitpane-handle-vertical::after { left: 50%; top: 50%; width: 36px; height: 4px; transform: translate(-50%, -50%) scaleX(.6); }
+  .goog-splitpane-handle:hover::before, .goog-splitpane-handle:active::before {
+    background: rgba(34, 141, 242, .55); transition-delay: .12s;
+  }
+  .goog-splitpane-handle:hover::after, .goog-splitpane-handle:active::after {
+    opacity: 1; transform: translate(-50%, -50%); transition-delay: .12s;
+  }
   #main, .main { background: var(--cur-bg-side); color: var(--cur-fg); }
 
   /* ---------- generic panels ---------- */
@@ -489,6 +619,8 @@
 
   /* ---------- editor panel header (tab strip + toolbar) ---------- */
   .editor-panel > .header { background: var(--cur-bg-side) !important; }
+  /* taller strip for the editor tabs (GEE sizes the content below from the header's height) */
+  html.cur-tabs .editor-panel > .header { height: 28px !important; box-sizing: content-box; }
   /* the script name becomes an "open file" tab; the header is a flex row */
   .editor-panel > .header > span:first-child {
     flex: 0 1 auto !important; height: auto !important; display: flex; align-items: center;
@@ -519,7 +651,7 @@
   img[src*="_black_"], img[src*="black_24dp"], img[src*="black_18dp"] { filter: invert(.8); }
 
   /* ---------- Ace editor ---------- */
-  .ace_editor, .ace_editor * { font-family: var(--cur-font-code) !important; }
+  .ace_editor, .ace_editor * { font-family: var(--cur-font-editor) !important; }
   .ace_editor {
     font-size: ${CONFIG.editorFontSize} !important; line-height: ${CONFIG.editorLineHeight} !important;
     background: var(--cur-bg) !important; color: var(--cur-syn-text) !important;
@@ -1842,6 +1974,117 @@
     setTimeout(() => { const ed = aceEditor(); if (ed) ed.resize(true); updateRail(); }, 60);
   };
 
+  // ----- account: GEE's user-box (help, feedback, project/avatar menus) driven from the rail -----
+  const geeUser = () => {
+    const sr = document.querySelector('user-box') && document.querySelector('user-box').shadowRoot;
+    const mbs = sr ? [...sr.querySelectorAll('ee-menu-button')] : [];
+    const listOf = (m) => (m && m.shadowRoot ? m.shadowRoot.querySelector('paper-listbox') : null);
+    const project = listOf(mbs.find((m) => m.classList.contains('project')));
+    const headers = project ? [...project.querySelectorAll('paper-item.header')].map((p) => p.textContent.trim()) : [];
+    const img = sr && sr.querySelector('img.user-picture');
+    const pid = sr && sr.querySelector('.project-id');
+    return {
+      help: listOf(mbs.find((m) => m.querySelector('ee-icon.help-icon'))),
+      feedback: listOf(mbs.find((m) => m.querySelector('ee-icon.feedback-icon'))),
+      project,
+      email: headers.find((t) => t.includes('@')) || '',
+      projectId: (pid && pid.textContent.trim()) || headers.find((t) => !t.includes('@')) || '',
+      picture: (img && img.src) || '',
+    };
+  };
+  // Run one of GEE's menu items (looked up by its text when clicked; Lit may have re-rendered).
+  const clickGee = (which, re) => {
+    const list = geeUser()[which];
+    const item = list && [...list.querySelectorAll('paper-item')].find((p) => re.test(p.textContent.trim()));
+    if (item) item.click();
+  };
+  const escapeRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // A GEE listbox as menu entries: disabled rows become section headers, dividers separators.
+  const menuFromList = (which) => {
+    const list = geeUser()[which];
+    const out = [];
+    if (!list) return out;
+    for (const p of list.querySelectorAll('paper-item')) {
+      const t = p.textContent.trim();
+      if (p.hasAttribute('disabled') || p.classList.contains('header')) out.push({ header: t });
+      else out.push({ label: t, run: () => clickGee(which, new RegExp(`^${escapeRe(t)}$`)) });
+      if (p.classList.contains('divider')) out.push('-');
+    }
+    while (out[out.length - 1] === '-') out.pop();
+    return out;
+  };
+  const avatarNode = (u) => {
+    if (u.picture) { const i = document.createElement('img'); i.src = u.picture; i.alt = ''; i.referrerPolicy = 'no-referrer'; return i; }
+    const d = document.createElement('span');
+    d.className = 'cur-rail-initial';
+    d.textContent = (u.email || u.projectId || '?').charAt(0).toUpperCase();
+    return d;
+  };
+  const accountMenu = () => {
+    const u = geeUser();
+    const card = () => {
+      const c = document.createElement('div');
+      c.className = 'cur-account-card';
+      const who = document.createElement('div');
+      who.className = 'cur-account-who';
+      who.innerHTML = '<span class="cur-account-email"></span><span class="cur-account-sub">Google account</span>';
+      who.firstChild.textContent = u.email || 'Signed in';
+      c.append(avatarNode(u), who);
+      return c;
+    };
+    const project = () => {
+      const c = document.createElement('div');
+      c.className = 'cur-account-project';
+      c.innerHTML = '<div><small>Cloud project</small><span></span></div>';
+      c.querySelector('span').textContent = u.projectId || '—';
+      return c;
+    };
+    return [
+      { node: card },
+      { node: project },
+      { label: 'Project info', icon: 'info', run: () => clickGee('project', /^Project Info/i) },
+      { label: 'Change Cloud project', icon: 'arrow-left-right', run: () => clickGee('project', /^Change Cloud Project/i) },
+      { label: 'Register a new Cloud project', icon: 'circle-plus', run: () => clickGee('project', /^Register/i) },
+      '-',
+      { label: 'Help', icon: 'help', sub: menuFromList('help') },
+      { label: 'Feedback', icon: 'feedback', sub: menuFromList('feedback') },
+      '-',
+      { label: 'Sign out', icon: 'log-out', danger: true, run: () => clickGee('project', /^Sign out/i) },
+    ];
+  };
+  const openAccountMenu = (anchor) => {
+    if (menuEl) { const was = anchor.getAttribute('aria-expanded') === 'true'; closeMenu(); if (was) return; }
+    menuEl = buildMenu(accountMenu());
+    menuEl.classList.add('cur-account-menu', 'cur-menu-right');
+    document.body.appendChild(menuEl);
+    const r = anchor.getBoundingClientRect();
+    menuEl.style.left = `${Math.round(r.right + 10)}px`;
+    menuEl.style.bottom = `${Math.max(6, Math.round(window.innerHeight - r.bottom))}px`;
+    anchor.setAttribute('aria-expanded', 'true');
+  };
+  const accountButton = () => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'cur-rail-account';
+    b.setAttribute('aria-label', 'Account');
+    b.setAttribute('aria-haspopup', 'menu');
+    b.setAttribute('aria-expanded', 'false');
+    b.innerHTML = '<span class="cur-rail-tip"></span>';
+    b.addEventListener('click', (e) => { e.stopPropagation(); openAccountMenu(b); });
+    refreshAccount(b);
+    return b;
+  };
+  const refreshAccount = (btn = document.querySelector('.cur-rail-account')) => {
+    if (!btn) return;
+    const u = geeUser();
+    const key = `${u.picture}|${u.email}|${u.projectId}`;
+    if (btn.dataset.who === key) return;
+    btn.dataset.who = key;
+    btn.querySelectorAll('img, .cur-rail-initial').forEach((n) => n.remove());
+    btn.prepend(avatarNode(u));
+    btn.querySelector('.cur-rail-tip').textContent = u.projectId ? `Account · ${u.projectId}` : 'Account';
+  };
+
   const railButton = (key, icon, label, onClick) => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -1898,6 +2141,7 @@
         }));
       });
       rail.appendChild(railPiece('cur-rail-spacer'));
+      rail.appendChild(accountButton());
     }
     panels.side.setAttribute('cur-railed', '');
     panels.panel.setAttribute('cur-railed', '');
@@ -1908,6 +2152,7 @@
   const updateRail = () => {
     const rail = document.getElementById('cur-rail');
     if (!rail || !panels.side) return;
+    refreshAccount();
     const collapsed = sideCollapsed();
     const sideBtns = tabButtons(panels.side);
     const panelBtns = tabButtons(panels.panel);
@@ -2301,31 +2546,51 @@
       { label: 'Clear script', run: () => pickFrom('reset-button', /^Clear script/i) },
     ] },
     '-',
+    { label: 'Editor colours', icon: 'palette', hint: SYNTAX_THEMES[savedSyntax()].label, sub: Object.entries(SYNTAX_THEMES).map(([key, t]) => ({
+      label: t.label, checked: key === savedSyntax(), swatches: [0, 1, 2, 4, 5].map((i) => t.colors[i]),
+      preview: () => paintSyntax(key), run: () => setSyntax(key),
+    })), leave: () => paintSyntax(savedSyntax()) },
+    '-',
     { label: 'Apps…', icon: 'layout-grid', run: () => clickOrig('manage-apps-button') },
     { label: 'Settings', icon: 'settings', run: openSettings },
   ];
 
   let menuEl = null;
   const closeMenu = () => {
+    if (menuEl) paintSyntax(savedSyntax());
     if (!menuEl) return;
     menuEl.remove();
     menuEl = null;
     const more = document.getElementById('cur-more');
     if (more) more.setAttribute('aria-expanded', 'false');
+    document.querySelectorAll('.cur-rail-account').forEach((b) => b.setAttribute('aria-expanded', 'false'));
   };
   const buildMenu = (items) => {
     const m = document.createElement('div');
     m.className = 'cur-menu';
     m.setAttribute('role', 'menu');
+    if (!items.some((it) => it && typeof it === 'object' && (it.icon || 'checked' in it))) m.classList.add('plain');
     for (const it of items) {
       if (it === '-') { m.appendChild(railPiece('cur-menu-sep')); continue; }
+      if (it.node) { m.appendChild(it.node()); continue; }
+      if (it.header) { const h = railPiece('cur-menu-header'); h.textContent = it.header; m.appendChild(h); continue; }
       const row = document.createElement('div');
       row.className = 'cur-menu-item';
       row.setAttribute('role', 'menuitem');
-      if (it.icon) row.style.setProperty('--cur-mi-icon', `var(--cur-icon-${it.icon})`); else row.classList.add('no-icon');
+      if (it.icon) row.style.setProperty('--cur-mi-icon', `var(--cur-icon-${it.icon})`);
+      else if (it.checked) { row.style.setProperty('--cur-mi-icon', 'var(--cur-icon-check)'); row.setAttribute('aria-checked', 'true'); }
+      else row.classList.add('no-icon');
       row.innerHTML = '<span class="cur-mi-label"></span><span class="cur-mi-hint"></span>';
       row.querySelector('.cur-mi-label').textContent = it.label;
       row.querySelector('.cur-mi-hint').textContent = it.hint || '';
+      if (it.swatches) {
+        const sw = document.createElement('span');
+        sw.className = 'cur-mi-swatches';
+        for (const c of it.swatches) { const d = document.createElement('i'); d.style.background = c; sw.appendChild(d); }
+        row.querySelector('.cur-mi-hint').replaceWith(sw);
+      }
+      if (it.preview) row.addEventListener('mouseenter', it.preview);
+      if (it.danger) row.classList.add('danger');
       const disabled = !!(it.disabled && it.disabled());
       if (disabled) row.setAttribute('aria-disabled', 'true');
       if (it.sub) {
@@ -2333,6 +2598,7 @@
         row.setAttribute('aria-haspopup', 'menu');
         const sub = buildMenu(it.sub);
         sub.classList.add('cur-submenu');
+        if (it.leave) sub.addEventListener('mouseleave', it.leave);
         row.appendChild(sub);
       } else {
         row.addEventListener('click', (e) => {
@@ -2368,8 +2634,8 @@
     const run = document.createElement('button');
     run.type = 'button';
     run.id = 'cur-run';
-    run.textContent = 'Run';
     run.title = (origButton('run-button') || {}).title || 'Run script';
+    run.setAttribute('aria-label', 'Run');
     run.addEventListener('click', () => clickOrig('run-button'));
     const more = document.createElement('button');
     more.type = 'button';
@@ -2382,7 +2648,9 @@
     bar.append(run, more);
     header.appendChild(bar);
     document.documentElement.classList.add('cur-toolbar');
-    document.addEventListener('mousedown', (e) => { if (menuEl && !menuEl.contains(e.target) && e.target !== more) closeMenu(); }, true);
+    document.addEventListener('mousedown', (e) => {
+      if (menuEl && !menuEl.contains(e.target) && !(e.target.closest && e.target.closest('#cur-more, .cur-rail-account'))) closeMenu();
+    }, true);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); }, true);
     window.addEventListener('resize', closeMenu);
   };
@@ -2398,7 +2666,7 @@
       const head = document.querySelector('#head');
       const setHead = () => document.documentElement.style.setProperty('--cur-head-h', `${head ? Math.round(head.getBoundingClientRect().bottom) : 61}px`);
       setHead();
-      document.documentElement.classList.add('cur-rail', 'cur-tabs');
+      document.documentElement.classList.add('cur-rail', 'cur-tabs', 'cur-account');
       buildRail();
       for (const tp of [panels.side, panels.panel]) {
         new MutationObserver(() => updateRail()).observe(tp.shadowRoot, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
@@ -2408,6 +2676,7 @@
       document.addEventListener('mouseup', () => setTimeout(updateRail, 60), true);
       initTabs();
       initToolbar();
+      setTimeout(() => refreshAccount(), 1500);
       resizeAll();
     };
     attempt();
