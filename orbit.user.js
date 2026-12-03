@@ -332,7 +332,7 @@
     --cur-selection:     rgba(72, 136, 239, .24);
     --cur-error:         #bb0000;
     --cur-error-soft:    rgba(187, 0, 0, .06);
-    --cur-warning:       #b06000;
+    --cur-warning:       #9e5600;
     --cur-warning-soft:  #f9edbe;
     --cur-success:       #2e7d00;
     --cur-dialog-bg:     rgba(255, 255, 255, .98);
@@ -515,7 +515,7 @@
     --mdc-theme-on-surface: var(--cur-fg);
     --mdc-theme-text-primary-on-background: var(--cur-fg);
     --mdc-theme-text-secondary-on-background: var(--cur-fg-muted);
-    --mdc-theme-text-hint-on-background: var(--cur-fg-subtle);
+    --mdc-theme-text-hint-on-background: var(--cur-fg-muted);
     --mdc-theme-text-icon-on-background: var(--cur-fg-muted);
     --mdc-theme-text-disabled-on-light: var(--cur-fg-subtle);
     --mdc-button-disabled-ink-color: var(--cur-fg-subtle);
@@ -725,7 +725,7 @@
   /* counts: a 16px pill at the top right, ringed with the rail's colour */
   #cur-rail .cur-rail-badge {
     position: absolute; top: 6px; right: 7px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box;
-    border: 2px solid var(--cur-bg-side); border-radius: 999px; background: var(--cur-accent-strong); color: var(--cur-fg-strong);
+    border: 2px solid var(--cur-bg-side); border-radius: 999px; background: var(--cur-accent-strong); color: #fff;
     font: 600 11px/12px var(--cur-font-ui); text-align: center;
   }
   #cur-rail .cur-rail-badge:empty { display: none; }
@@ -892,7 +892,7 @@
   }
   /* closing a tab with unsaved changes: the first click arms a filled danger button */
   #cur-editor-tabs .cur-etab[data-confirm] .cur-etab-close,
-  #cur-editor-tabs .cur-etab[data-confirm] .cur-etab-close:hover { visibility: visible; background: var(--cur-danger-strong); color: var(--cur-fg-strong); }
+  #cur-editor-tabs .cur-etab[data-confirm] .cur-etab-close:hover { visibility: visible; background: var(--cur-danger-strong); color: #fff; }
   #cur-editor-tabs .cur-etab[data-confirm] .cur-etab-close::before {
     width: 14px; height: 14px; border-radius: 0; background: currentColor; ${maskCss('x', '14px')}
   }
@@ -1260,11 +1260,11 @@
   ee-console-log .explorer.error, .explorer.error { color: var(--cur-fg) !important; }
   .explorer.error .body .error-frame .highlight:hover { background: var(--cur-ov-08) !important; }
   .console .error {
-    background: var(--cur-error-soft) !important; color: var(--cur-error) !important; border: 1px solid rgba(241, 76, 76, .35);
+    background: var(--cur-error-soft) !important; color: var(--cur-error) !important; border: 1px solid color-mix(in srgb, var(--cur-error) 35%, transparent);
     border-radius: 8px; padding: 10px 12px; margin: 10px 14px; font: 600 13px/18px var(--cur-font-ui);
   }
   .console .warning {
-    background: var(--cur-warning-soft) !important; color: var(--cur-warning) !important; border: 1px solid rgba(229, 192, 123, .35);
+    background: var(--cur-warning-soft) !important; color: var(--cur-warning) !important; border: 1px solid color-mix(in srgb, var(--cur-warning) 35%, transparent);
     border-radius: 8px; padding: 8px 12px; margin: 10px 14px; font: 400 12px/16px var(--cur-font-ui);
   }
   .console .link, .console .feedback-link { color: var(--cur-accent) !important; }
@@ -1274,7 +1274,7 @@
     font-family: var(--cur-font-code) !important; font-size: 12px !important; line-height: 1.6 !important; font-weight: 400 !important;
   }
   .explorer .json-switch {
-    font: 500 10px/18px var(--cur-font-ui) !important; letter-spacing: .06em; text-transform: uppercase;
+    font: 500 11px/18px var(--cur-font-ui) !important; letter-spacing: .06em; text-transform: uppercase;
     padding: 0 6px !important; border-radius: 4px;
   }
   .inspect-panel > .zippy > .header {
@@ -1314,7 +1314,7 @@
     height: 28px; width: 96px; box-sizing: border-box; display: flex; align-items: center;
     background: var(--cur-field-bg); border: 1px solid var(--cur-field-border); border-radius: 6px;
   }
-  .cur-ed-step button { all: unset; width: 26px; height: 26px; display: grid; place-items: center; cursor: pointer; color: var(--cur-fg-muted); border-radius: 5px; }
+  .cur-ed-step button { all: unset; width: 26px; height: 26px; display: grid; place-items: center; cursor: pointer; color: var(--cur-fg-muted); border-radius: 4px; }
   .cur-ed-step button::before { content: ''; width: 14px; height: 14px; background: currentColor; ${maskCss('minus', '14px')} }
   .cur-ed-step button[data-d="1"]::before { ${maskCss('plus', '14px')} }
   .cur-ed-step button:hover { background: var(--cur-bg-hover); color: var(--cur-fg); }
@@ -1357,7 +1357,7 @@
   }
   ee-tab.cur-insp-raw .inspect-view.inspect-object > .explorer > .zippy > .header > .label,
   ee-tab.cur-insp-raw .inspect-view.inspect-object > .explorer > .zippy > .header > .label span { font: 600 13px/22px var(--cur-font-ui) !important; color: var(--cur-fg) !important; }
-  ee-tab.cur-insp-raw .inspect-panel .trivial { font: 400 12.5px/24px var(--cur-font-code) !important; color: var(--cur-fg) !important; }
+  ee-tab.cur-insp-raw .inspect-panel .trivial { font: 400 12px/24px var(--cur-font-code) !important; color: var(--cur-fg) !important; }
   ee-tab.cur-insp-raw .inspect-panel .explorer.string > .trivial { color: var(--cur-syn-string) !important; }
   ee-tab.cur-insp-raw .inspect-panel .explorer.simple:not(.string) > .trivial { color: var(--cur-syn-number) !important; }
   ee-tab.cur-insp-raw .inspect-panel .trivial > .label,
@@ -1420,7 +1420,7 @@
   .cur-insp-row { height: 28px; border-bottom: 1px solid var(--cur-border); }
   .cur-insp-row:hover { background: var(--cur-bg-hover); }
   .cur-insp-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--cur-fg-muted); }
-  .cur-insp-name i { font-style: normal; color: var(--cur-fg-subtle); }
+  .cur-insp-name i { font-style: normal; color: var(--cur-fg-muted); }
   .cur-insp-val {
     max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right;
     font: 400 13px/18px var(--cur-font-code); color: var(--cur-fg); font-variant-numeric: tabular-nums;
@@ -1564,7 +1564,7 @@
   .goog-flat-menu-button-hover, .goog-flat-menu-button-open { border-color: var(--cur-field-border-hover) !important; }
   .goog-flat-menu-button-focused { border-color: var(--cur-accent) !important; }
   .jfk-checkbox { background: var(--cur-bg-elev) !important; border: 1px solid var(--cur-border-strong) !important; border-radius: 4px !important; }
-  .jfk-checkbox-checked { background: var(--cur-accent) !important; border-color: var(--cur-accent) !important; }
+  .jfk-checkbox-checked { background: var(--cur-accent-strong) !important; border-color: var(--cur-accent-strong) !important; }
   .jfk-checkbox-checked .jfk-checkbox-checkmark { filter: brightness(0) invert(1); }
   .jfk-radiobutton-radio { background: var(--cur-bg-elev) !important; border-color: var(--cur-border-strong) !important; }
   .jfk-radiobutton-checked .jfk-radiobutton-radio::after { background: var(--cur-accent) !important; border-color: var(--cur-accent) !important; }
@@ -1646,7 +1646,7 @@
     background: var(--cur-field-bg) !important; border: 1px solid var(--cur-field-border-hover) !important; box-sizing: border-box; flex: none;
     position: relative !important;
   }
-  .ui-checkbox .jfk-checkbox-checked { background: var(--cur-accent) !important; border-color: var(--cur-accent) !important; }
+  .ui-checkbox .jfk-checkbox-checked { background: var(--cur-accent-strong) !important; border-color: var(--cur-accent-strong) !important; }
   .ui-checkbox .jfk-checkbox-checkmark { display: none !important; }
   .ui-checkbox .jfk-checkbox-checked::after {
     content: ''; position: absolute; inset: 1px; background: #fff; ${maskCss('check', '12px')}
@@ -2694,7 +2694,7 @@
     background: transparent !important; color: var(--cur-fg-muted) !important;
     border: 0 !important; border-bottom: 1px solid transparent !important; border-radius: 0 !important;
     margin: 0 !important; padding: 4px 8px !important;
-    font: 500 11px/14px var(--cur-font-ui) !important; text-transform: uppercase; letter-spacing: .04em;
+    font: 600 11px/14px var(--cur-font-ui) !important; text-transform: uppercase; letter-spacing: .06em;
     cursor: pointer; transition: color .12s;
   }
   :host(ee-tab-panel) .header button:hover { color: var(--cur-fg) !important; }
@@ -3011,7 +3011,7 @@
   :host(ee-node-summary[popup]) .docs-method-header { background: var(--cur-bg-hover) !important; color: var(--cur-fg-strong) !important; }
   :host(ee-node-summary) .docs-method-header.deprecated { color: var(--cur-error) !important; }
   :host(ee-node-summary) .docs-method-header.preview { color: var(--cur-syn-type) !important; }
-  :host(ee-node-summary) .highlight { background: rgba(229,192,123,.25) !important; color: var(--cur-fg-strong) !important; }
+  :host(ee-node-summary) .highlight { background: color-mix(in srgb, var(--cur-warning) 25%, transparent) !important; color: var(--cur-fg-strong) !important; }
   :host(ee-node-summary) table, :host(ee-node-summary) td, :host(ee-node-summary) th { border-color: var(--cur-border) !important; }
 
   /* method summary popup (ee-docs-popup > paper-dialog): the board's summary card. Signature in mono
@@ -3058,7 +3058,7 @@
     font-family: var(--cur-font-code) !important; font-size: 12px !important; line-height: 1.6 !important; font-weight: 400 !important;
   }
   :host(ee-console-log) .explorer .json-switch {
-    font: 500 10px/18px var(--cur-font-ui) !important; letter-spacing: .06em; text-transform: uppercase;
+    font: 500 11px/18px var(--cur-font-ui) !important; letter-spacing: .06em; text-transform: uppercase;
     padding: 0 6px !important; border-radius: 4px;
   }
   :host(ee-console-log) .explorer .zippy > .header { position: relative; padding-left: 18px !important; }
@@ -3078,11 +3078,11 @@
   :host(ee-console) .intro-message a { color: var(--cur-accent) !important; }
   :host(ee-console-log) .message.severity-error, :host(ee-console-log) .message.has-inner-error {
     background: var(--cur-error-soft) !important; color: var(--cur-fg) !important;
-    border: 1px solid rgba(241, 76, 76, .35) !important; border-radius: 8px !important;
+    border: 1px solid color-mix(in srgb, var(--cur-error) 35%, transparent) !important; border-radius: 8px !important;
     padding: 10px 12px !important; margin: 2px 0 !important;
   }
   :host(ee-console-log) .message.severity-warning {
-    background: var(--cur-warning-soft) !important; color: var(--cur-fg) !important; border: 1px solid rgba(229, 192, 123, .35) !important;
+    background: var(--cur-warning-soft) !important; color: var(--cur-fg) !important; border: 1px solid color-mix(in srgb, var(--cur-warning) 35%, transparent) !important;
     border-radius: 8px !important; padding: 8px 12px !important; margin: 2px 0 !important;
     font: 400 12px/16px var(--cur-font-ui) !important;
   }
@@ -3169,7 +3169,7 @@
   :host(ee-remote-task-list) .info .links a, :host(ee-remote-task-list) .info .links button {
     background: var(--cur-bg-hover) !important; color: var(--cur-fg) !important; border-color: var(--cur-border-strong) !important;
   }
-  :host(ee-remote-task-list) .show-more { background: var(--cur-accent-strong) !important; border-radius: var(--cur-radius-sm) !important; }
+  :host(ee-remote-task-list) .show-more { background: var(--cur-accent-strong) !important; color: #fff !important; border-radius: var(--cur-radius-sm) !important; }
   :host(ee-task-pane) mwc-icon { color: var(--cur-fg-muted); }
   :host(ee-staleness-indicator) .stale .text { color: var(--cur-fg-muted) !important; }
   /* tasks: type scale */
@@ -3225,7 +3225,7 @@
 
   /* drag & drop */
   :host(drag-and-drop) #drag-container { background: var(--cur-bg-elev) !important; color: var(--cur-fg); border: 1px solid var(--cur-border-strong); border-radius: var(--cur-radius); box-shadow: var(--cur-shadow) !important; }
-  :host(drag-and-drop) #drag-summary, :host(drag-and-drop) #drag-copy { background: var(--cur-accent-strong) !important; }
+  :host(drag-and-drop) #drag-summary, :host(drag-and-drop) #drag-copy { background: var(--cur-accent-strong) !important; color: #fff !important; }
 
   /* Gemini / Ask panel — styled like Cursor's chat */
   :host(ee-gemini-panel) { color: var(--cur-fg); }

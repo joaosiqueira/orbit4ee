@@ -88,7 +88,7 @@ The design itself lives in two artifacts: the Orbit design system (tokens, compo
 All colours derive from the `--cur-*` variables in `PALETTE` (and `PALETTE_LIGHT` / `PALETTE_CLASSIC` for the light themes). Change colours there rather than hard-coding them in rules, and give every new variable a value in each.
 
 The theme follows the Orbit design system (tokens, components and an audit of the code). Rules that keep it consistent:
-- White text sits on `--cur-accent-strong` (hover `--cur-accent-strong-hover`) or `--cur-danger-strong`, never on `--cur-accent`, which fails contrast under white. `--cur-accent` stays for icons, links, focus and tinted grounds (`--cur-accent-soft`).
+- White text sits on `--cur-accent-strong` (hover `--cur-accent-strong-hover`) or `--cur-danger-strong`, never on `--cur-accent`, which fails contrast under white. Text on those fills is literal `#fff`, never `--cur-fg-strong` (near-black in the light themes); set it on the fill itself, since an inherited colour turns dark in Light and Classic. Error and warning outlines are `color-mix(in srgb, var(--cur-error|--cur-warning) 35%, transparent)`, never a literal rgba. `--cur-accent` stays for icons, links, focus and tinted grounds (`--cur-accent-soft`).
 - Text people read uses `--cur-fg-muted` or lighter. `--cur-fg-subtle` is only for disabled states and decoration.
 - Fields and dialogs use `--cur-field-bg`, `--cur-field-border`, `--cur-field-border-hover` and `--cur-dialog-bg`, not literal greys. Hover fills use `--cur-bg-hover`.
 - Scales: radius 4, 6, 8, 10, 12 or pill; font sizes 11, 12, 13 and 14 (10 only in count badges); control heights 24, 28, 36 and 38; panel and card headers 36px; overlines 11px/600 with .06em tracking; white overlays .04, .08 and .12.
