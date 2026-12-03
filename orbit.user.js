@@ -1,8 +1,8 @@
 // ==UserScript==
-// @name         Google Earth Engine — Cursor Theme
+// @name         Orbit for Earth Engine
 // @namespace    https://github.com/joaosiqueira/dark-mode-gee
-// @version      2.0.0
-// @description  Cursor-style dark theme for the Google Earth Engine Code Editor (panels, editor, console, tasks, ui.* widgets).
+// @version      3.0.0
+// @description  A modern dark workspace for the Earth Engine Code Editor: activity rail, editor tabs, map kit, geometries panel and editor colour schemes.
 // @author       Joao Siqueira
 // @license      Unlicense
 // @match        https://code.earthengine.google.com/*
@@ -11,8 +11,8 @@
 // @inject-into  page
 // @homepageURL  https://github.com/joaosiqueira/dark-mode-gee
 // @supportURL   https://github.com/joaosiqueira/dark-mode-gee/issues
-// @updateURL    https://raw.githubusercontent.com/joaosiqueira/dark-mode-gee/master/gee-cursor-theme.user.js
-// @downloadURL  https://raw.githubusercontent.com/joaosiqueira/dark-mode-gee/master/gee-cursor-theme.user.js
+// @updateURL    https://raw.githubusercontent.com/joaosiqueira/dark-mode-gee/master/orbit.user.js
+// @downloadURL  https://raw.githubusercontent.com/joaosiqueira/dark-mode-gee/master/orbit.user.js
 // ==/UserScript==
 
 /*
@@ -299,6 +299,13 @@
   // Editor colour schemes (menu ⋯ > Editor colours). Each one only overrides the
   // --cur-syn-* variables, inline on <html>, so every rule that uses them follows.
   // ---------------------------------------------------------------------------
+  // Settings saved under the old name ("geeCursorTheme.*") move to "orbit.*" once.
+  try {
+    for (const k of ['syntax', 'layout', 'tabs']) {
+      const old = localStorage.getItem(`geeCursorTheme.${k}`);
+      if (old !== null && localStorage.getItem(`orbit.${k}`) === null) localStorage.setItem(`orbit.${k}`, old);
+    }
+  } catch (e) { /* storage blocked */ }
   const SYNTAX_KEYS = ['keyword', 'string', 'number', 'comment', 'function', 'type', 'constant', 'property', 'text', 'punct'];
   const SYNTAX_THEMES = {
     cursor:   { label: 'Cursor Dark', colors: ['#83d6c5', '#e394dc', '#ebc88d', '#6d6d6d', '#efb080', '#87c3ff', '#82d2ce', '#aa9bf5', '#d6d6dd', '#9a9aa2'] },
@@ -309,7 +316,7 @@
     monokai:  { label: 'Monokai',     colors: ['#f92672', '#e6db74', '#ae81ff', '#75715e', '#a6e22e', '#66d9ef', '#ae81ff', '#fd971f', '#f8f8f2', '#f8f8f2'] },
     nord:     { label: 'Nord',        colors: ['#81a1c1', '#a3be8c', '#b48ead', '#616e88', '#88c0d0', '#8fbcbb', '#81a1c1', '#d08770', '#d8dee9', '#eceff4'] },
   };
-  const SYNTAX_KEY = 'geeCursorTheme.syntax';
+  const SYNTAX_KEY = 'orbit.syntax';
   const savedSyntax = () => { try { const k = localStorage.getItem(SYNTAX_KEY); return SYNTAX_THEMES[k] ? k : 'cursor'; } catch (e) { return 'cursor'; } };
   const paintSyntax = (key) => {
     const t = SYNTAX_THEMES[key] || SYNTAX_THEMES.cursor;
@@ -1896,7 +1903,7 @@
   // Installation
   // ---------------------------------------------------------------------------
   // Re-running the script on a themed page only swaps the CSS (handy while tweaking).
-  const existing = window.__geeCursorTheme;
+  const existing = window.__orbit;
   if (existing) {
     existing.pageSheet.replaceSync(PAGE_CSS);
     existing.shadowSheet.replaceSync(SHADOW_CSS);
@@ -2087,7 +2094,7 @@
           if (this instanceof M && !kitMaps.has(this)) {
             kitMaps.add(this);
             const map = this;
-            setTimeout(() => { try { setupMapKit(map); } catch (e) { console.warn('[gee-cursor-theme] map kit', e); } }, 0);
+            setTimeout(() => { try { setupMapKit(map); } catch (e) { console.warn('[orbit] map kit', e); } }, 0);
           }
           return f.apply(this, args);
         };
@@ -2177,7 +2184,7 @@
     fire(document, 'mousemove', to);
     fire(document, 'mouseup', to);
   };
-  const LAYOUT_KEY = 'geeCursorTheme.layout';
+  const LAYOUT_KEY = 'orbit.layout';
   let currentLayout = 'map-bottom';
 
   // Find the SplitPane component through the Closure listeners on its handle.
@@ -2352,7 +2359,7 @@
     scripts: 'files', docs: 'book-open', assets: 'database', ai: 'sparkles',
     inspector: 'scan-search', console: 'terminal', tasks: 'list-checks', ask: 'messages-square',
   };
-  const TABS_KEY = 'geeCursorTheme.tabs';
+  const TABS_KEY = 'orbit.tabs';
   const NEW_LABEL = 'New Script';
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const waitFor = async (fn, ms = 4000) => {
@@ -2867,7 +2874,7 @@
     const t = tabs.find((x) => x.id === id);
     if (!t || id === activeId) return;
     stashActive();
-    if (!(await load(t))) console.warn('[gee-cursor-theme] could not open', t.label);
+    if (!(await load(t))) console.warn('[orbit] could not open', t.label);
   });
 
   const newTab = () => withBusy(async () => {
@@ -3350,5 +3357,5 @@
   }
 
   // Expose a tiny handle for debugging / live tweaking from DevTools.
-  window.__geeCursorTheme = { CONFIG, pageSheet, shadowSheet, roots };
+  window.__orbit = { CONFIG, pageSheet, shadowSheet, roots };
 })();

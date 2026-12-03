@@ -1,10 +1,10 @@
-[![Install with Tampermonkey](https://img.shields.io/badge/Install%20with-Tampermonkey-00485b.svg?style=for-the-badge&logo=tampermonkey)](https://raw.githubusercontent.com/joaosiqueira/dark-mode-gee/master/gee-cursor-theme.user.js)
+[![Install with Tampermonkey](https://img.shields.io/badge/Install%20with-Tampermonkey-00485b.svg?style=for-the-badge&logo=tampermonkey)](https://raw.githubusercontent.com/joaosiqueira/dark-mode-gee/master/orbit.user.js)
 
-# Cursor Theme for the Google Earth Engine Code Editor
+# Orbit for Earth Engine
 
 ## About
 
-A dark theme for the [GEE Code Editor](https://code.earthengine.google.com) inspired by the [Cursor](https://cursor.com) editor: flat dark surfaces, thin borders, uppercase panel tabs, and Cursor Dark syntax colours.
+A modern dark workspace for the [Earth Engine Code Editor](https://code.earthengine.google.com), inspired by the [Cursor](https://cursor.com) editor: flat dark surfaces, thin borders, uppercase panel tabs, and Cursor Dark syntax colours.
 
 It themes the whole interface, not just the code editor:
 
@@ -34,7 +34,7 @@ Colours you set yourself in code (for example `ui.Label` backgrounds in a legend
 
 1. Install a userscript manager: **Tampermonkey** ([Chrome](https://chrome.google.com/webstore/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo), [Firefox](https://addons.mozilla.org/firefox/addon/tampermonkey/), [Edge](https://microsoftedge.microsoft.com/addons/detail/tampermonkey/iikmkjmpaadaobahmlepeloendndfphd)) or **Violentmonkey**.
    - In Chrome, Tampermonkey requires **Developer mode** (or "Allow user scripts") to be enabled in `chrome://extensions`.
-2. Install the theme: [click to install `gee-cursor-theme.user.js`](https://raw.githubusercontent.com/joaosiqueira/dark-mode-gee/master/gee-cursor-theme.user.js).
+2. Install the theme: [click to install `orbit.user.js`](https://raw.githubusercontent.com/joaosiqueira/dark-mode-gee/master/orbit.user.js).
 3. Reload the Code Editor.
 
 If you use another extension that also darkens the Code Editor (for example the eeol dark mode), turn its dark mode off so the two themes don't conflict.
@@ -61,3 +61,5 @@ Obs.: I'm not a web designer :).
 ## Contributions
 
 Contributions are very welcome! Feel free to suggest changes in a new issue.
+
+Orbit is an independent project. It is not affiliated with or endorsed by Google or Anysphere (Cursor).
