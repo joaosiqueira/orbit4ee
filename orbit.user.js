@@ -128,6 +128,7 @@
     loader: `<path d='M21 12a9 9 0 1 1-6.219-8.56'/>`,
     user: `<path d='M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2'/><circle cx='12' cy='7' r='4'/>`,
     moon: `<path d='M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z'/>`,
+    sun: `<circle cx='12' cy='12' r='4'/><path d='M12 2v2'/><path d='M12 20v2'/><path d='m4.93 4.93 1.41 1.41'/><path d='m17.66 17.66 1.41 1.41'/><path d='M2 12h2'/><path d='M20 12h2'/><path d='m6.34 17.66-1.41 1.41'/><path d='m19.07 4.93-1.41 1.41'/>`,
     'square-stack': `<path d='M4 10c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h4c1.1 0 2 .9 2 2'/><path d='M10 16c-1.1 0-2-.9-2-2v-4c0-1.1.9-2 2-2h4c1.1 0 2 .9 2 2'/><rect width='8' height='8' x='14' y='14' rx='2'/>`,
     'layers-plus': `<path d='m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z'/><path d='M16 17h6'/><path d='M19 14v6'/><path d='M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 .825.178'/><path d='M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l2.116-.962'/>`,
     'map-plus': `<path d='m11 19-1.106-.552a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0l4.212 2.106a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619V12'/><path d='M15 5.764V12'/><path d='M18 15v6'/><path d='M21 18h-6'/><path d='M9 3.236v15'/>`,
@@ -205,6 +206,175 @@
   // ---------------------------------------------------------------------------
   // Palette (Cursor Dark–inspired)
   // ---------------------------------------------------------------------------
+  // Orbit Light: bone surfaces in warm greys (never pure white). Only the values change;
+  // html[cur-theme="light"] overrides PALETTE and the grey scales of GEE_VARS.
+  const PALETTE_LIGHT = `
+    --cur-bg:            #f4f1ea;
+    --cur-bg-side:       #ece8df;
+    --cur-bg-elev:       #faf8f3;
+    --cur-bg-hover:      #e4dfd4;
+    --cur-bg-active:     #dad4c7;
+    --cur-border:        #ddd8cd;
+    --cur-border-strong: #cdc6b8;
+    --cur-fg:            #2e2b26;
+    --cur-fg-strong:     #1a1815;
+    --cur-fg-muted:      #6a655b;
+    --cur-fg-subtle:     #a39d90;
+    --cur-accent:        #a84d14;  /* burnt orange: 5.6:1 under white, 5.0:1 on the editor */
+    --cur-accent-hover:  #933f0c;
+    --cur-accent-strong: #a84d14;
+    --cur-accent-strong-hover: #933f0c;
+    --cur-danger-strong: #c0322e;
+    --cur-accent-soft:   rgba(168, 77, 20, .12);
+    --cur-selection:     rgba(168, 77, 20, .16);
+    --cur-error:         #c0322e;
+    --cur-error-soft:    rgba(192, 50, 46, .08);
+    --cur-warning:       #8f6400;
+    --cur-warning-soft:  rgba(143, 100, 0, .08);
+    --cur-success:       #0f7d68;
+    --cur-dialog-bg:     rgba(250, 248, 243, .97);
+    --cur-field-bg:      #faf8f3;
+    --cur-field-border:  #d3ccbf;
+    --cur-field-border-hover: #bdb5a6;
+    --cur-ov-04:         rgba(60, 48, 28, .04);
+    --cur-ov-06:         rgba(60, 48, 28, .06);
+    --cur-ov-08:         rgba(60, 48, 28, .08);
+    --cur-ov-12:         rgba(60, 48, 28, .12);
+    --cur-ov-18:         rgba(60, 48, 28, .18);
+    --cur-hairline:      rgba(60, 48, 28, .12);
+    --cur-bracket:       #b3ac9f;
+    --cur-active-line:   #ebe7de;
+    --cur-indent:        #e2ddd2;
+    --cur-indent-active: #c4bdaf;
+    --cur-invisible:     #cfc8ba;
+    --cur-tree-guide:    #e2ddd2;
+    --cur-tree-guide-hover: #cdc6b8;
+    --cur-js-icon:       #9a8f12;
+    --cur-syn-param:     #8a5a00;
+    --cur-scrim:         .22;
+    --cur-thumb:         #faf8f3;
+    --cur-tooltip-bg:    #2e2b26;
+    --cur-shadow:        0 8px 24px rgba(60, 48, 28, .16);
+    --cur-shadow-lg:     0 24px 64px rgba(60, 48, 28, .20);
+    --cur-shadow-panel:  0 10px 30px rgba(60, 48, 28, .14);
+    --cur-scrollbar:     rgba(60, 48, 28, .22);
+    --cur-scrollbar-hover: rgba(60, 48, 28, .38);
+
+    --google-material-grey-50:  #efebe3;
+    --google-material-grey-100: #e8e3d9;
+    --google-material-grey-200: #e4dfd4;
+    --google-material-grey-300: #dad4c7;
+    --google-material-grey-500: #a39d90;
+    --google-material-grey-600: #6a655b;
+    --google-material-grey-700: #575248;
+    --google-material-grey-800: #403c35;
+    --google-material-grey-900: #2e2b26;
+    --google-grey-100: #e8e3d9;
+    --google-grey-300: #dad4c7;
+    --google-grey-500: #a39d90;
+    --google-grey-700: #575248;
+    --google-grey-800: #403c35;
+    --google-grey-900: #2e2b26;
+    --paper-grey-50:  #efebe3;
+    --paper-grey-100: #e8e3d9;
+    --paper-grey-200: #e4dfd4;
+    --paper-grey-300: #dad4c7;
+    --paper-grey-400: #cdc6b8;
+    --paper-grey-500: #a39d90;
+    --paper-grey-600: #6a655b;
+    --paper-grey-700: #575248;
+    --paper-grey-800: #403c35;
+    --paper-grey-900: #2e2b26;
+    --google-material-green-100: rgba(15, 125, 104, .12);
+    --google-green-100: rgba(15, 125, 104, .08);
+    --google-material-yellow-100: rgba(143, 100, 0, .14);
+  `;
+
+  // Orbit Classic: the Code Editor's own look (white editor, #f1f1f1 chrome, GEE's blue, Roboto),
+  // with Orbit's layout. Applied after PALETTE_LIGHT, so it only lists what differs.
+  const PALETTE_CLASSIC = `
+    --cur-bg:            #ffffff;
+    --cur-bg-side:       #f1f1f1;
+    --cur-bg-elev:       #ffffff;
+    --cur-bg-hover:      #ebebeb;
+    --cur-bg-active:     #e3e3e3;
+    --cur-border:        #e0e0e0;
+    --cur-border-strong: #cccccc;
+    --cur-fg:            #333333;
+    --cur-fg-strong:     #202124;
+    --cur-fg-muted:      #666666;
+    --cur-fg-subtle:     #b8b8b8;
+    --cur-accent:        #2b6cd9;
+    --cur-accent-hover:  #1f5bbf;
+    --cur-accent-strong: #2b6cd9;
+    --cur-accent-strong-hover: #1f5bbf;
+    --cur-danger-strong: #c53929;
+    --cur-accent-soft:   rgba(72, 136, 239, .14);
+    --cur-selection:     rgba(72, 136, 239, .24);
+    --cur-error:         #bb0000;
+    --cur-error-soft:    rgba(187, 0, 0, .06);
+    --cur-warning:       #b06000;
+    --cur-warning-soft:  #f9edbe;
+    --cur-success:       #2e7d00;
+    --cur-dialog-bg:     rgba(255, 255, 255, .98);
+    --cur-field-bg:      #ffffff;
+    --cur-field-border:  #c6c6c6;
+    --cur-field-border-hover: #b8b8b8;
+    --cur-ov-04:         rgba(0, 0, 0, .04);
+    --cur-ov-06:         rgba(0, 0, 0, .06);
+    --cur-ov-08:         rgba(0, 0, 0, .08);
+    --cur-ov-12:         rgba(0, 0, 0, .12);
+    --cur-ov-18:         rgba(0, 0, 0, .18);
+    --cur-hairline:      rgba(0, 0, 0, .12);
+    --cur-bracket:       #b8b8b8;
+    --cur-active-line:   #f5f5f5;
+    --cur-indent:        #ebebeb;
+    --cur-indent-active: #c6c6c6;
+    --cur-invisible:     #d0d0d0;
+    --cur-tree-guide:    #e6e6e6;
+    --cur-tree-guide-hover: #cccccc;
+    --cur-js-icon:       #8f8a1c;
+    --cur-syn-param:     #333333;
+    --cur-thumb:         #ffffff;
+    --cur-tooltip-bg:    #333333;
+    --cur-scrim:         .4;
+    --cur-shadow:        0 8px 24px rgba(0, 0, 0, .18);
+    --cur-shadow-lg:     0 24px 64px rgba(0, 0, 0, .25);
+    --cur-shadow-panel:  0 10px 30px rgba(0, 0, 0, .16);
+    --cur-scrollbar:     rgba(0, 0, 0, .22);
+    --cur-scrollbar-hover: rgba(0, 0, 0, .38);
+    --cur-font-ui:       Roboto, Arial, sans-serif;
+
+    --google-material-grey-50:  #f8f8f8;
+    --google-material-grey-100: #f1f1f1;
+    --google-material-grey-200: #ebebeb;
+    --google-material-grey-300: #e0e0e0;
+    --google-material-grey-500: #999999;
+    --google-material-grey-600: #666666;
+    --google-material-grey-700: #555555;
+    --google-material-grey-800: #444444;
+    --google-material-grey-900: #333333;
+    --google-grey-100: #f1f1f1;
+    --google-grey-300: #e0e0e0;
+    --google-grey-500: #999999;
+    --google-grey-700: #555555;
+    --google-grey-800: #444444;
+    --google-grey-900: #333333;
+    --paper-grey-50:  #f8f8f8;
+    --paper-grey-100: #f1f1f1;
+    --paper-grey-200: #ebebeb;
+    --paper-grey-300: #e0e0e0;
+    --paper-grey-400: #cccccc;
+    --paper-grey-500: #999999;
+    --paper-grey-600: #666666;
+    --paper-grey-700: #555555;
+    --paper-grey-800: #444444;
+    --paper-grey-900: #333333;
+    --google-material-green-100: rgba(46, 125, 0, .12);
+    --google-green-100: rgba(46, 125, 0, .08);
+    --google-material-yellow-100: #f9edbe;
+  `;
+
   const PALETTE = `
     --cur-bg:            #181818;  /* editor surface                 */
     --cur-bg-side:       #141414;  /* sidebars, title bar, panels    */
@@ -233,6 +403,28 @@
     --cur-field-bg:      #161616;
     --cur-field-border:  #3a3a3a;
     --cur-field-border-hover: #4a4a4a;
+    --cur-ov-04:         rgba(255, 255, 255, .04);  /* overlays: white on dark, ink on light */
+    --cur-ov-06:         rgba(255, 255, 255, .06);
+    --cur-ov-08:         rgba(255, 255, 255, .08);
+    --cur-ov-12:         rgba(255, 255, 255, .12);
+    --cur-ov-18:         rgba(255, 255, 255, .18);
+    --cur-hairline:      rgba(255, 255, 255, .09);  /* dialog and card outlines */
+    --cur-bracket:       #6b6b6b;
+    --cur-active-line:   #1f1f1f;
+    --cur-indent:        #2a2a2a;
+    --cur-indent-active: #4b4b4b;
+    --cur-invisible:     #3b3b3b;
+    --cur-tree-guide:    #262626;
+    --cur-tree-guide-hover: #383838;
+    --cur-js-icon:       #cbcb41;
+    --cur-syn-param:     #f8c762;
+    --cur-scrim:         .55;
+    --cur-thumb:         #ffffff;                   /* slider thumbs, check marks on the map */
+    --cur-tooltip-bg:    #252526;
+    --cur-shadow-lg:     0 24px 64px rgba(0, 0, 0, .6);
+    --cur-shadow-panel:  0 10px 30px rgba(0, 0, 0, .45), 0 1px 0 rgba(255, 255, 255, .04) inset;
+    --cur-scrollbar:     rgba(121, 121, 121, .35);
+    --cur-scrollbar-hover: rgba(121, 121, 121, .6);
 
     /* syntax */
     --cur-syn-keyword:   #83d6c5;
@@ -295,7 +487,7 @@
     --paper-listbox-background-color: var(--cur-bg-elev);
     --paper-listbox-color: var(--cur-fg);
     --paper-menu-button-dropdown-background: var(--cur-bg-elev);
-    --paper-tooltip-background: #252526;
+    --paper-tooltip-background: var(--cur-tooltip-bg);
     --paper-tooltip-text-color: var(--cur-fg);
 
     --mdc-theme-primary: var(--cur-accent);
@@ -357,29 +549,60 @@
     }
   } catch (e) { /* storage blocked */ }
   const SYNTAX_KEYS = ['keyword', 'string', 'number', 'comment', 'function', 'type', 'constant', 'property', 'text', 'punct'];
+  // Every colour passes 4.5:1 on its themes' editor and active line (comments included): the
+  // schemes' own values were lightened (dark) or darkened (light), hue kept.
   const SYNTAX_THEMES = {
     cursor:   { label: 'Cursor Dark', colors: ['#83d6c5', '#e394dc', '#ebc88d', '#8b8b8b', '#efb080', '#87c3ff', '#82d2ce', '#aa9bf5', '#d6d6dd', '#9a9aa2'] },
-    onedark:  { label: 'One Dark',    colors: ['#c678dd', '#98c379', '#d19a66', '#7f848e', '#61afef', '#e5c07b', '#56b6c2', '#e06c75', '#abb2bf', '#abb2bf'] },
-    tokyo:    { label: 'Tokyo Night', colors: ['#bb9af7', '#9ece6a', '#ff9e64', '#565f89', '#7aa2f7', '#2ac3de', '#7dcfff', '#73daca', '#c0caf5', '#89ddff'] },
+    onedark:  { label: 'One Dark',    colors: ['#c678dd', '#98c379', '#d19a66', '#828790', '#61afef', '#e5c07b', '#56b6c2', '#e06c75', '#abb2bf', '#abb2bf'] },
+    tokyo:    { label: 'Tokyo Night', colors: ['#bb9af7', '#9ece6a', '#ff9e64', '#7c85ad', '#7aa2f7', '#2ac3de', '#7dcfff', '#73daca', '#c0caf5', '#89ddff'] },
     github:   { label: 'GitHub Dark', colors: ['#ff7b72', '#a5d6ff', '#79c0ff', '#8b949e', '#d2a8ff', '#ffa657', '#79c0ff', '#7ee787', '#e6edf3', '#c9d1d9'] },
-    dracula:  { label: 'Dracula',     colors: ['#ff79c6', '#f1fa8c', '#bd93f9', '#6272a4', '#50fa7b', '#8be9fd', '#bd93f9', '#ffb86c', '#f8f8f2', '#f8f8f2'] },
-    monokai:  { label: 'Monokai',     colors: ['#f92672', '#e6db74', '#ae81ff', '#75715e', '#a6e22e', '#66d9ef', '#ae81ff', '#fd971f', '#f8f8f2', '#f8f8f2'] },
-    nord:     { label: 'Nord',        colors: ['#81a1c1', '#a3be8c', '#b48ead', '#616e88', '#88c0d0', '#8fbcbb', '#81a1c1', '#d08770', '#d8dee9', '#eceff4'] },
+    dracula:  { label: 'Dracula',     colors: ['#ff79c6', '#f1fa8c', '#bd93f9', '#7785b0', '#50fa7b', '#8be9fd', '#bd93f9', '#ffb86c', '#f8f8f2', '#f8f8f2'] },
+    monokai:  { label: 'Monokai',     colors: ['#f9327a', '#e6db74', '#ae81ff', '#8c8770', '#a6e22e', '#66d9ef', '#ae81ff', '#fd971f', '#f8f8f2', '#f8f8f2'] },
+    nord:     { label: 'Nord',        colors: ['#81a1c1', '#a3be8c', '#b48ead', '#7a86a0', '#88c0d0', '#8fbcbb', '#81a1c1', '#d08770', '#d8dee9', '#eceff4'] },
+    // Orbit Light schemes (for bone surfaces)
+    orbitlight: { light: true, label: 'Orbit Light',     colors: ['#0e7466', '#ad3479', '#955b00', '#6a655b', '#1c68b9', '#8a3f99', '#0d7372', '#5b55c2', '#2e2b26', '#5c574e'] },
+    githublight: { light: true, label: 'GitHub Light',   colors: ['#c8212d', '#0a3069', '#0550ae', '#616972', '#7a45dd', '#953800', '#0550ae', '#116329', '#1f2328', '#1f2328'] },
+    onelight:   { light: true, label: 'One Light',       colors: ['#a626a4', '#397338', '#8b5f01', '#67686d', '#175bef', '#895e01', '#016f9e', '#c62b1d', '#383a42', '#383a42'] },
+    solarized:  { light: true, label: 'Solarized Light', colors: ['#5f6e00', '#1e726c', '#be2a72', '#5b6a6c', '#1d6ca2', '#826200', '#b44214', '#585ebc', '#566b72', '#586b72'] },
+    // the Code Editor's own colours: bold keywords and ee constructors, green upright comments,
+    // purple ee methods (Orbit Classic's default; listed for the light themes)
+    earthengine: { light: true, label: 'Earth Engine', colors: ['#333333', '#bd3727', '#2463cb', '#2b7500', '#7b1fa2', '#7b1fa2', '#2463cb', '#333333', '#333333', '#333333'],
+      extra: { 'keyword-weight': '700', 'comment-style': 'normal', constructor: '#202124' } },
   };
+  // Theme (Orbit menu > Theme): Orbit Dark (default), Orbit Light or Orbit Classic, kept in orbit.theme
+  const THEME_KEY = 'orbit.theme';
+  const THEMES = ['dark', 'light', 'classic'];
+  const savedTheme = () => { try { const t = localStorage.getItem(THEME_KEY); return THEMES.includes(t) ? t : 'dark'; } catch (e) { return 'dark'; } };
+  let currentTheme = savedTheme();
+  const isLight = () => currentTheme !== 'dark'; // light surfaces: Orbit Light and Orbit Classic
+  document.documentElement.setAttribute('cur-theme', currentTheme);
+  // each theme keeps its own editor colours: orbit.syntax (dark) and orbit.syntax.light
   const SYNTAX_KEY = 'orbit.syntax';
-  const savedSyntax = () => { try { const k = localStorage.getItem(SYNTAX_KEY); return SYNTAX_THEMES[k] ? k : 'cursor'; } catch (e) { return 'cursor'; } };
+  const syntaxKey = () => (currentTheme === 'dark' ? SYNTAX_KEY : `${SYNTAX_KEY}.${currentTheme}`);
+  const themeSchemes = () => Object.entries(SYNTAX_THEMES).filter(([, t]) => !!t.light === isLight())
+    .sort(([a], [b]) => (currentTheme === 'classic') * ((b === 'earthengine') - (a === 'earthengine')));
+  const savedSyntax = () => {
+    const def = { dark: 'cursor', light: 'orbitlight', classic: 'earthengine' }[currentTheme];
+    try { const k = localStorage.getItem(syntaxKey()); return SYNTAX_THEMES[k] && !!SYNTAX_THEMES[k].light === isLight() ? k : def; } catch (e) { return def; }
+  };
   const paintSyntax = (key) => {
     const t = SYNTAX_THEMES[key] || SYNTAX_THEMES.cursor;
-    SYNTAX_KEYS.forEach((k, i) => document.documentElement.style.setProperty(`--cur-syn-${k}`, t.colors[i]));
+    const st = document.documentElement.style;
+    SYNTAX_KEYS.forEach((k, i) => st.setProperty(`--cur-syn-${k}`, t.colors[i]));
+    for (const k of ['keyword-weight', 'comment-style', 'constructor']) {
+      if (t.extra && t.extra[k]) st.setProperty(`--cur-syn-${k}`, t.extra[k]); else st.removeProperty(`--cur-syn-${k}`);
+    }
   };
   const setSyntax = (key) => {
-    try { localStorage.setItem(SYNTAX_KEY, key); } catch (e) { /* private mode */ }
+    try { localStorage.setItem(syntaxKey(), key); } catch (e) { /* private mode */ }
     paintSyntax(key);
   };
   paintSyntax(savedSyntax());
 
   const PAGE_CSS = `
   :root, html { ${PALETTE} ${GEE_VARS} ${ICON_VARS} color-scheme: dark; }
+  html:is([cur-theme="light"], [cur-theme="classic"]) { ${PALETTE_LIGHT} --cur-icon-search-muted: ${svgIcon(ICONS.search).replace(/'black'/g, "'%236a655b'")}; color-scheme: light; }
+  html[cur-theme="classic"] { ${PALETTE_CLASSIC} --cur-icon-search-muted: ${svgIcon(ICONS.search).replace(/'black'/g, "'%23666666'")}; }
   ${IRON_ICON_CSS}
   ${CHEVRON_CSS}
 
@@ -391,10 +614,10 @@
   a { color: var(--cur-accent); }
 
   /* ---------- scrollbars (thin, overlay-like) ---------- */
-  * { scrollbar-color: rgba(121,121,121,.4) transparent; scrollbar-width: thin; }
+  * { scrollbar-color: var(--cur-scrollbar) transparent; scrollbar-width: thin; }
   ::-webkit-scrollbar { width: 10px; height: 10px; background: transparent; }
-  ::-webkit-scrollbar-thumb { background: rgba(121,121,121,.35); border: 2px solid transparent; background-clip: padding-box; border-radius: 10px; }
-  ::-webkit-scrollbar-thumb:hover { background-color: rgba(121,121,121,.6); }
+  ::-webkit-scrollbar-thumb { background: var(--cur-scrollbar); border: 2px solid transparent; background-clip: padding-box; border-radius: 10px; }
+  ::-webkit-scrollbar-thumb:hover { background-color: var(--cur-scrollbar-hover); }
   ::-webkit-scrollbar-corner, ::-webkit-scrollbar-track { background: transparent; }
 
   /* ---------- title bar: GEE mark + name left, centred search, map position right ---------- */
@@ -559,7 +782,7 @@
     color: var(--cur-fg-muted); font: 400 12px/16px var(--cur-font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   /* hidden layers: muted icon on a neutral tint, muted name */
-  #cur-geo-panel .cur-geo-row.is-hidden .cur-geo-kind { background: rgba(255, 255, 255, .04); }
+  #cur-geo-panel .cur-geo-row.is-hidden .cur-geo-kind { background: var(--cur-ov-04); }
   #cur-geo-panel .cur-geo-row.is-hidden .cur-geo-kind::before { background: var(--cur-fg-muted); }
   #cur-geo-panel .cur-geo-row.is-hidden .cur-geo-name { color: var(--cur-fg-muted); }
   #cur-geo-panel .cur-geo-actions { display: flex; gap: 2px; opacity: 0; transition: opacity .12s; }
@@ -626,7 +849,7 @@
     border-right: 1px solid var(--cur-border); user-select: none;
   }
   #cur-editor-tabs .cur-etab::before {
-    content: ''; flex: none; width: 15px; height: 15px; background: #cbcb41; ${maskCss('file-code', '15px')}
+    content: ''; flex: none; width: 15px; height: 15px; background: var(--cur-js-icon); ${maskCss('file-code', '15px')}
   }
   #cur-editor-tabs .cur-etab[data-kind="new"]::before { background: var(--cur-fg-muted); }
   #cur-editor-tabs .cur-etab .cur-etab-label { overflow: hidden; text-overflow: ellipsis; }
@@ -742,7 +965,7 @@
   .cur-orbit-card { display: flex; align-items: center; gap: 10px; padding: 8px 8px 10px; }
   .cur-orbit-tile {
     flex: none; width: 32px; height: 32px; border-radius: 7px; display: grid; place-items: center;
-    background: linear-gradient(145deg, #3a9ef6 0%, var(--cur-accent-strong) 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12);
+    background: linear-gradient(145deg, #3a9ef6 0%, #1b74cf 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12);
   }
   .cur-orbit-tile::before { content: ''; width: 24px; height: 24px; background: #fff; ${maskCss('orbit', '24px')} }
   .cur-orbit-name { display: block; font: 600 13px/18px var(--cur-font-ui); color: var(--cur-fg-strong); white-space: nowrap; }
@@ -772,7 +995,7 @@
   .goog-splitpane-handle::before { background: var(--cur-border); }
   .goog-splitpane-handle::after {
     background: var(--cur-accent); border-radius: 999px; opacity: 0;
-    box-shadow: 0 0 0 2px var(--cur-bg-side), 0 0 8px rgba(34, 141, 242, .45);
+    box-shadow: 0 0 0 2px var(--cur-bg-side), 0 0 8px color-mix(in srgb, var(--cur-accent) 45%, transparent);
   }
   .goog-splitpane-handle-horizontal::before { top: 0; bottom: 0; left: 50%; width: 1px; transform: translateX(-50%); }
   .goog-splitpane-handle-vertical::before { left: 0; right: 0; top: 50%; height: 1px; transform: translateY(-50%); }
@@ -781,7 +1004,7 @@
   .goog-splitpane-handle-horizontal::after { top: 50%; left: 50%; width: 4px; height: 36px; transform: translate(-50%, -50%) scaleY(.6); }
   .goog-splitpane-handle-vertical::after { left: 50%; top: 50%; width: 36px; height: 4px; transform: translate(-50%, -50%) scaleX(.6); }
   .goog-splitpane-handle:hover::before, .goog-splitpane-handle:active::before {
-    background: rgba(34, 141, 242, .55); transition-delay: .12s;
+    background: color-mix(in srgb, var(--cur-accent) 55%, transparent); transition-delay: .12s;
   }
   .goog-splitpane-handle:hover::after, .goog-splitpane-handle:active::after {
     opacity: 1; transform: translate(-50%, -50%); transition-delay: .12s;
@@ -845,23 +1068,23 @@
   .ace_editor .ace_gutter-cell.ace_warning { background-image: none !important; color: var(--cur-warning) !important; }
   .ace_editor .ace_gutter-cell.ace_error::before { content: '●'; position: absolute; left: 4px; color: var(--cur-error); }
   .ace_editor .ace_print-margin { background: var(--cur-border) !important; width: 1px !important; }
-  .ace_editor .ace_cursor { color: #fff !important; border-left-color: #fff !important; }
-  .ace_editor .ace_marker-layer .ace_active-line { background: #1f1f1f !important; }
+  .ace_editor .ace_cursor { color: var(--cur-fg-strong) !important; border-left-color: var(--cur-fg-strong) !important; }
+  .ace_editor .ace_marker-layer .ace_active-line { background: var(--cur-active-line) !important; }
   .ace_editor .ace_marker-layer .ace_selection { background: var(--cur-selection) !important; }
-  .ace_editor .ace_marker-layer .ace_selected-word { background: rgba(255,255,255,.08) !important; border: 1px solid rgba(255,255,255,.18) !important; }
-  .ace_editor .ace_marker-layer .ace_bracket { margin: 0 !important; border: 1px solid #6b6b6b !important; background: rgba(255,255,255,.04); }
+  .ace_editor .ace_marker-layer .ace_selected-word { background: var(--cur-ov-08) !important; border: 1px solid var(--cur-ov-18) !important; }
+  .ace_editor .ace_marker-layer .ace_bracket { margin: 0 !important; border: 1px solid var(--cur-bracket) !important; background: var(--cur-ov-04); }
   .ace_editor .ace_marker-layer .ace_step { background: var(--cur-warning-soft) !important; }
-  .ace_editor .ace_indent-guide { background: none !important; box-shadow: inset 1px 0 0 #2a2a2a; }
-  .ace_editor .ace_indent-guide-active { box-shadow: inset 1px 0 0 #4b4b4b; }
-  .ace_editor .ace_invisible { color: #3b3b3b !important; }
+  .ace_editor .ace_indent-guide { background: none !important; box-shadow: inset 1px 0 0 var(--cur-indent); }
+  .ace_editor .ace_indent-guide-active { box-shadow: inset 1px 0 0 var(--cur-indent-active); }
+  .ace_editor .ace_invisible { color: var(--cur-invisible) !important; }
   .ace_editor .ace_fold { background: var(--cur-bg-active) !important; border-color: var(--cur-fg-muted) !important; }
   .ace_editor .ace_fold-widget { filter: invert(1); opacity: .5; }
   .ace_editor .trace-error.depth-0 { background: var(--cur-error-soft) !important; }
 
   /* syntax tokens (GEE marks these !important, hence the extra specificity) */
-  .ace_editor .ace_line .ace_comment { color: var(--cur-syn-comment) !important; font-style: italic; }
+  .ace_editor .ace_line .ace_comment { color: var(--cur-syn-comment) !important; font-style: var(--cur-syn-comment-style, italic); }
   .ace_editor .ace_line .ace_keyword,
-  .ace_editor .ace_line .ace_storage { color: var(--cur-syn-keyword) !important; font-weight: 400 !important; }
+  .ace_editor .ace_line .ace_storage { color: var(--cur-syn-keyword) !important; font-weight: var(--cur-syn-keyword-weight, 400) !important; }
   .ace_editor .ace_line .ace_keyword.ace_operator { color: var(--cur-syn-text) !important; }
   .ace_editor .ace_line .ace_string { color: var(--cur-syn-string) !important; }
   .ace_editor .ace_line .ace_string.ace_regexp { color: var(--cur-syn-constant) !important; }
@@ -872,9 +1095,9 @@
   .ace_editor .ace_line .ace_entity.ace_name.ace_function,
   .ace_editor .ace_line .ace_ee_instance { color: var(--cur-syn-function) !important; }
   .ace_editor .ace_line .ace_ee_static { color: var(--cur-syn-type) !important; }
-  .ace_editor .ace_line .ace_ee_constructor { color: var(--cur-syn-type) !important; font-weight: 400 !important; }
+  .ace_editor .ace_line .ace_ee_constructor { color: var(--cur-syn-constructor, var(--cur-syn-type)) !important; font-weight: var(--cur-syn-keyword-weight, 400) !important; }
   .ace_editor .ace_line .ace_ee_sync_xhr { color: var(--cur-error) !important; font-weight: 400 !important; text-decoration: underline wavy; }
-  .ace_editor .ace_line .ace_variable.ace_parameter { color: #f8c762 !important; }
+  .ace_editor .ace_line .ace_variable.ace_parameter { color: var(--cur-syn-param) !important; }
   .ace_editor .ace_line .ace_support.ace_constant,
   .ace_editor .ace_line .ace_support.ace_type,
   .ace_editor .ace_line .ace_support.ace_class { color: var(--cur-syn-type) !important; }
@@ -882,7 +1105,7 @@
   .ace_editor .ace_line .ace_paren,
   .ace_editor .ace_line .ace_punctuation { color: var(--cur-syn-punct) !important; }
   .ace_editor .ace_line .ace_invalid { color: var(--cur-error) !important; background: none !important; }
-  .ace_editor.enable-suggestions .stan-underline.stan-highlighted { background: rgba(255,255,255,.06) !important; border-bottom-color: var(--cur-accent) !important; }
+  .ace_editor.enable-suggestions .stan-underline.stan-highlighted { background: var(--cur-ov-06) !important; border-bottom-color: var(--cur-accent) !important; }
   .editor-callout-highlight { background: var(--cur-warning-soft) !important; }
 
   /* autocomplete + inline docs */
@@ -950,9 +1173,9 @@
   /* ---------- left sidebar: scripts / assets trees (Cursor explorer style) ---------- */
   .tree-manager, .repo-manager, .asset-manager {
     color: var(--cur-fg); background: var(--cur-bg-side); font-size: ${CONFIG.uiFontSize};
-    --cur-indent-guide: #262626;
+    --cur-indent-guide: var(--cur-tree-guide);
   }
-  .tree-manager:hover { --cur-indent-guide: #383838; }
+  .tree-manager:hover { --cur-indent-guide: var(--cur-tree-guide-hover); }
   /* rows: 28px, radius 4, 13px, no bold */
   .tree-manager .zippy > .header, .tree-manager ee-zippy > [slot="header"], .tree-manager .tree-file {
     min-height: 28px; line-height: 28px !important; border-radius: 4px; font-size: 13px;
@@ -1009,7 +1232,7 @@
   .explorer .json-switch:hover { color: var(--cur-fg-strong) !important; background: var(--cur-bg-hover) !important; }
   .explorer.loading { color: var(--cur-fg-muted); }
   ee-console-log .explorer.error, .explorer.error { color: var(--cur-fg) !important; }
-  .explorer.error .body .error-frame .highlight:hover { background: rgba(255,255,255,.08) !important; }
+  .explorer.error .body .error-frame .highlight:hover { background: var(--cur-ov-08) !important; }
   .console .error {
     background: var(--cur-error-soft) !important; color: var(--cur-error) !important; border: 1px solid rgba(241, 76, 76, .35);
     border-radius: 8px; padding: 10px 12px; margin: 10px 14px; font: 600 13px/18px var(--cur-font-ui);
@@ -1079,13 +1302,13 @@
   /* ---------- dialogs, bubbles, tooltips ---------- */
   .modal-dialog, .goog-modalpopup {
     background: var(--cur-dialog-bg) !important; color: var(--cur-fg) !important;
-    border: 1px solid rgba(255, 255, 255, .09) !important; border-radius: 12px !important; box-shadow: 0 24px 64px rgba(0, 0, 0, .6) !important;
+    border: 1px solid var(--cur-hairline) !important; border-radius: 12px !important; box-shadow: var(--cur-shadow-lg) !important;
   }
   .modal-dialog { backdrop-filter: blur(14px) saturate(1.2); }
   .modal-dialog-title, .modal-dialog-content { background: transparent !important; color: var(--cur-fg) !important; }
   .modal-dialog-title { font: 600 14px/20px var(--cur-font-ui) !important; color: var(--cur-fg-strong) !important; }
   .modal-dialog-title-close { filter: invert(.8); }
-  .modal-dialog-bg, .goog-modalpopup-bg { background: #000 !important; opacity: .55 !important; }
+  .modal-dialog-bg, .goog-modalpopup-bg { background: #000 !important; opacity: var(--cur-scrim) !important; }
   .modal-dialog-buttons button, .jfk-button-standard, .jfk-button-contrast, .jfk-button-mini {
     background: transparent !important; background-image: none !important; color: var(--cur-fg) !important;
     border: 1px solid var(--cur-field-border) !important; border-radius: var(--cur-radius) !important; box-shadow: none !important;
@@ -1150,8 +1373,8 @@
   .ui-widget[style*="background-color: rgba(255, 255, 255"] { background-color: var(--cur-bg-elev) !important; }
   /* floating map panels: glassy cards */
   .ui-panel.positioned-in-map, .ui-widget.positioned-in-map {
-    border: 1px solid rgba(255,255,255,.08); border-radius: 10px !important;
-    box-shadow: 0 10px 30px rgba(0,0,0,.45), 0 1px 0 rgba(255,255,255,.04) inset !important;
+    border: 1px solid var(--cur-ov-08); border-radius: 10px !important;
+    box-shadow: var(--cur-shadow-panel) !important;
   }
   .ui-panel.positioned-in-map[style*="background-color: white"],
   .ui-panel.positioned-in-map[style*="background-color: rgb(255, 255, 255)"] {
@@ -1224,9 +1447,9 @@
   .ui-slider .goog-slider-thumb {
     width: 14px !important; height: 14px !important; top: 2px !important; margin-left: 1px;
     background: #fff !important; border-radius: 50% !important; cursor: grab;
-    box-shadow: 0 0 0 3px rgba(34, 141, 242, .35), 0 1px 3px rgba(0,0,0,.5) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--cur-accent) 35%, transparent), 0 1px 3px rgba(0,0,0,.5) !important;
   }
-  .ui-slider .goog-slider-thumb:hover { box-shadow: 0 0 0 5px rgba(34, 141, 242, .35), 0 1px 3px rgba(0,0,0,.5) !important; }
+  .ui-slider .goog-slider-thumb:hover { box-shadow: 0 0 0 5px color-mix(in srgb, var(--cur-accent) 35%, transparent), 0 1px 3px rgba(0,0,0,.5) !important; }
   .ui-slider .ui-slider-label, .ee-labeled-slider-label {
     color: var(--cur-fg-muted) !important; font: 500 12px/18px var(--cur-font-code) !important; font-variant-numeric: tabular-nums;
   }
@@ -1256,9 +1479,9 @@
   /* charts drawn by Google Visualization (SVG) */
   /* only Google Charts' default colours are remapped, user-set series colours survive */
   .ui-chart svg rect[fill="#ffffff"], .ui-chart svg rect[fill="white"] { fill: transparent; }
-  .ui-chart svg rect[fill="#cccccc"] { fill: #333333; }
+  .ui-chart svg rect[fill="#cccccc"] { fill: var(--cur-bg-active); }
   .ui-chart svg rect[fill="#ebebeb"] { fill: var(--cur-bg-elev); }
-  .ui-chart svg rect[fill="#333333"] { fill: #6b6b6b; }
+  .ui-chart svg rect[fill="#333333"] { fill: var(--cur-bracket); }
   .ui-chart svg text[fill="#222222"], .ui-chart svg text[fill="#000000"] { fill: var(--cur-fg); }
   .ui-chart svg text[fill="#444444"], .ui-chart svg text[fill="#5c5c5c"], .ui-chart svg text[fill="#757575"] { fill: var(--cur-fg-muted); }
   .ui-chart svg path[stroke="#ffffff"] { stroke: var(--cur-bg-elev); }
@@ -1293,7 +1516,7 @@
     background: var(--cur-accent-strong) !important; border-color: var(--cur-accent-strong) !important;
   }
   .map-control-list .map-control-checkbox-outer-wrapper:has(img:not([style*="display: none"]):not([style*="display:none"]))::after {
-    content: ''; position: absolute; inset: -1px; background: var(--cur-fg-strong); ${maskCss('check', '12px')}
+    content: ''; position: absolute; inset: -1px; background: #fff; ${maskCss('check', '12px')}
   }
   .map-control-list .edit-button, .map-control-list .pin-checkbox-icon { filter: invert(.8); }
   .map-control-list .create-button { color: var(--cur-accent) !important; }
@@ -1301,9 +1524,15 @@
   .ee-palette .swatch { border-color: var(--cur-border-strong) !important; }
   .map-manager > div { background-color: var(--cur-bg) !important; }
   /* ---------- controls floating on the map: dark glass cards, Lucide icons ---------- */
+  html[cur-theme="light"] .ui-root {
+    --cur-glass: rgba(250, 248, 243, .94); --cur-kit-bg: rgba(250, 248, 243, .97); --cur-glass-shadow: 0 2px 8px rgba(60, 48, 28, .16);
+  }
+  html[cur-theme="classic"] .ui-root {
+    --cur-glass: rgba(255, 255, 255, .96); --cur-kit-bg: rgba(255, 255, 255, .98); --cur-glass-shadow: 0 1px 4px rgba(0, 0, 0, .2);
+  }
   .ui-root {
     --cur-glass: rgba(24, 24, 24, .95);
-    --cur-glass-border: rgba(255, 255, 255, .09);
+    --cur-glass-border: var(--cur-hairline);
     --cur-glass-shadow: 0 2px 8px rgba(0, 0, 0, .35);
     --cur-kit-bg: rgba(26, 26, 26, .97);
     /* one grid for every map control: 38px tiles, 10px from the map edges */
@@ -1527,7 +1756,7 @@
   }
   .map-control-list .opacity-slider .goog-slider-thumb {
     width: 12px !important; height: 12px !important; border: 0 !important; border-radius: 50% !important;
-    background: var(--cur-fg-strong) !important; box-shadow: 0 1px 3px rgba(0, 0, 0, .5) !important;
+    background: var(--cur-thumb) !important; box-shadow: 0 0 0 1px var(--cur-ov-12), 0 1px 3px rgba(0, 0, 0, .35) !important;
     top: 5px !important; /* centred on the 2px track, which GEE puts at top: 10px */
   }
   .map-control-list .opacity-slider .goog-slider-thumb::before {
@@ -1603,7 +1832,7 @@
     content: ''; position: absolute; left: 14px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%;
     background: var(--c, var(--cur-accent)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c, var(--cur-accent)) 20%, transparent);
   }
-  .gm-style .drawingmanager-message u { text-decoration-color: rgba(255, 255, 255, .35); text-underline-offset: 2px; }
+  .gm-style .drawingmanager-message u { text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 2px; }
   .gm-style .drawingmanager-message .cur-draw-meta { margin-left: 10px; font: 400 12px/26px var(--cur-font-ui); color: var(--cur-fg-muted); }
   .gm-style .drawingmanager-message .cur-draw-meta:empty { display: none; }
   /* buttons after a hairline: lock (icon), then the others, Exit last as an × icon button the size of the lock */
@@ -1626,7 +1855,7 @@
     content: ''; position: absolute; inset: 0; background: currentColor; ${maskCss('x', '16px')}
   }
   .gm-style .drawingmanager-message .jfk-button:first-child:hover { background: var(--cur-bg-hover) !important; color: var(--cur-fg-strong) !important; }
-  .gm-style .drawingmanager-message .jfk-button u { text-decoration-color: rgba(255, 255, 255, .5); }
+  .gm-style .drawingmanager-message .jfk-button u { text-decoration-color: color-mix(in srgb, currentColor 50%, transparent); }
   .gm-style .drawingmanager-message .buttons .lock-button {
     order: -1; width: 26px !important; height: 26px !important; padding: 0 !important; position: relative;
     border-color: transparent !important; background: transparent !important;
@@ -1642,7 +1871,7 @@
   .modal-dialog.visualization-popup {
     width: auto !important; padding: 0 !important; border-radius: 12px !important; overflow: hidden;
     background: var(--cur-dialog-bg) !important; backdrop-filter: blur(14px) saturate(1.2);
-    border: 1px solid rgba(255, 255, 255, .09) !important; box-shadow: 0 24px 64px rgba(0, 0, 0, .6) !important;
+    border: 1px solid var(--cur-hairline) !important; box-shadow: var(--cur-shadow-lg) !important;
     font-family: var(--cur-font-ui) !important;
   }
   .visualization-popup .modal-dialog-title {
@@ -1762,7 +1991,7 @@
   .visualization-popup .ee-palette .palette-container { display: flex; flex-wrap: wrap; gap: 6px; height: auto !important; width: auto !important; }
   .visualization-popup .ee-palette .swatch {
     width: 28px !important; height: 28px !important; margin: 0 !important; border-radius: 6px !important;
-    border: 1px solid rgba(255, 255, 255, .09) !important; box-sizing: border-box; cursor: pointer;
+    border: 1px solid var(--cur-hairline) !important; box-sizing: border-box; cursor: pointer;
   }
   .visualization-popup .ee-palette .palette-controls { display: flex; gap: 2px; height: auto !important; width: auto !important; }
   .visualization-popup .ee-palette .palette-controls .goog-control {
@@ -1796,7 +2025,7 @@
   .modal-dialog.geometry-record-config-dialog {
     width: auto !important; padding: 0 !important; border-radius: 12px !important; overflow: hidden;
     background: var(--cur-dialog-bg) !important; backdrop-filter: blur(14px) saturate(1.2);
-    border: 1px solid rgba(255, 255, 255, .09) !important; box-shadow: 0 24px 64px rgba(0, 0, 0, .6) !important;
+    border: 1px solid var(--cur-hairline) !important; box-shadow: var(--cur-shadow-lg) !important;
     font-family: var(--cur-font-ui) !important;
   }
   .geometry-record-config-dialog .modal-dialog-title {
@@ -1859,12 +2088,12 @@
   .geometry-record-config-dialog .goog-hsv-palette-sm { position: relative; width: 182px !important; height: 185px !important; margin: -10px 0 0 -10px; }
   .geometry-record-config-dialog .goog-hsv-palette-sm-swatch {
     border: 0 !important; border-radius: 6px !important; box-sizing: border-box; height: 28px !important;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12);
+    box-shadow: inset 0 0 0 1px var(--cur-ov-12);
   }
   .geometry-record-config-dialog .goog-hsv-palette-sm-hs-backdrop, .geometry-record-config-dialog .goog-hsv-palette-sm-hs-image {
     border: 0 !important; border-radius: 8px !important;
   }
-  .geometry-record-config-dialog .goog-hsv-palette-sm-hs-backdrop { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+  .geometry-record-config-dialog .goog-hsv-palette-sm-hs-backdrop { box-shadow: inset 0 0 0 1px var(--cur-ov-08); }
   .geometry-record-config-dialog .goog-hsv-palette-sm-v-image { border: 0 !important; border-radius: 6px !important; }
   .geometry-record-config-dialog .goog-hsv-palette-sm-hs-handle {
     background: none !important; box-sizing: border-box; border: 2px solid #fff; border-radius: 50%;
@@ -1900,8 +2129,8 @@
   /* colour picker opened from a palette swatch: GEE gives it z-index 15, below the dialog (20) */
   .jfk-bubble.ee-colorpicker {
     z-index: 40 !important; border-radius: 12px !important; padding: 12px !important;
-    background: var(--cur-dialog-bg) !important; border: 1px solid rgba(255, 255, 255, .09) !important;
-    box-shadow: 0 24px 64px rgba(0, 0, 0, .6) !important;
+    background: var(--cur-dialog-bg) !important; border: 1px solid var(--cur-hairline) !important;
+    box-shadow: var(--cur-shadow-lg) !important;
   }
   .jfk-bubble.ee-colorpicker .jfk-bubble-arrowimplafter { border-color: var(--cur-bg-elev) transparent !important; }
   .jfk-bubble.ee-colorpicker canvas, .jfk-bubble.ee-colorpicker img { border-radius: 6px; }
@@ -2054,7 +2283,7 @@
   }
   :host(ee-dialog) .dialog, :host(ee-dialog) paper-dialog, :host(ee-dialog) #dialog, :host(ee-dialog) .content {
     background: var(--cur-dialog-bg) !important; color: var(--cur-fg) !important;
-    border: 1px solid rgba(255, 255, 255, .09); border-radius: 12px !important; box-shadow: 0 24px 64px rgba(0, 0, 0, .6) !important;
+    border: 1px solid var(--cur-hairline); border-radius: 12px !important; box-shadow: var(--cur-shadow-lg) !important;
     font-family: var(--cur-font-ui);
   }
   :host(ee-dialog) h1, :host(ee-dialog) h2, :host(ee-dialog) .title { font: 600 14px/20px var(--cur-font-ui) !important; color: var(--cur-fg-strong) !important; }
@@ -2194,8 +2423,8 @@
   :host(ee-docs-list) .search:hover { border-color: var(--cur-field-border-hover) !important; }
   :host(ee-docs-list) .search::placeholder { color: var(--cur-fg-muted); }
   :host(ee-docs-list) .search:focus { border-color: var(--cur-accent) !important; }
-  :host(ee-docs-list) { --cur-indent-guide: #262626; }
-  :host(ee-docs-list:hover) { --cur-indent-guide: #383838; }
+  :host(ee-docs-list) { --cur-indent-guide: var(--cur-tree-guide); }
+  :host(ee-docs-list:hover) { --cur-indent-guide: var(--cur-tree-guide-hover); }
   :host(ee-docs-list) .header {
     font-weight: 400 !important; color: var(--cur-fg); min-height: 22px; line-height: 22px;
     padding: 0 4px 0 20px !important; border-radius: var(--cur-radius-sm); position: relative;
@@ -2495,9 +2724,19 @@
   // the base map menu.
   // ---------------------------------------------------------------------------
   const DARK_ID = 'orbit-dark';
+  const LIGHT_ID = 'orbit-light';
+  const STYLED_IDS = [DARK_ID, LIGHT_ID]; // Orbit's own base maps, always listed
+  // each theme keeps its own base map: orbit.basemap (dark, default Dark) and orbit.basemap.light (default Map)
   const BASEMAP_KEY = 'orbit.basemap';
+  const basemapKey = () => (currentTheme === 'dark' ? BASEMAP_KEY : `${BASEMAP_KEY}.${currentTheme}`);
+  const savedBasemap = () => {
+    let v = null;
+    try { v = localStorage.getItem(basemapKey()); } catch (_) { /* ignore */ }
+    return v || { dark: DARK_ID, light: LIGHT_ID, classic: 'roadmap' }[currentTheme]; // Classic: GEE's own Map
+  };
   const BASEMAPS = [
-    { id: DARK_ID, label: 'Dark', icon: 'moon' },
+    { id: DARK_ID, label: 'Orbit Dark', icon: 'moon' },
+    { id: LIGHT_ID, label: 'Orbit Light', icon: 'sun' },
     { id: 'roadmap', label: 'Map', icon: 'map' },
     { id: 'terrain', label: 'Terrain', icon: 'mountain' },
     { id: 'satellite', label: 'Satellite', icon: 'globe' },
@@ -2526,18 +2765,42 @@
     { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#0e1820' }] },
     { featureType: 'water', elementType: 'labels.text.fill', stylers: [{ color: '#4b6878' }] },
   ];
+  // Light: the same map in Orbit Light's bone greys (Orbit Light's default)
+  const LIGHT_STYLE = [
+    { elementType: 'geometry', stylers: [{ color: '#ece8df' }] },
+    { elementType: 'labels.icon', stylers: [{ visibility: 'off' }] },
+    { elementType: 'labels.text.fill', stylers: [{ color: '#6a655b' }] },
+    { elementType: 'labels.text.stroke', stylers: [{ color: '#f4f1ea' }] },
+    { featureType: 'administrative', elementType: 'geometry.stroke', stylers: [{ color: '#cdc6b8' }] },
+    { featureType: 'administrative.country', elementType: 'geometry.stroke', stylers: [{ color: '#a39d90' }] },
+    { featureType: 'administrative.land_parcel', stylers: [{ visibility: 'off' }] },
+    { featureType: 'administrative.locality', elementType: 'labels.text.fill', stylers: [{ color: '#403c35' }] },
+    { featureType: 'landscape.natural', elementType: 'geometry', stylers: [{ color: '#e7e2d6' }] },
+    { featureType: 'poi', stylers: [{ visibility: 'off' }] },
+    { featureType: 'poi.park', elementType: 'geometry', stylers: [{ visibility: 'on' }, { color: '#dfe2d0' }] },
+    { featureType: 'road', elementType: 'geometry.fill', stylers: [{ color: '#faf8f3' }] },
+    { featureType: 'road', elementType: 'geometry.stroke', stylers: [{ visibility: 'off' }] },
+    { featureType: 'road', elementType: 'labels.text.fill', stylers: [{ color: '#8a8478' }] },
+    { featureType: 'road.highway', elementType: 'geometry.fill', stylers: [{ color: '#f0d9c2' }] },
+    { featureType: 'transit', stylers: [{ visibility: 'off' }] },
+    { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#c5cfcc' }] },
+    { featureType: 'water', elementType: 'labels.text.fill', stylers: [{ color: '#5f7270' }] },
+  ];
   const openBasemapMenu = (map, anchor) => {
     if (menuEl) { const was = anchor.getAttribute('aria-expanded') === 'true'; closeMenu(); if (was) return; }
     const ids = (map.get('mapTypeControlOptions') || {}).mapTypeIds || BASEMAPS.map((b) => b.id);
     const current = map.getMapTypeId();
-    const known = BASEMAPS.filter((b) => b.id === DARK_ID || ids.includes(b.id));
+    // the theme's own base map first (Light in Orbit Light, Dark in Orbit Dark)
+    const own = { dark: DARK_ID, light: LIGHT_ID, classic: 'roadmap' }[currentTheme];
+    const known = BASEMAPS.filter((b) => STYLED_IDS.includes(b.id) || ids.includes(b.id))
+      .sort((a, b) => (b.id === own) - (a.id === own));
     const custom = ids.filter((id) => !BASEMAPS.some((b) => b.id === id)).map((id) => {
       const t = map.mapTypes && map.mapTypes.get(id);
       return { id, label: (t && t.name) || id };
     });
     const row = (b) => ({ label: b.label, icon: b.icon || 'layers', selected: b.id === current, run: () => {
       map.setMapTypeId(b.id);
-      try { localStorage.setItem(BASEMAP_KEY, b.id); } catch (_) { /* ignore */ }
+      try { localStorage.setItem(basemapKey(), b.id); } catch (_) { /* ignore */ }
     } });
     const items = [{ header: 'Base map' }, ...known.map(row)];
     if (custom.length) items.push('-', { header: 'Custom' }, ...custom.map(row));
@@ -2561,16 +2824,15 @@
     const g = window.google.maps;
     const P = g.ControlPosition;
     kitMap = map;
-    map.mapTypes.set(DARK_ID, new g.StyledMapType(DARK_STYLE, { name: 'Dark' }));
-    const wantsDark = () => {
-      let saved = null;
-      try { saved = localStorage.getItem(BASEMAP_KEY); } catch (_) { /* ignore */ }
-      return !saved || saved === DARK_ID;
-    };
-    if (wantsDark()) map.setMapTypeId(DARK_ID);
-    // GEE puts the road map back whenever it opens a script: Dark returns, unless Map was chosen
+    map.mapTypes.set(DARK_ID, new g.StyledMapType(DARK_STYLE, { name: 'Orbit Dark' }));
+    map.mapTypes.set(LIGHT_ID, new g.StyledMapType(LIGHT_STYLE, { name: 'Orbit Light' }));
+    const styled = () => (STYLED_IDS.includes(savedBasemap()) ? savedBasemap() : null);
+    if (styled()) map.setMapTypeId(styled());
+    // GEE puts the road map back whenever it opens a script: the saved Dark / Light returns,
+    // unless Map was chosen
     g.event.addListener(map, 'maptypeid_changed', () => {
-      if (map.getMapTypeId() === 'roadmap' && wantsDark()) setTimeout(() => map.setMapTypeId(DARK_ID), 0);
+      const id = styled();
+      if (map.getMapTypeId() === 'roadmap' && id) setTimeout(() => map.setMapTypeId(id), 0);
     });
     const apply = () => {
       if (map.get('mapTypeControl') !== false) map.setOptions({ mapTypeControl: false });
@@ -3532,6 +3794,15 @@
   const ORBIT_REPO = 'https://github.com/joaosiqueira/dark-mode-gee';
   const orbitVersion = () => { try { return GM_info.script.version; } catch (_) { return ''; } };
   const openUrl = (url) => window.open(url, '_blank', 'noopener');
+  const THEME_ICONS = { dark: 'moon', light: 'sun', classic: 'app-window' };
+  const setTheme = (mode) => {
+    if (mode === currentTheme) return;
+    currentTheme = mode;
+    try { localStorage.setItem(THEME_KEY, mode); } catch (e) { /* private mode */ }
+    document.documentElement.setAttribute('cur-theme', mode);
+    paintSyntax(savedSyntax());
+    if (kitMap) kitMap.setMapTypeId(savedBasemap()); // each theme keeps its own base map
+  };
   const orbitMenu = () => [
     { node: () => {
       const c = railPiece('cur-orbit-card');
@@ -3541,11 +3812,15 @@
       return c;
     } },
     '-',
+    { label: 'Theme', icon: THEME_ICONS[currentTheme], sub: [['dark', 'Orbit Dark'], ['light', 'Orbit Light'], ['classic', 'Orbit Classic']].map(([mode, label]) => ({
+      icon: THEME_ICONS[mode],
+      label, selected: mode === currentTheme, run: () => setTheme(mode),
+    })) },
     { label: 'Map position', icon: LAYOUT_ICONS[currentLayout] || 'panel-bottom', sub: Object.entries(LAYOUTS).map(([mode, { title }]) => ({
       label: title, icon: LAYOUT_ICONS[mode], selected: mode === currentLayout, run: () => applyLayout(mode, { resetSplit: mode !== currentLayout }),
     })) },
     // three dots per scheme: keyword, string, number
-    { label: 'Editor colours', icon: 'palette', sub: Object.entries(SYNTAX_THEMES).map(([key, t]) => ({
+    { label: 'Editor colours', icon: 'palette', sub: themeSchemes().map(([key, t]) => ({
       label: t.label, checked: key === savedSyntax(), swatches: [0, 1, 2].map((i) => t.colors[i]),
       preview: () => paintSyntax(key), run: () => setSyntax(key),
     })), leave: () => paintSyntax(savedSyntax()) },
