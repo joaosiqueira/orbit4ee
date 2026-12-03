@@ -1339,6 +1339,7 @@
   .map-control-list.layer-list .title, .map-control-list.layer-list .layers-list,
   .map-control-list.geometry-editor .title, .map-control-list.geometry-editor .layers-list { background: transparent !important; }
   .map-control-list.layer-list .title, .map-control-list.geometry-editor .title {
+    display: flex; align-items: center; width: 100%;
     height: 36px !important; box-sizing: border-box; padding: 0 11px 0 12px !important; text-align: left !important; white-space: nowrap;
     font: 600 11px/35px var(--cur-font-ui) !important; letter-spacing: .06em; text-transform: uppercase; color: var(--cur-fg-muted) !important;
     border: 0 !important; border-bottom: 1px solid var(--cur-border) !important;
@@ -1350,7 +1351,7 @@
   .map-control-list.geometry-editor .title::before { ${maskCss('shapes', '14px')} }
   /* the Layers card opens on hover (or pinned open): the chevron follows it */
   .map-control-list.layer-list .title::after {
-    content: ''; float: right; width: 14px; height: 14px; margin-top: 10px;
+    content: ''; flex: none; margin-left: auto; width: 14px; height: 14px;
     background: var(--cur-fg-muted); ${maskCss('chevron', '14px')} transition: transform .12s ease;
   }
   .map-control-list.layer-list.expanded .title::after, .map-control-list.layer-list:hover .title::after { transform: rotate(90deg); }
@@ -1382,6 +1383,13 @@
     content: ''; position: absolute; right: 100%; top: 5px; width: 56px; height: 2px; border-radius: 2px; background: var(--cur-accent);
   }
   /* GEE "Geometry Imports" list (the open card): dot, name, description, lock, edit */
+  /* GEE fixes the card's height for its own 24px rows: let it grow, and keep rows from shrinking */
+  .gm-style .map-control-list.geometry-editor:hover, .gm-style .map-control-list.geometry-editor:hover > .inner { height: auto !important; max-height: none !important; }
+  .map-control-list.geometry-editor > .inner > *, .map-control-list.geometry-editor .layers-list > .layer { flex-shrink: 0 !important; }
+  /* GEE caps its rows and footer at max-height: 24px */
+  .map-control-list.geometry-editor .layer, .map-control-list.geometry-editor .create-button { max-height: none !important; }
+  /* the header's show-all box is not on the board; visibility lives in the Geometries panel */
+  .map-control-list.geometry-editor .title .map-control-checkbox { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
   .map-control-list.geometry-editor .layers-list { overflow-x: hidden !important; padding: 4px 0; }
   .map-control-list.geometry-editor .layer {
     display: flex; align-items: center; gap: 8px; height: 36px !important; box-sizing: border-box;
@@ -1393,7 +1401,7 @@
   .map-control-list.geometry-editor .layer .map-control-checkbox { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
   .map-control-list.geometry-editor .layer .swatch { order: 1; }
   .map-control-list.geometry-editor .layer .description {
-    order: 2; flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; line-height: 18px !important; margin: 0 !important; padding: 0 !important;
+    order: 2; flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; line-height: 18px !important; margin: 0 !important; padding: 0 !important; height: auto !important; max-height: none !important; align-self: center;
   }
   .map-control-list.geometry-editor .layer .lock-button { order: 3; }
   .map-control-list.geometry-editor .layer .edit-button { order: 4; }
@@ -1435,6 +1443,10 @@
     color: var(--cur-fg-strong) !important; font: 500 13px/26px var(--cur-font-ui) !important; white-space: nowrap;
     padding: 5px 5px 5px 32px !important; height: auto !important; margin-top: 10px !important;
   }
+  /* mode text, then the meta, then the buttons (GEE puts the buttons before the mode spans) */
+  .gm-style .drawingmanager-message:not([style*="display: none"]) { display: flex !important; align-items: center; }
+  .gm-style .drawingmanager-message .cur-draw-meta { order: 1; }
+  .gm-style .drawingmanager-message .buttons { order: 2; }
   /* live dot with a soft ring */
   .gm-style .drawingmanager-message::before {
     content: ''; position: absolute; left: 14px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%;
@@ -2011,6 +2023,18 @@
   }
   :host(ee-task-pane) .task button.run-button:hover, :host(ee-remote-task-list) .task button.run-button:hover { filter: brightness(1.12); }
   :host(ee-task-pane) .task button.cancel-button:hover, :host(ee-remote-task-list) .task button.cancel-button:hover { background: var(--cur-bg-hover) !important; }
+  /* the unsubmitted task's RUN is an ee-button.run-button (paper-button.action in its shadow root) */
+  :host(ee-task-pane) ee-button.run-button { margin: 0 !important; }
+  :host(ee-button.run-button) paper-button {
+    width: 24px !important; height: 24px !important; min-width: 0 !important; padding: 0 !important; margin: 0 !important;
+    border-radius: 6px !important; border: 0 !important; background: var(--cur-accent-strong) !important; box-shadow: none !important;
+    font-size: 0 !important; color: transparent !important; position: relative; overflow: hidden;
+  }
+  :host(ee-button.run-button) paper-button:hover { background: var(--cur-accent-strong-hover) !important; filter: none; }
+  :host(ee-button.run-button) paper-button::after {
+    content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px;
+    background: var(--cur-fg-strong); ${maskCss('play', '12px')}
+  }
   :host(ee-task-pane) .task .info, :host(ee-remote-task-list) .task .info { color: var(--cur-fg) !important; }
   :host(ee-task-pane) .info .links a, :host(ee-task-pane) .info .links button,
   :host(ee-remote-task-list) .info .links a, :host(ee-remote-task-list) .info .links button {
