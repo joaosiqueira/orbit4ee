@@ -90,6 +90,10 @@
     sparkles: `<path d='M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z'/><path d='M20 3v4'/><path d='M22 5h-4'/>`,
     'scan-search': `<path d='M3 7V5a2 2 0 0 1 2-2h2'/><path d='M17 3h2a2 2 0 0 1 2 2v2'/><path d='M21 17v2a2 2 0 0 1-2 2h-2'/><path d='M7 21H5a2 2 0 0 1-2-2v-2'/><circle cx='12' cy='12' r='3'/><path d='m16 16-1.9-1.9'/>`,
     terminal: `<path d='m4 17 6-6-6-6'/><path d='M12 19h8'/>`,
+    'brush-cleaning': `<path d='m16 22-1-4'/><path d='M19 13.99a1 1 0 0 0 1-1V12a2 2 0 0 0-2-2h-3a1 1 0 0 1-1-1V4a2 2 0 0 0-4 0v5a1 1 0 0 1-1 1H6a2 2 0 0 0-2 2v.99a1 1 0 0 0 1 1'/><path d='M5 14h14l1.973 6.767A1 1 0 0 1 20 22H4a1 1 0 0 1-.973-1.233z'/><path d='m8 22 1-4'/>`,
+    type: `<polyline points='4 7 4 4 20 4 20 7'/><line x1='9' x2='15' y1='20' y2='20'/><line x1='12' x2='12' y1='4' y2='20'/>`,
+    sheet: `<rect width='18' height='18' x='3' y='3' rx='2' ry='2'/><line x1='3' x2='21' y1='9' y2='9'/><line x1='3' x2='21' y1='15' y2='15'/><line x1='9' x2='9' y1='9' y2='21'/><line x1='15' x2='15' y1='9' y2='21'/>`,
+    'list-tree': `<path d='M21 12h-8'/><path d='M21 6H8'/><path d='M21 18h-8'/><path d='M3 6v4c0 1.1.9 2 2 2h3'/><path d='M3 10v6c0 1.1.9 2 2 2h3'/>`,
     'life-buoy': `<circle cx='12' cy='12' r='10'/><path d='m4.93 4.93 4.24 4.24'/><path d='m14.83 9.17 4.24-4.24'/><path d='m14.83 14.83 4.24 4.24'/><path d='m9.17 14.83-4.24 4.24'/><circle cx='12' cy='12' r='4'/>`,
     'list-checks': `<path d='m3 17 2 2 4-4'/><path d='m3 7 2 2 4-4'/><path d='M13 6h8'/><path d='M13 12h8'/><path d='M13 18h8'/>`,
     'messages-square': `<path d='M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z'/><path d='M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1'/>`,
@@ -1071,9 +1075,9 @@
   /* ---------- Ace editor ---------- */
   .ace_editor, .ace_editor * { font-family: var(--cur-font-editor) !important; }
   .ace_editor {
-    font-size: ${CONFIG.editorFontSize} !important; line-height: ${CONFIG.editorLineHeight} !important;
+    font-size: var(--cur-editor-size, ${CONFIG.editorFontSize}) !important; line-height: var(--cur-editor-lh, ${CONFIG.editorLineHeight}) !important;
     background: var(--cur-bg) !important; color: var(--cur-syn-text) !important;
-    font-variant-ligatures: contextual;
+    font-variant-ligatures: var(--cur-editor-liga, none);
   }
   .ace_editor .ace_scroller, .ace_editor .ace_content { background: var(--cur-bg) !important; }
   .ace_editor .ace_gutter {
@@ -1273,6 +1277,154 @@
   .inspect-panel > .zippy > .header .label, .inspect-panel > .zippy > .header .message { text-transform: none; letter-spacing: 0; }
   .inspect-view > .zippy > .header > .label { font: 600 13px/1.6 var(--cur-font-ui) !important; color: var(--cur-fg-strong) !important; }
   .inspect-panel > .zippy { border-bottom: 1px solid var(--cur-border); padding: 4px 0; }
+  /* Editor settings panel (openEditorSettings): floats over the editor, no scrim, applies live */
+  .cur-ed-panel {
+    position: fixed; z-index: 1000; width: 340px; box-sizing: border-box; overflow: visible;
+    background: var(--cur-dialog-bg); border: 1px solid var(--cur-border); border-radius: 10px; box-shadow: var(--cur-shadow-lg);
+    font: 400 12px/16px var(--cur-font-ui); color: var(--cur-fg); animation: cur-pop .14s ease-out;
+  }
+  .cur-ed-head { height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 10px 0 16px; border-bottom: 1px solid var(--cur-border); }
+  .cur-ed-icon { width: 16px; height: 16px; background: var(--cur-fg-muted); ${maskCss('type', '16px')} }
+  .cur-ed-head h2 { flex: 1; margin: 0; font: 600 14px/20px var(--cur-font-ui); color: var(--cur-fg-strong); }
+  .cur-ed-head button { all: unset; box-sizing: border-box; height: 28px; border-radius: 6px; cursor: pointer; color: var(--cur-fg-muted); font: 500 12px/16px var(--cur-font-ui); }
+  .cur-ed-head .cur-ed-reset { padding: 0 8px; }
+  .cur-ed-head .cur-ed-close { width: 28px; display: grid; place-items: center; }
+  .cur-ed-head .cur-ed-close::before { content: ''; width: 16px; height: 16px; background: currentColor; ${maskCss('x', '16px')} }
+  .cur-ed-head button:hover { background: var(--cur-bg-hover); color: var(--cur-fg); }
+  .cur-ed-body { padding: 8px 16px 12px; }
+  .cur-ed-sec { margin: 8px 0 2px; font: 600 11px/14px var(--cur-font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--cur-fg-muted); }
+  .cur-ed-row { height: 36px; display: flex; align-items: center; gap: 8px; }
+  .cur-ed-label { flex: 1; color: var(--cur-fg-muted); }
+  .cur-ed-panel button:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
+  .cur-ed-select {
+    all: unset; box-sizing: border-box; height: 28px; min-width: 168px; padding: 0 28px 0 10px; position: relative; cursor: pointer;
+    font-size: 13px; line-height: 26px; color: var(--cur-fg); white-space: nowrap;
+    background: var(--cur-field-bg); border: 1px solid var(--cur-field-border); border-radius: 6px;
+  }
+  .cur-ed-select:hover { border-color: var(--cur-field-border-hover); }
+  .cur-ed-select::after { content: ''; position: absolute; right: 8px; top: 6px; width: 14px; height: 14px; background: var(--cur-fg-muted); ${maskCss('chevron-down', '14px')} }
+  .cur-ed-fontmenu { position: absolute; z-index: 2; min-width: 200px; }
+  .cur-ed-step {
+    height: 28px; width: 96px; box-sizing: border-box; display: flex; align-items: center;
+    background: var(--cur-field-bg); border: 1px solid var(--cur-field-border); border-radius: 6px;
+  }
+  .cur-ed-step button { all: unset; width: 26px; height: 26px; display: grid; place-items: center; cursor: pointer; color: var(--cur-fg-muted); border-radius: 5px; }
+  .cur-ed-step button::before { content: ''; width: 14px; height: 14px; background: currentColor; ${maskCss('minus', '14px')} }
+  .cur-ed-step button[data-d="1"]::before { ${maskCss('plus', '14px')} }
+  .cur-ed-step button:hover { background: var(--cur-bg-hover); color: var(--cur-fg); }
+  .cur-ed-val { flex: 1; text-align: right; font: 400 13px/16px var(--cur-font-code); color: var(--cur-fg); }
+  .cur-ed-unit { flex: 1; padding-left: 2px; font-size: 11px; color: var(--cur-fg-muted); }
+  .cur-ed-seg { height: 28px; box-sizing: border-box; display: flex; padding: 2px; gap: 2px; background: var(--cur-field-bg); border: 1px solid var(--cur-field-border); border-radius: 6px; }
+  .cur-ed-seg button { all: unset; box-sizing: border-box; height: 22px; min-width: 34px; padding: 0 8px; text-align: center; border-radius: 4px; cursor: pointer; font: 500 12px/22px var(--cur-font-ui); color: var(--cur-fg-muted); }
+  .cur-ed-seg button:hover { color: var(--cur-fg); }
+  .cur-ed-seg button[aria-checked="true"] { background: var(--cur-bg-active); color: var(--cur-fg-strong); }
+  .cur-ed-switch { all: unset; box-sizing: border-box; width: 28px; height: 16px; border-radius: 999px; position: relative; cursor: pointer; background: var(--cur-ov-18); transition: background .12s; }
+  .cur-ed-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: transform .12s; }
+  .cur-ed-switch[aria-checked="true"] { background: var(--cur-accent-strong); }
+  .cur-ed-switch[aria-checked="true"]::after { transform: translateX(12px); }
+  /* Inspector as a table (syncInspector). GEE's tree stays rendered off-screen (Orbit opens its
+     lazy zippies to read them); "Earth Engine's view" (cur-insp-raw) brings it back */
+  ee-tab.cur-insp-on > .inspect-panel { position: absolute !important; left: -10000px !important; top: 0; width: 600px; visibility: hidden; }
+  ee-tab.cur-insp-on.cur-insp-raw > .inspect-panel { position: static !important; left: auto !important; width: auto; visibility: visible; }
+  ee-tab.cur-insp-raw > .cur-insp { display: none; }
+  /* Earth Engine's view, modernised (GEE's own tree and behaviour, Orbit's look) */
+  ee-tab.cur-insp-raw > .inspect-panel { padding: 12px !important; box-sizing: border-box; }
+  /* GEE's band chart: Google Charts labels with a white halo and dark text */
+  .inspect-panel svg text[stroke="#ffffff"] { stroke: var(--cur-bg-elev) !important; }
+  .inspect-panel svg text[fill="#222222"], .inspect-panel svg text[fill="#444444"] { fill: var(--cur-fg-muted) !important; }
+  .inspect-panel svg rect[fill="#ffffff"] { fill: transparent !important; }
+  ee-tab.cur-insp-raw > .inspect-panel > .explorer > .zippy > .header {
+    font: 500 13px/24px var(--cur-font-ui) !important; color: var(--cur-fg) !important;
+  }
+  ee-tab.cur-insp-raw > .inspect-panel > .zippy { border-bottom: 0; padding: 0; margin-top: 8px; }
+  ee-tab.cur-insp-raw > .inspect-panel > .zippy > .header {
+    height: 28px; display: flex; align-items: center; border-bottom: 1px solid var(--cur-border); margin-bottom: 4px;
+  }
+  ee-tab.cur-insp-raw .inspect-view > .zippy {
+    background: var(--cur-bg-elev); border: 1px solid var(--cur-border); border-radius: 8px; padding: 6px 10px; margin: 8px 0;
+  }
+  ee-tab.cur-insp-raw .inspect-view > .zippy > .header > .label { font: 600 13px/22px var(--cur-font-ui) !important; color: var(--cur-fg) !important; }
+  ee-tab.cur-insp-raw .inspect-view > .zippy > .header > .message,
+  ee-tab.cur-insp-raw .inspect-view > .explorer > .zippy > .header { font: 400 12px/22px var(--cur-font-ui) !important; color: var(--cur-fg-muted) !important; }
+  ee-tab.cur-insp-raw .inspect-view.inspect-object > .explorer > .zippy {
+    background: var(--cur-bg-elev); border: 1px solid var(--cur-border); border-radius: 8px; padding: 6px 10px; margin: 8px 0;
+  }
+  ee-tab.cur-insp-raw .inspect-view.inspect-object > .explorer > .zippy > .header > .label,
+  ee-tab.cur-insp-raw .inspect-view.inspect-object > .explorer > .zippy > .header > .label span { font: 600 13px/22px var(--cur-font-ui) !important; color: var(--cur-fg) !important; }
+  ee-tab.cur-insp-raw .inspect-panel .trivial { font: 400 12.5px/24px var(--cur-font-code) !important; color: var(--cur-fg) !important; }
+  ee-tab.cur-insp-raw .inspect-panel .explorer.string > .trivial { color: var(--cur-syn-string) !important; }
+  ee-tab.cur-insp-raw .inspect-panel .explorer.simple:not(.string) > .trivial { color: var(--cur-syn-number) !important; }
+  ee-tab.cur-insp-raw .inspect-panel .trivial > .label,
+  ee-tab.cur-insp-raw .inspect-panel .explorer .zippy > .header > .label { font: 400 12px/24px var(--cur-font-ui) !important; color: var(--cur-fg-muted) !important; }
+  ee-tab.cur-insp-raw .inspect-panel .explorer .zippy > .header { font: 400 12px/24px var(--cur-font-ui) !important; color: var(--cur-fg-muted) !important; }
+  ee-tab.cur-insp-raw .inspect-panel .zippy > .body { margin-left: 6px; padding-left: 8px; border-left: 1px solid var(--cur-border); }
+  ee-tab.cur-insp-raw .inspect-panel > .zippy > .body, ee-tab.cur-insp-raw .inspect-view > .zippy > .body { border-left: 0; margin-left: 0; padding-left: 0; }
+  .cur-insp-bar { gap: 8px; padding: 0 10px; }
+  .cur-insp-bar .cur-insp-title { display: none; flex: 1; font: 600 11px/14px var(--cur-font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--cur-fg-muted); }
+  ee-tab.cur-insp-raw > .cur-insp-bar .cur-insp-title { display: block; }
+  ee-tab.cur-insp-raw > .cur-insp-bar :is(.cur-insp-filter, .cur-insp-seg) { display: none; }
+  .cur-insp-bar .cur-insp-seg { height: 24px; padding: 1px; }
+  .cur-insp-bar .cur-insp-filter {
+    flex: 1; min-width: 80px; height: 24px; box-sizing: border-box; padding: 0 8px 0 28px; margin: 0;
+    font: 400 12px/16px var(--cur-font-ui); color: var(--cur-fg); outline: none;
+    background: var(--cur-field-bg) var(--cur-icon-search-muted) 8px center / 14px 14px no-repeat !important;
+    border: 1px solid var(--cur-field-border); border-radius: 6px;
+  }
+  .cur-insp-bar .cur-insp-filter:hover { border-color: var(--cur-field-border-hover); }
+  .cur-insp-bar .cur-insp-filter:focus { border-color: var(--cur-accent); box-shadow: 0 0 0 3px var(--cur-accent-soft); }
+  .cur-insp-bar .cur-insp-filter::placeholder { color: var(--cur-fg-muted); }
+  .cur-insp-bar .cur-insp-seg button { all: unset; box-sizing: border-box; height: 20px; padding: 0 8px; border-radius: 4px; cursor: pointer; font: 500 12px/20px var(--cur-font-ui); color: var(--cur-fg-muted); }
+  .cur-insp-bar .cur-insp-seg button:hover { color: var(--cur-fg); background: transparent; }
+  .cur-insp-bar .cur-insp-seg button[aria-checked="true"] { background: var(--cur-bg-active); color: var(--cur-fg-strong); }
+  .cur-panel-bar button[disabled] { opacity: .4; pointer-events: none; }
+  .cur-insp { padding: 12px; font: 400 12px/16px var(--cur-font-ui); color: var(--cur-fg); }
+  .cur-insp-point {
+    display: flex; align-items: center; gap: 10px; padding: 10px 8px 10px 12px; margin-bottom: 12px;
+    background: var(--cur-bg-elev); border: 1px solid var(--cur-border); border-radius: 8px;
+  }
+  .cur-insp-tile { flex: none; width: 28px; height: 28px; border-radius: 6px; background: var(--cur-accent-soft); position: relative; }
+  .cur-insp-tile::before { content: ''; position: absolute; inset: 6px; background: var(--cur-accent); ${maskCss('crosshair', '16px')} }
+  .cur-insp-pt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .cur-insp-coords { font: 400 13px/18px var(--cur-font-code); color: var(--cur-fg); font-variant-numeric: tabular-nums; }
+  .cur-insp-meta { font-size: 11px; color: var(--cur-fg-muted); }
+  .cur-insp button.cur-pb-icon, .cur-insp-bar button.cur-pb-icon {
+    all: unset; box-sizing: border-box; flex: none; width: 24px; height: 24px; border-radius: 4px; cursor: pointer;
+    display: grid; place-items: center; color: var(--cur-fg-muted);
+  }
+  .cur-insp button.cur-pb-icon::before, .cur-insp-bar button.cur-pb-icon::before {
+    content: ''; width: 14px; height: 14px; background: currentColor;
+    -webkit-mask: var(--i) center / 14px 14px no-repeat; mask: var(--i) center / 14px 14px no-repeat;
+  }
+  .cur-insp button.cur-pb-icon:hover, .cur-insp-bar button.cur-pb-icon:hover { background: var(--cur-bg-hover); color: var(--cur-fg); }
+  /* rows keep a 32px right slot so values line up with VALUE, left of the header's copy button */
+  .cur-insp-th, .cur-insp-row { display: flex; align-items: center; gap: 12px; padding: 0 32px 0 8px; }
+  .cur-insp-th { padding-right: 0; gap: 0; }
+  .cur-insp-th > span:last-of-type { margin-right: 8px; }
+  .cur-insp-group { padding-right: 32px !important; }
+  .cur-insp-th {
+    position: sticky; top: 36px; z-index: 1; height: 28px; background: var(--cur-bg); border-bottom: 1px solid var(--cur-border);
+    font: 600 11px/14px var(--cur-font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--cur-fg-muted);
+  }
+  .cur-insp-th span:first-child, .cur-insp-row .cur-insp-name { flex: 1; min-width: 0; }
+  .cur-insp-group { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; margin-top: 4px; border-bottom: 1px solid var(--cur-border); }
+  .cur-insp-group::before { content: ''; flex: none; width: 16px; height: 16px; background: var(--cur-fg-muted); -webkit-mask: var(--i) center / 16px 16px no-repeat; mask: var(--i) center / 16px 16px no-repeat; }
+  .cur-insp-layer { font: 600 13px/18px var(--cur-font-ui); color: var(--cur-fg); white-space: nowrap; }
+  .cur-insp-sum { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--cur-fg-muted); }
+  .cur-insp-kind { font-size: 11px; color: var(--cur-fg-muted); }
+  .cur-insp-row { height: 28px; border-bottom: 1px solid var(--cur-border); }
+  .cur-insp-row:hover { background: var(--cur-bg-hover); }
+  .cur-insp-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--cur-fg-muted); }
+  .cur-insp-name i { font-style: normal; color: var(--cur-fg-subtle); }
+  .cur-insp-val {
+    max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right;
+    font: 400 13px/18px var(--cur-font-code); color: var(--cur-fg); font-variant-numeric: tabular-nums;
+  }
+  .cur-insp-row.is-none { padding-left: 32px; font-size: 12px; font-style: italic; color: var(--cur-fg-muted); }
+  .cur-insp mark { background: none; color: var(--cur-accent); font-weight: 600; }
+  .cur-insp-empty { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 40px 24px; font: 500 13px/18px var(--cur-font-ui); color: var(--cur-fg); }
+  .cur-insp-empty-tile { width: 40px; height: 40px; border-radius: 10px; background: var(--cur-bg-elev); position: relative; margin-bottom: 12px; }
+  .cur-insp-empty-tile::before { content: ''; position: absolute; inset: 10px; background: var(--cur-fg-muted); ${maskCss('scan-search', '20px')} }
+  .cur-insp-empty-sub { margin-top: 4px; font: 400 12px/18px var(--cur-font-ui); color: var(--cur-fg-muted); }
   /* Console and Tasks toolbars (syncPanelBars): a 36px bar at the top of the panel, ghost buttons */
   .cur-panel-bar {
     position: sticky; top: 0; z-index: 3; height: 36px; box-sizing: border-box; padding: 0 8px;
@@ -4881,19 +5033,268 @@
   };
 
   // Ace caches glyph metrics; after the font changes it must re-measure.
-  const tuneAce = () => {
-    const tryIt = (n) => {
-      const el = document.querySelector('.ace_editor');
-      const ed = el && (el.env && el.env.editor || (window.ace && window.ace.edit && window.ace.edit(el)));
-      if (!ed) return n > 0 && setTimeout(() => tryIt(n - 1), 1000);
-      ed.setOption('fontFamily', getComputedStyle(el).fontFamily);
-      ed.setOption('fontSize', CONFIG.editorFontSize);
-      ed.renderer.updateFontSize && ed.renderer.updateFontSize();
-      ed.resize(true);
+  // ----- Editor settings (Orbit menu > Editor settings…) -----
+  // Font, size, line height, ligatures, indentation and display options of the code editor (Ace),
+  // stored in localStorage (orbit.editor) and applied live: the panel floats over the editor with
+  // no scrim. Size, line height and ligatures go through CSS variables on <html> (the Ace rules read
+  // them); the font replaces --cur-font-editor; the rest are Ace options, set again on every new
+  // session (GEE makes one per opened script).
+  const EDITOR_KEY = 'orbit.editor';
+  const EDITOR_FONTS = [
+    ['system', 'Menlo (System)', null, null],
+    ['jetbrains', 'JetBrains Mono', '"JetBrains Mono", monospace', null], // already loaded by CONFIG.webFonts
+    ['fira', 'Fira Code', '"Fira Code", monospace', 'Fira+Code:wght@400;500'],
+    ['source', 'Source Code Pro', '"Source Code Pro", monospace', 'Source+Code+Pro:ital,wght@0,400;0,500;1,400'],
+    ['plex', 'IBM Plex Mono', '"IBM Plex Mono", monospace', 'IBM+Plex+Mono:ital,wght@0,400;0,500;1,400'],
+    ['roboto', 'Roboto Mono', '"Roboto Mono", monospace', 'Roboto+Mono:ital,wght@0,400;0,500;1,400'],
+    ['ubuntu', 'Ubuntu Mono', '"Ubuntu Mono", monospace', 'Ubuntu+Mono:ital,wght@0,400;0,700;1,400'],
+    ['courier', 'Courier New', '"Courier New", Courier, monospace', null],
+  ];
+  const EDITOR_DEFAULTS = {
+    font: 'system', size: 14, lineHeight: 1.6, ligatures: false,
+    tabSize: 2, softTabs: true,
+    wrap: false, lineNumbers: true, guides: true, activeLine: true, invisibles: false, brackets: true,
+  };
+  const editorPrefs = () => {
+    let v = {};
+    try { v = JSON.parse(localStorage.getItem(EDITOR_KEY) || '{}') || {}; } catch (_) { /* defaults */ }
+    return { ...EDITOR_DEFAULTS, ...v };
+  };
+  const fontFamilyOf = (key) => {
+    const f = EDITOR_FONTS.find((x) => x[0] === key);
+    return f && f[2];
+  };
+  const loadedFonts = new Set();
+  const loadEditorFont = (key) => {
+    const f = EDITOR_FONTS.find((x) => x[0] === key);
+    if (!f || !f[3] || loadedFonts.has(key)) return Promise.resolve();
+    loadedFonts.add(key);
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = `https://fonts.googleapis.com/css2?family=${f[3]}&display=swap`;
+    document.head.appendChild(link);
+    return new Promise((res) => {
+      link.addEventListener('load', () => (document.fonts ? document.fonts.load(`14px ${f[2].split(',')[0]}`).then(res, res) : res()));
+      link.addEventListener('error', res);
+    });
+  };
+  const mainAce = () => {
+    const el = document.querySelector('.editor-panel .ace_editor') || document.querySelector('.ace_editor');
+    return el && (el.env && el.env.editor || (window.ace && window.ace.edit && window.ace.edit(el)));
+  };
+  const hookedEditors = new WeakSet();
+  const applyEditorPrefs = () => {
+    const p = editorPrefs();
+    const root = document.documentElement.style;
+    const fam = fontFamilyOf(p.font);
+    if (fam) root.setProperty('--cur-font-editor', fam); else root.removeProperty('--cur-font-editor');
+    root.setProperty('--cur-editor-size', `${p.size}px`);
+    root.setProperty('--cur-editor-lh', `${Math.round(p.size * p.lineHeight)}px`);
+    root.setProperty('--cur-editor-liga', p.ligatures ? 'contextual' : 'none');
+    const ed = mainAce();
+    if (!ed) return false;
+    const session = () => {
+      const s = ed.getSession();
+      s.setTabSize(p.tabSize);
+      s.setUseSoftTabs(p.softTabs);
+      s.setUseWrapMode(p.wrap);
     };
+    if (!hookedEditors.has(ed)) {
+      hookedEditors.add(ed);
+      ed.on('changeSession', () => setTimeout(() => { const q = editorPrefs(); const s = ed.getSession(); s.setTabSize(q.tabSize); s.setUseSoftTabs(q.softTabs); s.setUseWrapMode(q.wrap); }, 0));
+    }
+    session();
+    ed.setOptions({
+      fontSize: `${p.size}px`,
+      fontFamily: getComputedStyle(ed.container).fontFamily,
+      showLineNumbers: p.lineNumbers,
+      displayIndentGuides: p.guides,
+      highlightActiveLine: p.activeLine,
+      highlightGutterLine: p.activeLine,
+      showInvisibles: p.invisibles,
+      behavioursEnabled: p.brackets,
+    });
+    if (ed.renderer.updateFontSize) ed.renderer.updateFontSize();
+    ed.resize(true);
+    return true;
+  };
+  const setEditorPref = (k, v) => {
+    const p = editorPrefs();
+    p[k] = v;
+    const out = {};
+    for (const key of Object.keys(EDITOR_DEFAULTS)) if (p[key] !== EDITOR_DEFAULTS[key]) out[key] = p[key];
+    if (Object.keys(out).length) localStorage.setItem(EDITOR_KEY, JSON.stringify(out));
+    else localStorage.removeItem(EDITOR_KEY);
+    if (k === 'font') loadEditorFont(v).then(applyEditorPrefs);
+    applyEditorPrefs();
+  };
+  // Ace caches glyph metrics: apply once Ace exists, and again when web fonts arrive
+  const tuneAce = () => {
+    const tryIt = (n) => { if (!applyEditorPrefs() && n > 0) setTimeout(() => tryIt(n - 1), 1000); };
+    loadEditorFont(editorPrefs().font).then(() => tryIt(0));
     tryIt(30);
-    // Re-measure once the web fonts arrive (glyph width and line height change).
     if (document.fonts) document.fonts.ready.then(() => tryIt(0));
+  };
+
+  let edPanel = null;
+  const closeEditorSettings = () => {
+    if (!edPanel) return;
+    edPanel.remove();
+    edPanel = null;
+    document.removeEventListener('keydown', edPanelKey, true);
+    document.removeEventListener('mousedown', edPanelOutside, true);
+  };
+  const edPanelKey = (e) => {
+    if (e.key !== 'Escape' || !edPanel) return;
+    if (edPanel.querySelector('.cur-ed-fontmenu')) { edPanel.querySelector('.cur-ed-fontmenu').remove(); e.stopPropagation(); return; }
+    e.stopPropagation();
+    closeEditorSettings();
+  };
+  const edPanelOutside = (e) => { if (edPanel && !edPanel.contains(e.target)) closeEditorSettings(); };
+  const openEditorSettings = () => {
+    if (edPanel) { closeEditorSettings(); return; }
+    const p = editorPrefs();
+    const panel = document.createElement('div');
+    panel.className = 'cur-ed-panel';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', 'Editor settings');
+    panel.innerHTML = '<div class="cur-ed-head"><span class="cur-ed-icon" aria-hidden="true"></span><h2>Editor</h2>'
+      + '<button type="button" class="cur-ed-reset">Reset</button>'
+      + '<button type="button" class="cur-ed-close" aria-label="Close" title="Close (Esc)"></button></div><div class="cur-ed-body"></div>';
+    const body = panel.querySelector('.cur-ed-body');
+    const section = (t) => { const h = document.createElement('div'); h.className = 'cur-ed-sec'; h.textContent = t; body.appendChild(h); };
+    const row = (label, control) => {
+      const r = document.createElement('div');
+      r.className = 'cur-ed-row';
+      const l = document.createElement('span');
+      l.className = 'cur-ed-label';
+      l.textContent = label;
+      r.append(l, control);
+      body.appendChild(r);
+      return r;
+    };
+    const segmented = (key, options, fmt = String) => {
+      const g = document.createElement('div');
+      g.className = 'cur-ed-seg';
+      g.setAttribute('role', 'radiogroup');
+      for (const o of options) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('role', 'radio');
+        b.textContent = fmt(o);
+        b.setAttribute('aria-checked', String(p[key] === o));
+        b.addEventListener('click', () => {
+          g.querySelectorAll('button').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+          p[key] = o;
+          setEditorPref(key, o);
+        });
+        g.appendChild(b);
+      }
+      return g;
+    };
+    const toggle = (key, label) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cur-ed-switch';
+      b.setAttribute('role', 'switch');
+      b.setAttribute('aria-checked', String(!!p[key]));
+      b.setAttribute('aria-label', label);
+      b.addEventListener('click', () => {
+        const on = b.getAttribute('aria-checked') !== 'true';
+        b.setAttribute('aria-checked', String(on));
+        p[key] = on;
+        setEditorPref(key, on);
+      });
+      return b;
+    };
+    // TEXT
+    section('Text');
+    const fontBtn = document.createElement('button');
+    fontBtn.type = 'button';
+    fontBtn.className = 'cur-ed-select';
+    fontBtn.setAttribute('aria-haspopup', 'listbox');
+    const fontLabel = () => {
+      const f = EDITOR_FONTS.find((x) => x[0] === p.font) || EDITOR_FONTS[0];
+      fontBtn.textContent = f[1];
+      fontBtn.style.fontFamily = f[2] || CONFIG.editorFont;
+    };
+    fontLabel();
+    fontBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = panel.querySelector('.cur-ed-fontmenu');
+      if (open) { open.remove(); return; }
+      const m = document.createElement('div');
+      m.className = 'cur-menu cur-ed-fontmenu';
+      m.setAttribute('role', 'listbox');
+      for (const [key, name, fam, css] of EDITOR_FONTS) {
+        if (css) loadEditorFont(key); // so each row shows its own font
+        const it = document.createElement('div');
+        it.className = 'cur-menu-item';
+        it.setAttribute('role', 'option');
+        it.setAttribute('aria-selected', String(key === p.font));
+        if (key === p.font) it.style.setProperty('--cur-mi-icon', 'var(--cur-icon-check)');
+        else it.classList.add('no-icon');
+        it.innerHTML = '<span class="cur-mi-label"></span>';
+        const lab = it.querySelector('.cur-mi-label');
+        lab.textContent = name;
+        lab.style.fontFamily = fam || CONFIG.editorFont;
+        it.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          p.font = key;
+          fontLabel();
+          m.remove();
+          setEditorPref('font', key);
+        });
+        m.appendChild(it);
+      }
+      const r = fontBtn.getBoundingClientRect(), pr = panel.getBoundingClientRect();
+      m.style.top = `${Math.round(r.bottom - pr.top + 4)}px`;
+      m.style.right = `${Math.round(pr.right - r.right)}px`;
+      panel.appendChild(m);
+    });
+    row('Font', fontBtn);
+    const step = document.createElement('div');
+    step.className = 'cur-ed-step';
+    step.innerHTML = '<button type="button" aria-label="Smaller" data-d="-1"></button><span class="cur-ed-val"></span><span class="cur-ed-unit">px</span><button type="button" aria-label="Larger" data-d="1"></button>';
+    const val = step.querySelector('.cur-ed-val');
+    val.textContent = p.size;
+    step.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+      p.size = Math.min(24, Math.max(10, p.size + Number(b.dataset.d)));
+      val.textContent = p.size;
+      setEditorPref('size', p.size);
+    }));
+    row('Size', step);
+    row('Line height', segmented('lineHeight', [1.4, 1.6, 1.8, 2], (x) => x.toFixed(1)));
+    row('Ligatures', toggle('ligatures', 'Ligatures'));
+    // INDENTATION
+    section('Indentation');
+    row('Tab size', segmented('tabSize', [2, 4, 8]));
+    row('Indent with', segmented('softTabs', [true, false], (x) => (x ? 'Spaces' : 'Tabs')));
+    // DISPLAY
+    section('Display');
+    row('Word wrap', toggle('wrap', 'Word wrap'));
+    row('Line numbers', toggle('lineNumbers', 'Line numbers'));
+    row('Indent guides', toggle('guides', 'Indent guides'));
+    row('Active line', toggle('activeLine', 'Highlight the active line'));
+    row('Invisibles', toggle('invisibles', 'Show invisible characters'));
+    row('Auto-close brackets', toggle('brackets', 'Auto-close brackets and quotes'));
+    panel.querySelector('.cur-ed-close').addEventListener('click', closeEditorSettings);
+    panel.querySelector('.cur-ed-reset').addEventListener('click', () => {
+      localStorage.removeItem(EDITOR_KEY);
+      applyEditorPrefs();
+      closeEditorSettings();
+      openEditorSettings();
+    });
+    panel.addEventListener('mousedown', (e) => { if (!e.target.closest('.cur-ed-fontmenu, .cur-ed-select')) { const m = panel.querySelector('.cur-ed-fontmenu'); if (m) m.remove(); } });
+    // over the editor's top right
+    const ed = document.querySelector('.editor-panel .ace_editor') || document.querySelector('.ace_editor');
+    const r = ed ? ed.getBoundingClientRect() : { top: 80, right: window.innerWidth - 20 };
+    panel.style.top = `${Math.max(48, Math.round(r.top + 8))}px`;
+    panel.style.left = `${Math.max(56, Math.round(r.right - 340 - 16))}px`;
+    document.body.appendChild(panel);
+    edPanel = panel;
+    document.addEventListener('keydown', edPanelKey, true);
+    setTimeout(() => document.addEventListener('mousedown', edPanelOutside, true), 0);
   };
 
   // ---------------------------------------------------------------------------
@@ -5379,6 +5780,7 @@
       label: t.label, checked: key === savedSyntax(), swatches: [0, 1, 2].map((i) => t.colors[i]),
       preview: () => paintSyntax(key), run: () => setSyntax(key),
     })), leave: () => paintSyntax(savedSyntax()) },
+    { label: 'Editor settings…', icon: 'type', run: () => openEditorSettings() },
     '-',
     { label: "What's new", icon: 'sparkles', run: () => openUrl(`${ORBIT_REPO}/commits/master`) },
     { label: 'Report a problem', icon: 'bug', run: () => openUrl(`${ORBIT_REPO}/issues/new`) },
@@ -6268,7 +6670,7 @@
       clear.className = 'cur-pb-icon';
       clear.title = 'Clear console';
       clear.setAttribute('aria-label', 'Clear console');
-      clear.style.setProperty('--i', 'var(--cur-icon-trash)');
+      clear.style.setProperty('--i', 'var(--cur-icon-brush-cleaning)');
       clear.addEventListener('click', () => { if (typeof con.clear === 'function') con.clear(); });
       const sp = document.createElement('span');
       sp.className = 'cur-pb-sp';
@@ -6304,6 +6706,272 @@
         barLink('cloud', 'Cloud Console', href(/Cloud Console/i, 'https://console.cloud.google.com/earth-engine/tasks'), 'Tasks page in the Cloud Console (opens in a new tab)'));
       tab.insertBefore(bar, tp);
     }
+  };
+
+  // ----- Inspector as a table (syncInspector, from syncEmptyStates and an observer) -----
+  // GEE's .inspect-panel stays rendered but off-screen (its zippies load lazily and are opened from
+  // here); Orbit reads it into { point, groups: [{ layer, kind, summary, rows: [{ name, value }] }] }
+  // and draws a toolbar (filter, All / Pixels / Objects, copy as CSV, Earth Engine's view), the
+  // clicked point (copy, copy as ee.Geometry.Point) and a table grouped by layer.
+  const INSP = { data: null, filter: '', kind: 'all', raw: false, busy: false, sig: '' };
+  const zw = (t) => (t || '').replace(/[​‌‍﻿]/g, '').trim();
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const trivialRow = (t) => {
+    const lab = t.querySelector(':scope > .label');
+    const name = zw(lab ? lab.textContent : '').replace(/:\s*$/, '');
+    let value = zw(t.textContent);
+    if (lab) value = zw(value.slice(zw(lab.textContent).length));
+    return { name, value };
+  };
+  const openZippy = async (z) => {
+    if (z && z.classList.contains('collapsed')) { z.querySelector(':scope > .header').click(); await wait(120); }
+  };
+  // the direct entries of an explorer zippy: trivial rows, and nested zippies as name + summary
+  const zippyEntries = (z) => {
+    const out = [];
+    for (const e of z.querySelectorAll(':scope > .body > .explorer, :scope > .body > .list > .explorer')) {
+      const t = e.querySelector(':scope > .trivial');
+      if (t) { out.push(trivialRow(t)); continue; }
+      const zz = e.querySelector(':scope > .zippy');
+      if (zz) {
+        const h = zz.querySelector(':scope > .header');
+        const lab = h.querySelector(':scope > .label');
+        const name = zw(lab ? lab.textContent : '').replace(/:\s*$/, '');
+        out.push({ name, value: zw(h.textContent).slice(zw(lab ? lab.textContent : '').length).trim(), zippy: zz });
+      }
+    }
+    return out;
+  };
+  const readInspector = async (panel) => {
+    const data = { point: null, groups: [] };
+    const pt = panel.querySelector(':scope > .explorer > .zippy');
+    if (pt) {
+      await openZippy(pt);
+      const v = {};
+      pt.querySelectorAll('.trivial').forEach((t) => { const r = trivialRow(t); v[r.name] = r.value; });
+      data.point = { lng: Number(v.Longitude), lat: Number(v.Latitude), zoom: v['Zoom Level'], scale: Number(v['Scale (approx. m/px)']) };
+    }
+    for (const view of panel.querySelectorAll('.inspect-view.inspect-image')) {
+      const h = view.querySelector('.zippy > .header');
+      const lab = h && h.querySelector('.label');
+      const layer = lab ? (lab.getAttribute('title') || zw(lab.textContent).replace(/:\s*$/, '')) : '';
+      if (!layer) continue;
+      const summary = zw((h.querySelector('.message') || {}).textContent || '');
+      const rows = [...view.querySelectorAll('.trivial')].map(trivialRow);
+      data.groups.push({ layer, kind: 'pixels', summary, rows, empty: !rows.length, chart: view.classList.contains('mode-chart') });
+    }
+    for (const z of panel.querySelectorAll('.inspect-view.inspect-object > .explorer > .zippy')) {
+      const h = z.querySelector(':scope > .header');
+      const lab = h.querySelector(':scope > .label');
+      const layer = zw(lab ? lab.textContent : '').replace(/:\s*$/, '');
+      const summary = zw(h.textContent).slice(zw(lab ? lab.textContent : '').length).trim();
+      await openZippy(z);
+      let rows = [];
+      const entries = zippyEntries(z);
+      const features = entries.filter((e) => e.zippy && /^\d+$/.test(e.name) && /^Feature/.test(e.value));
+      const props = async (fz, prefix) => {
+        await openZippy(fz);
+        const p = zippyEntries(fz).find((e) => e.name === 'properties' && e.zippy);
+        if (!p) return;
+        await openZippy(p.zippy);
+        zippyEntries(p.zippy).forEach((r) => rows.push({ name: r.name, value: r.value, feature: prefix }));
+      };
+      if (features.length) { for (const f of features.slice(0, 20)) await props(f.zippy, f.name); }
+      else if (/^Feature\b/.test(summary)) await props(z, null);
+      else rows = entries.map(({ name, value }) => ({ name, value }));
+      data.groups.push({ layer, kind: 'objects', summary, rows, empty: !rows.length });
+    }
+    return data;
+  };
+  // the table as tab-separated values: it pastes as a table in Sheets, Excel or a doc
+  const tsvCell = (v) => String(v).replace(/[\t\n\r]+/g, ' ');
+  const inspRows = () => {
+    const d = INSP.data;
+    if (!d) return [];
+    const q = INSP.filter.toLowerCase();
+    const out = [];
+    for (const g of d.groups) {
+      if (INSP.kind !== 'all' && g.kind !== INSP.kind) continue;
+      const layerHit = !q || g.layer.toLowerCase().includes(q);
+      const rows = g.rows.filter((r) => layerHit || `${r.name} ${r.value}`.toLowerCase().includes(q));
+      if (!rows.length && !(layerHit && g.empty)) continue;
+      out.push({ g, rows });
+    }
+    return out;
+  };
+  const markText = (el, text) => {
+    const q = INSP.filter;
+    const i = q ? text.toLowerCase().indexOf(q.toLowerCase()) : -1;
+    if (i < 0) { el.textContent = text; return; }
+    const m = document.createElement('mark');
+    m.textContent = text.slice(i, i + q.length);
+    el.append(text.slice(0, i), m, text.slice(i + q.length));
+  };
+  const iconBtn = (icon, label, run, cls = '') => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `cur-pb-icon ${cls}`.trim();
+    b.title = label;
+    b.setAttribute('aria-label', label);
+    b.style.setProperty('--i', `var(--cur-icon-${icon})`);
+    b.addEventListener('click', (e) => { e.stopPropagation(); run(b); });
+    return b;
+  };
+  const flashCopied = (b) => {
+    const i = b.style.getPropertyValue('--i');
+    b.style.setProperty('--i', 'var(--cur-icon-check)');
+    setTimeout(() => b.style.setProperty('--i', i), 1100);
+  };
+  const renderInspector = (tab) => {
+    const view = tab.querySelector(':scope > .cur-insp');
+    view.textContent = '';
+    const d = INSP.data;
+    if (!d) {
+      const e = document.createElement('div');
+      e.className = 'cur-insp-empty';
+      e.innerHTML = '<span class="cur-insp-empty-tile" aria-hidden="true"></span><div>Click on the map to inspect it</div><div class="cur-insp-empty-sub">Pixel values and objects of every layer at that point show up here.</div>';
+      view.appendChild(e);
+      return;
+    }
+    if (d.point && Number.isFinite(d.point.lng)) {
+      const { lng, lat } = d.point;
+      const c = document.createElement('div');
+      c.className = 'cur-insp-point';
+      c.innerHTML = '<span class="cur-insp-tile" aria-hidden="true"></span><span class="cur-insp-pt"><span class="cur-insp-coords"></span><span class="cur-insp-meta"></span></span>';
+      c.querySelector('.cur-insp-coords').textContent = `${fx(lng)}, ${fx(lat)}`;
+      const km = d.point.scale >= 1000 ? `${(d.point.scale / 1000).toFixed(2)} km/px` : `${Math.round(d.point.scale)} m/px`;
+      c.querySelector('.cur-insp-meta').textContent = `Longitude, latitude · zoom ${d.point.zoom} · ${km}`;
+      c.append(
+        iconBtn('copy', 'Copy coordinates', (b) => { copyText(`${lng}, ${lat}`); flashCopied(b); }),
+        iconBtn('map-pin', 'Copy as ee.Geometry.Point', (b) => { copyText(`ee.Geometry.Point([${lng}, ${lat}])`); flashCopied(b); }));
+      view.appendChild(c);
+    }
+    const groups = inspRows();
+    const t = document.createElement('div');
+    t.className = 'cur-insp-table';
+    t.setAttribute('role', 'table');
+    t.innerHTML = '<div class="cur-insp-th" role="row"><span role="columnheader">Name</span><span role="columnheader">Value</span></div>';
+    // copy the whole visible table, tab-separated: it pastes as a table in a spreadsheet
+    t.firstChild.appendChild(iconBtn('copy', 'Copy table', (b) => { copyText(inspTsv()); flashCopied(b); }, 'cur-insp-copy'));
+    for (const { g, rows } of groups) {
+      const gh = document.createElement('div');
+      gh.className = 'cur-insp-group';
+      gh.setAttribute('role', 'row');
+      gh.style.setProperty('--i', `var(--cur-icon-${g.kind === 'pixels' || /^Image/.test(g.summary) ? 'image' : 'table'})`);
+      gh.innerHTML = '<span class="cur-insp-layer"></span><span class="cur-insp-sum"></span><span class="cur-insp-kind"></span>';
+      markText(gh.querySelector('.cur-insp-layer'), g.layer);
+      gh.querySelector('.cur-insp-sum').textContent = g.summary;
+      gh.querySelector('.cur-insp-kind').textContent = g.kind === 'pixels' ? 'Pixel' : 'Object';
+      t.appendChild(gh);
+      if (g.empty) {
+        const r = document.createElement('div');
+        r.className = 'cur-insp-row is-none';
+        r.textContent = g.chart ? 'A chart: open Earth Engine’s view' : 'No data at this point';
+        t.appendChild(r);
+      }
+      for (const row of rows) {
+        const r = document.createElement('div');
+        r.className = 'cur-insp-row';
+        r.setAttribute('role', 'row');
+        r.innerHTML = '<span class="cur-insp-name" role="cell"></span><span class="cur-insp-val" role="cell"></span>';
+        const n = r.querySelector('.cur-insp-name');
+        if (row.feature != null) { const f = document.createElement('i'); f.textContent = `${row.feature} · `; n.appendChild(f); }
+        const nn = document.createElement('span');
+        markText(nn, row.name);
+        n.appendChild(nn);
+        markText(r.querySelector('.cur-insp-val'), row.value);
+        r.querySelector('.cur-insp-val').title = row.value;
+        t.appendChild(r);
+      }
+    }
+    if (!groups.length) {
+      const r = document.createElement('div');
+      r.className = 'cur-insp-row is-none';
+      r.textContent = INSP.filter ? 'Nothing matches the filter' : 'No layers at this point';
+      t.appendChild(r);
+    }
+    view.appendChild(t);
+  };
+  const inspTsv = () => {
+    const d = INSP.data;
+    const lines = [['layer', 'kind', 'feature', 'name', 'value', 'longitude', 'latitude'].join('\t')];
+    for (const { g, rows } of inspRows()) {
+      for (const r of rows) {
+        lines.push([g.layer, g.kind === 'pixels' ? 'pixel' : 'object', r.feature == null ? '' : r.feature, r.name, r.value,
+          d.point ? d.point.lng : '', d.point ? d.point.lat : ''].map(tsvCell).join('\t'));
+      }
+    }
+    return lines.join('\n');
+  };
+  const buildInspBar = (tab) => {
+    const bar = panelBar('Inspector');
+    bar.classList.add('cur-insp-bar');
+    const f = document.createElement('input');
+    f.type = 'search';
+    f.className = 'cur-insp-filter';
+    f.placeholder = 'Filter layers, bands, properties';
+    f.setAttribute('aria-label', 'Filter the inspector');
+    f.addEventListener('input', () => { INSP.filter = f.value.trim(); renderInspector(tab); });
+    f.addEventListener('keydown', (e) => e.stopPropagation());
+    const seg = document.createElement('div');
+    seg.className = 'cur-ed-seg cur-insp-seg';
+    seg.setAttribute('role', 'radiogroup');
+    [['all', 'All'], ['pixels', 'Pixels'], ['objects', 'Objects']].forEach(([k, label]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'radio');
+      b.textContent = label;
+      b.setAttribute('aria-checked', String(INSP.kind === k));
+      b.addEventListener('click', () => {
+        INSP.kind = k;
+        seg.querySelectorAll('button').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+        renderInspector(tab);
+      });
+      seg.appendChild(b);
+    });
+    const title = document.createElement('span');
+    title.className = 'cur-insp-title';
+    title.textContent = 'Earth Engine’s view';
+    // the toggle shows the view it switches to
+    const raw = iconBtn('list-tree', 'Earth Engine’s view', () => {
+      INSP.raw = !INSP.raw;
+      tab.classList.toggle('cur-insp-raw', INSP.raw);
+      raw.style.setProperty('--i', `var(--cur-icon-${INSP.raw ? 'table' : 'list-tree'})`);
+      raw.title = INSP.raw ? 'Table view' : 'Earth Engine’s view';
+      raw.setAttribute('aria-label', raw.title);
+    });
+    bar.append(title, f, seg, raw);
+    return bar;
+  };
+  let inspTimer = 0;
+  const syncInspector = () => {
+    const panel = document.querySelector('.inspect-panel');
+    const tab = panel && panel.parentElement;
+    if (!tab) return;
+    if (!tab.querySelector(':scope > .cur-insp-bar')) {
+      tab.classList.add('cur-insp-on');
+      const view = document.createElement('div');
+      view.className = 'cur-insp';
+      tab.insertBefore(buildInspBar(tab), panel);
+      tab.insertBefore(view, panel);
+      new MutationObserver(() => { clearTimeout(inspTimer); inspTimer = setTimeout(syncInspector, 150); }).observe(panel, { childList: true, subtree: true });
+      renderInspector(tab);
+    }
+    if (INSP.busy) return;
+    // a new click replaces GEE's whole tree: key on the point's header and the views
+    const head = panel.querySelector(':scope > .explorer > .zippy > .header');
+    const sig = head ? `${zw(head.textContent)}|${panel.textContent.length}` : '';
+    if (sig === INSP.sig) return;
+    INSP.sig = sig;
+    if (!head) { INSP.data = null; renderInspector(tab); return; }
+    INSP.busy = true;
+    readInspector(panel).then((d) => { INSP.data = d; }, () => {}).then(() => {
+      INSP.busy = false;
+      renderInspector(tab);
+      // opening zippies changed the tree: take its new signature as read
+      const h = panel.querySelector(':scope > .explorer > .zippy > .header');
+      INSP.sig = h ? `${zw(h.textContent)}|${panel.textContent.length}` : '';
+    });
   };
 
   const renderGeoPanel = () => {
@@ -6472,6 +7140,7 @@
       const syncEmptyStates = () => {
         for (const con of document.querySelectorAll('ee-console')) con.toggleAttribute('cur-empty', !con.children.length);
         syncPanelBars();
+        syncInspector();
         syncRunning();
         syncSideHeads();
         syncSearchKinds();
