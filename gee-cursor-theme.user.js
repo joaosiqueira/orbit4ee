@@ -110,6 +110,18 @@
     info: `<circle cx='12' cy='12' r='10'/><path d='M12 16v-4'/><path d='M12 8h.01'/>`,
     'arrow-left-right': `<path d='M8 3 4 7l4 4'/><path d='M4 7h16'/><path d='m16 21 4-4-4-4'/><path d='M20 17H4'/>`,
     'circle-plus': `<circle cx='12' cy='12' r='10'/><path d='M8 12h8'/><path d='M12 8v8'/>`,
+    lock: `<rect width='18' height='11' x='3' y='11' rx='2' ry='2'/><path d='M7 11V7a5 5 0 0 1 10 0v4'/>`,
+    'lock-open': `<rect width='18' height='11' x='3' y='11' rx='2' ry='2'/><path d='M7 11V7a5 5 0 0 1 9.9-1'/>`,
+    map: `<path d='M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z'/><path d='M15 5.764v15'/><path d='M9 3.236v15'/>`,
+    mountain: `<path d='m8 3 4 8 5-5 5 15H2L8 3z'/>`,
+    minimize: `<path d='M8 3v3a2 2 0 0 1-2 2H3'/><path d='M21 8h-3a2 2 0 0 1-2-2V3'/><path d='M3 16h3a2 2 0 0 1 2 2v3'/><path d='M16 21v-3a2 2 0 0 1 2-2h3'/>`,
+    globe: `<circle cx='12' cy='12' r='10'/><path d='M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20'/><path d='M2 12h20'/>`,
+    tag: `<path d='M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z'/><circle cx='7.5' cy='7.5' r='.5' fill='black'/>`,
+    eye: `<path d='M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0'/><circle cx='12' cy='12' r='3'/>`,
+    'eye-off': `<path d='M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49'/><path d='M14.084 14.158a3 3 0 0 1-4.242-4.242'/><path d='M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143'/><path d='m2 2 20 20'/>`,
+    trash: `<path d='M3 6h18'/><path d='M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6'/><path d='M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2'/><path d='M10 11v6'/><path d='M14 11v6'/>`,
+    braces: `<path d='M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1'/><path d='M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1'/>`,
+    shapes: `<path d='M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z'/><rect x='3' y='14' width='7' height='7' rx='1'/><circle cx='17.5' cy='17.5' r='3.5'/>`,
     'sun-moon': `<path d='M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4'/><path d='M12 2v2'/><path d='M12 20v2'/><path d='m4.9 4.9 1.4 1.4'/><path d='m17.7 17.7 1.4 1.4'/><path d='M2 12h2'/><path d='M20 12h2'/><path d='m6.3 17.7-1.4 1.4'/><path d='m19.1 4.9-1.4 1.4'/>`,
   };
   const ICON_VARS = Object.entries(ICONS).map(([k, v]) => `--cur-icon-${k}: ${svgIcon(v)};`).join('\n');
@@ -420,6 +432,72 @@
   }
   #cur-rail button:hover .cur-rail-tip { opacity: 1; transform: translate(0, -50%); transition-delay: .25s; }
   /* account (bottom of the rail) */
+  /* Geometries panel: the script's imports, moved out of the editor (GEE's .env-list stays
+     in the DOM, hidden, and the panel drives its buttons) */
+  /* off-screen rather than display: none, so GEE's own buttons there (Show generated code) still work */
+  html.cur-geo .editor-panel .env-list {
+    position: fixed !important; left: -10000px !important; top: 0 !important; visibility: hidden !important; pointer-events: none !important;
+  }
+  #cur-geo-panel {
+    position: fixed; z-index: 6; box-sizing: border-box; display: flex; flex-direction: column;
+    background: var(--cur-bg-side); border-right: 1px solid var(--cur-border); color: var(--cur-fg); font: 400 13px var(--cur-font-ui);
+  }
+  #cur-geo-panel[hidden] { display: none; }
+  #cur-geo-panel .cur-geo-head {
+    display: flex; align-items: center; gap: 4px; height: 35px; padding: 0 8px 0 16px; flex: none;
+    font: 600 11px var(--cur-font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--cur-fg-muted);
+  }
+  #cur-geo-panel .cur-geo-head .cur-geo-count { color: var(--cur-fg-subtle); font-weight: 500; margin-left: 4px; }
+  #cur-geo-panel .cur-geo-head .cur-geo-grow { flex: 1; }
+  #cur-geo-panel button {
+    all: unset; box-sizing: border-box; width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center;
+    cursor: pointer; color: var(--cur-fg-muted); flex: none;
+  }
+  #cur-geo-panel button::before {
+    content: ''; width: 15px; height: 15px; background: currentColor;
+    -webkit-mask: var(--i) center / 15px 15px no-repeat; mask: var(--i) center / 15px 15px no-repeat;
+  }
+  #cur-geo-panel button[hidden] { display: none; }
+  #cur-geo-panel button:hover { background: var(--cur-bg-hover); color: var(--cur-fg-strong); }
+  #cur-geo-panel button.danger:hover { color: var(--cur-error); }
+  #cur-geo-panel .cur-geo-list { flex: 1; overflow: auto; padding: 2px 8px 12px; }
+  #cur-geo-panel .cur-geo-row {
+    --c: var(--cur-fg-muted);
+    display: flex; align-items: center; gap: 10px; padding: 7px 6px 7px 8px; border-radius: 8px; cursor: pointer;
+    border: 1px solid transparent; margin-bottom: 2px;
+  }
+  #cur-geo-panel .cur-geo-row:hover { background: var(--cur-bg-hover); }
+  #cur-geo-panel .cur-geo-row.is-selected {
+    background: color-mix(in srgb, var(--c) 14%, transparent); border-color: color-mix(in srgb, var(--c) 45%, transparent);
+  }
+  #cur-geo-panel .cur-geo-kind {
+    width: 30px; height: 30px; border-radius: 8px; flex: none; display: grid; place-items: center;
+    background: color-mix(in srgb, var(--c) 18%, transparent);
+  }
+  #cur-geo-panel .cur-geo-kind::before {
+    content: ''; width: 16px; height: 16px; background: var(--c);
+    -webkit-mask: var(--i) center / 16px 16px no-repeat; mask: var(--i) center / 16px 16px no-repeat;
+  }
+  #cur-geo-panel .cur-geo-text { flex: 1; min-width: 0; }
+  #cur-geo-panel .cur-geo-name {
+    color: var(--cur-fg-strong); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  #cur-geo-panel .cur-geo-desc {
+    color: var(--cur-fg-subtle); font: 400 11.5px var(--cur-font-code); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px;
+  }
+  #cur-geo-panel .cur-geo-row.is-hidden .cur-geo-kind, #cur-geo-panel .cur-geo-row.is-hidden .cur-geo-text { opacity: .45; }
+  #cur-geo-panel .cur-geo-actions { display: flex; gap: 1px; opacity: 0; transition: opacity .12s; }
+  #cur-geo-panel .cur-geo-row:hover .cur-geo-actions, #cur-geo-panel .cur-geo-row.is-selected .cur-geo-actions { opacity: 1; }
+  #cur-geo-panel .cur-geo-row.is-hidden .cur-geo-actions .cur-geo-eye { color: var(--cur-fg-strong); }
+  #cur-geo-panel .cur-geo-row.is-hidden .cur-geo-actions { opacity: 1; }
+  #cur-geo-panel .cur-geo-empty {
+    margin: 28px 16px; text-align: center; color: var(--cur-fg-subtle); font-size: 12.5px; line-height: 1.55;
+  }
+  #cur-geo-panel .cur-geo-empty::before {
+    content: ''; display: block; width: 28px; height: 28px; margin: 0 auto 12px; background: var(--cur-fg-subtle);
+    -webkit-mask: var(--cur-icon-shapes) center / 28px 28px no-repeat; mask: var(--cur-icon-shapes) center / 28px 28px no-repeat;
+  }
+  #cur-geo-panel .cur-geo-empty b { color: var(--cur-fg); font-weight: 500; display: block; margin-bottom: 4px; font-size: 13px; }
   #cur-rail button.cur-rail-account::before { display: none; }
   #cur-rail button.cur-rail-account img, #cur-rail button.cur-rail-account .cur-rail-initial {
     width: 28px; height: 28px; border-radius: 50%; object-fit: cover; box-sizing: border-box;
@@ -552,6 +630,11 @@
     color: var(--cur-fg-subtle); user-select: none;
   }
   .cur-menu-sep + .cur-menu-header { padding-top: 6px; }
+  .cur-menu-item.is-selected .cur-mi-label { color: var(--cur-fg-strong); }
+  .cur-menu-item.is-selected::after {
+    content: ''; flex: none; width: 14px; height: 14px; background: var(--cur-accent); ${maskCss('check', '14px')}
+  }
+  .cur-menu-item.is-selected:hover::after { background: #fff; }
   .cur-menu-item.danger:hover:not([aria-disabled="true"]) { background: rgba(241, 76, 76, .16); color: #ff8a8a; }
   .cur-menu-item.danger:hover:not([aria-disabled="true"])::before { background: #ff8a8a; }
   /* menus opened from the rail grow to the right and upwards */
@@ -1041,21 +1124,31 @@
   .map-manager > div { background-color: var(--cur-bg) !important; }
   /* ---------- controls floating on the map: dark glass cards, Lucide icons ---------- */
   .ui-root {
-    --cur-glass: rgba(24, 24, 24, .86);
+    --cur-glass: rgba(24, 24, 24, .95);
     --cur-glass-border: rgba(255, 255, 255, .09);
     --cur-glass-shadow: 0 6px 20px rgba(0, 0, 0, .35);
+    --cur-kit-bg: rgba(26, 26, 26, .97);
+    /* one grid for every map control: 38px tiles, 10px from the map edges */
+    --cur-tile: 38px;
   }
+  /* Google places the zoom for its own (narrower) size: widen it and shift it onto the 10px edge */
+  .gm-style .gm-bundled-control .gmnoprint > div {
+    width: var(--cur-tile) !important; height: auto !important; border-radius: 10px !important; box-sizing: border-box;
+  }
+  .gm-style .gm-bundled-control > .gmnoprint { transform: translate(-13px, -33px); }
+  .gm-style .gm-bundled-control button.gm-control-active { width: 36px !important; height: 36px !important; }
   /* zoom +/- */
   .gm-style .gm-bundled-control .gmnoprint > div {
-    background: var(--cur-glass) !important; backdrop-filter: blur(12px) saturate(1.2);
+    background: var(--cur-kit-bg) !important; backdrop-filter: blur(12px) saturate(1.2);
     border: 1px solid var(--cur-glass-border); border-radius: 8px !important; box-shadow: var(--cur-glass-shadow) !important;
     overflow: hidden;
   }
   .gm-style .gm-bundled-control .gmnoprint > div > div { background: var(--cur-glass-border) !important; margin: 0 6px !important; }
   .gm-style button.gm-control-active, .gm-style .gm-fullscreen-control {
-    background: transparent !important; color: var(--cur-fg) !important; box-shadow: none !important;
-    display: grid !important; place-items: center;
+    background: transparent !important; color: var(--cur-fg) !important; box-shadow: none !important; place-items: center;
   }
+  /* centre the icon, but never un-hide a control Google hides inline (fullscreenControl: false) */
+  .gm-style button.gm-control-active:not([style*="display: none"]) { display: grid !important; }
   .gm-style button.gm-control-active > img { display: none !important; }
   .gm-style button.gm-control-active::before {
     content: ''; width: 16px; height: 16px; background: currentColor; ${maskCss('plus', '16px')}
@@ -1064,11 +1157,11 @@
   .gm-style button.gm-control-active:hover { background: rgba(255, 255, 255, .08) !important; color: var(--cur-fg-strong) !important; }
   /* fullscreen */
   .gm-style .gm-fullscreen-control {
-    background: var(--cur-glass) !important; backdrop-filter: blur(12px) saturate(1.2);
+    background: var(--cur-kit-bg) !important; backdrop-filter: blur(12px) saturate(1.2);
     border: 1px solid var(--cur-glass-border) !important; border-radius: 8px !important; box-shadow: var(--cur-glass-shadow) !important;
   }
   .gm-style button.gm-fullscreen-control::before { ${maskCss('maximize', '15px')} width: 15px; height: 15px; }
-  .gm-style .gm-fullscreen-control:hover { background: rgba(40, 40, 40, .92) !important; }
+  .gm-style .gm-fullscreen-control:hover { background: #2a2a2a !important; }
   /* Map / Satellite: one segmented control */
   .gm-style .gm-style-mtc-bbw {
     display: flex !important; gap: 2px; padding: 3px; border-radius: 9px;
@@ -1095,17 +1188,64 @@
   }
   .gm-style .gm-style-mtc ul li:hover { background: var(--cur-bg-hover) !important; }
   .gm-style .gm-style-mtc ul li span span { background-color: var(--cur-fg) !important; }
+  /* map kit, bottom right (placed through the Maps API by initMapKit): base map, full screen, zoom */
+  .gm-style .cur-basemap { margin: 0 10px 10px 0; display: flex; flex-direction: column; gap: 8px; }
+  .gm-style .cur-basemap button {
+    all: unset; box-sizing: border-box; width: var(--cur-tile); height: var(--cur-tile); display: grid; place-items: center; cursor: pointer;
+    border-radius: 10px; background: var(--cur-kit-bg); border: 1px solid var(--cur-glass-border);
+    box-shadow: var(--cur-glass-shadow); color: var(--cur-fg); transition: background .12s, color .12s;
+  }
+  .gm-style .cur-basemap button::before { content: ''; width: 16px; height: 16px; background: currentColor; ${maskCss('map', '16px')} }
+  .gm-style .cur-basemap button.cur-kit-fullscreen::before { ${maskCss('maximize', '15px')} }
+  .gm-style .cur-basemap button.cur-kit-fullscreen.is-on::before { ${maskCss('minimize', '15px')} }
+  .gm-style .cur-basemap button:hover, .gm-style .cur-basemap button[aria-expanded="true"] { background: #2a2a2a; color: var(--cur-fg-strong); }
+  .cur-menu.cur-basemap-menu { min-width: 220px; animation: cur-pop .14s ease-out; }
+  /* drawing, re-laid out (positions and looks only; GEE/Google keep all behaviour):
+     vertical tool palette on the left, Geometry Imports right below it, and the drawing
+     status as a pill at the top centre of the map */
+  .gm-style .map-control-list.geometry-editor { left: 0 !important; top: 178px !important; }
+  .gm-style .drawingmanager-message { left: 50% !important; top: 0 !important; transform: translateX(-50%); }
+  /* Geometry Imports collapses to an icon (badge added by syncGeoBadges) and expands on hover */
+  .gm-style .map-control-list.geometry-editor:not(:hover) {
+    width: 38px !important; min-width: 0 !important; max-width: 38px !important; height: 38px !important; overflow: visible !important;
+  }
+  .gm-style .map-control-list.geometry-editor:not(:hover) > .inner { visibility: hidden; }
+  .gm-style .map-control-list.geometry-editor:hover .cur-geo-badge { display: none; }
+  .cur-geo-badge {
+    --c: var(--cur-fg-muted);
+    position: absolute; left: 0; top: 0; width: 38px; height: 38px; box-sizing: border-box; display: grid; place-items: center;
+    border-radius: 10px; background: var(--cur-kit-bg); border: 1px solid var(--cur-glass-border);
+    box-shadow: var(--cur-glass-shadow); pointer-events: none; transition: background .2s, border-color .2s;
+  }
+  .cur-geo-badge::before {
+    content: ''; width: 18px; height: 18px; background: var(--c);
+    -webkit-mask: var(--cur-geo-icon, var(--cur-icon-shapes)) center / 18px 18px no-repeat;
+    mask: var(--cur-geo-icon, var(--cur-icon-shapes)) center / 18px 18px no-repeat;
+  }
+  .cur-geo-badge.is-active {
+    background: color-mix(in srgb, var(--c) 20%, rgba(26, 26, 26, .97));
+    border-color: color-mix(in srgb, var(--c) 60%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 18%, transparent), var(--cur-glass-shadow);
+  }
+  .cur-geo-badge[data-type="point"] { --cur-geo-icon: var(--cur-icon-map-pin); }
+  .cur-geo-badge[data-type="line"] { --cur-geo-icon: var(--cur-icon-spline); }
+  .cur-geo-badge[data-type="polygon"] { --cur-geo-icon: var(--cur-icon-pentagon); }
+  .cur-geo-badge[data-type="rectangle"] { --cur-geo-icon: var(--cur-icon-square); }
   /* drawing tools: hand, point, line, polygon, rectangle */
-  .ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw) {
-    display: flex !important; gap: 2px; padding: 3px; border-radius: 9px;
+  .ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw):not([style*="display: none"]) {
+    display: flex !important; flex-direction: column; gap: 2px; padding: 3px; border-radius: 10px;
     background: var(--cur-glass); backdrop-filter: blur(12px) saturate(1.2);
     border: 1px solid var(--cur-glass-border); box-shadow: var(--cur-glass-shadow);
   }
   .ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw) > div { float: none !important; }
   .ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw) button {
-    width: 28px !important; height: 28px !important; padding: 0 !important; border-radius: 6px !important;
+    width: 30px !important; height: 30px !important; padding: 0 !important; border-radius: 7px !important;
     background: transparent !important; box-shadow: none !important; color: var(--cur-fg-muted) !important;
-    display: grid !important; place-items: center;
+    display: grid !important; place-items: center; transition: background .12s, color .12s;
+  }
+  /* a hairline between "hand" (pan) and the shape tools */
+  .ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw) > div:first-child {
+    padding-bottom: 3px; margin-bottom: 1px; border-bottom: 1px solid var(--cur-glass-border);
   }
   .ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw) button > span { display: none !important; }
   .ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw) button::before {
@@ -1114,24 +1254,122 @@
   ${['hand', 'map-pin', 'spline', 'pentagon', 'square'].map((icon, i) =>
     `.ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw) > div:nth-child(${i + 1}) button::before { ${maskCss(icon, '16px')} }`).join('\n  ')}
   .ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw) button:hover { color: var(--cur-fg-strong) !important; background: rgba(255, 255, 255, .08) !important; }
-  .ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw) button[aria-checked="true"] { color: #fff !important; background: var(--cur-accent) !important; }
+  .ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw) button[aria-checked="true"] {
+    color: #fff !important; background: var(--cur-accent) !important; box-shadow: 0 2px 8px rgba(34, 141, 242, .35) !important;
+  }
+  .ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw) > div:first-child button[aria-checked="true"] {
+    background: rgba(255, 255, 255, .12) !important; box-shadow: none !important;
+  }
   /* GEE "Layers" panel */
-  .map-control-list.layer-list { background: transparent !important; box-shadow: none !important; border: 0 !important; }
+  .map-control-list.layer-list {
+    background: transparent !important; box-shadow: none !important; border: 0 !important; margin-right: 10px !important;
+    width: 240px !important; max-width: none !important; min-width: 0 !important;
+  }
+  .map-control-list.layer-list .title { height: 36px !important; line-height: 36px !important; box-sizing: border-box; }
   .map-control-list.layer-list > .inner {
     background: var(--cur-glass) !important; backdrop-filter: blur(12px) saturate(1.2);
-    border: 1px solid var(--cur-glass-border); border-radius: 9px; box-shadow: var(--cur-glass-shadow) !important; overflow: hidden;
+    border: 1px solid var(--cur-glass-border); border-radius: 10px; box-shadow: var(--cur-glass-shadow) !important; overflow: hidden;
   }
   .map-control-list.layer-list .title, .map-control-list.layer-list .layers-list { background: transparent !important; }
   .map-control-list.layer-list .title { font: 500 12.5px var(--cur-font-ui) !important; color: var(--cur-fg-strong) !important; }
   .map-control-list.layer-list.expanded .title, .map-control-list.layer-list:hover .title { background: rgba(255, 255, 255, .06) !important; }
   .map-control-list.layer-list .tile-monitor { border-radius: 6px; }
-  .map-control-list.layer-list .layer { font: 400 12.5px var(--cur-font-ui); border-radius: 6px; }
+  .map-control-list.layer-list .layer { font: 400 12.5px var(--cur-font-ui); border-radius: 6px; padding-right: 12px !important; box-sizing: border-box; }
+  /* GEE leaves the name at line-height: normal in a 24px flex row, so the text sat above the checkbox */
+  .map-control-list.layer-list .layer .name { line-height: 24px !important; height: 24px; }
   .map-control-list.layer-list .layer:hover { background: rgba(255, 255, 255, .06) !important; }
   .map-control-list .opacity-slider .goog-slider-scale { height: 3px !important; border: 0 !important; border-radius: 3px; background: #4a4a4a !important; }
   .map-control-list .opacity-slider .goog-slider-thumb {
     width: 10px !important; height: 10px !important; border-radius: 50% !important; background: #fff !important;
     box-shadow: 0 0 0 2px rgba(34, 141, 242, .4) !important;
+    top: 6.5px !important; /* centred on the 3px track, which GEE puts at top: 10px */
   }
+  /* GEE "Geometry Imports" panel (shows up while drawing) */
+  .map-control-list.geometry-editor {
+    background: transparent !important; box-shadow: none !important; border: 0 !important; width: 240px !important; min-width: 0;
+    max-width: none !important; /* GEE collapses it to 110px, which cuts "Geometry Imports" */
+  }
+  .map-control-list.geometry-editor > .inner {
+    background: var(--cur-kit-bg) !important; backdrop-filter: blur(12px) saturate(1.2);
+    border: 1px solid var(--cur-glass-border); border-radius: 9px; box-shadow: var(--cur-glass-shadow) !important; overflow: hidden;
+  }
+  .map-control-list.geometry-editor .title, .map-control-list.geometry-editor .layers-list { background: transparent !important; }
+  .map-control-list.geometry-editor .title {
+    height: 36px !important; line-height: 36px !important; box-sizing: border-box;
+    font: 500 12.5px var(--cur-font-ui) !important; color: var(--cur-fg-strong) !important;
+    border-color: var(--cur-glass-border) !important; white-space: nowrap;
+  }
+  .map-control-list.geometry-editor:hover .title { background: rgba(255, 255, 255, .06) !important; }
+  .map-control-list.geometry-editor .layers-list { overflow-x: hidden !important; padding: 3px 0; }
+  .map-control-list.geometry-editor .layer { font: 500 12.5px var(--cur-font-ui); border-radius: 6px; margin: 0 4px; box-sizing: border-box; width: calc(100% - 8px) !important; }
+  .map-control-list.geometry-editor .layer:hover { background: rgba(255, 255, 255, .06) !important; }
+  .map-control-list.geometry-editor .layer.selected { background: rgba(34, 141, 242, .16) !important; }
+  .map-control-list.geometry-editor .layer .name { color: var(--cur-fg-strong) !important; }
+  .map-control-list.geometry-editor .layer .summary {
+    color: var(--cur-fg-subtle) !important; font: 400 11.5px var(--cur-font-code); margin-left: 6px; font-variant-numeric: tabular-nums;
+  }
+  .map-control-list.geometry-editor .layer { display: flex; align-items: center; gap: 8px; }
+  .map-control-list.geometry-editor .layer .map-control-checkbox { order: 0; }
+  .map-control-list.geometry-editor .layer .swatch { order: 1; }
+  .map-control-list.geometry-editor .layer .description {
+    order: 2; flex: 1; min-width: 0; display: flex; align-items: baseline; line-height: 28px !important; margin: 0 !important; padding: 0 !important;
+  }
+  .map-control-list.geometry-editor .layer .edit-button { order: 3; }
+  .map-control-list.geometry-editor .layer .lock-button { order: 4; }
+  .map-control-list.geometry-editor .swatch {
+    width: 10px !important; height: 10px !important; border-radius: 50% !important; border: 0 !important; margin: 0 !important;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, .12); flex: none;
+  }
+  .map-control-list.geometry-editor .layer .edit-button, .map-control-list.geometry-editor .layer .lock-button:not(.locked) {
+    opacity: 0 !important; transition: opacity .12s;
+  }
+  .map-control-list.geometry-editor .layer:hover .edit-button, .map-control-list.geometry-editor .layer:hover .lock-button {
+    opacity: .8 !important;
+  }
+  .map-control-list.geometry-editor .edit-button, .map-control-list.geometry-editor .lock-button {
+    filter: none !important; background-image: none !important; background-color: var(--cur-fg-muted) !important; opacity: .8;
+  }
+  .map-control-list.geometry-editor .edit-button { ${maskCss('settings', '14px')} }
+  .map-control-list.geometry-editor .lock-button { ${maskCss('lock-open', '14px')} }
+  .map-control-list.geometry-editor .lock-button.locked { ${maskCss('lock', '14px')} }
+  .map-control-list.geometry-editor .edit-button:hover, .map-control-list.geometry-editor .lock-button:hover {
+    background-color: var(--cur-fg-strong) !important; opacity: 1;
+  }
+  .map-control-list.geometry-editor .create-button {
+    font: 500 12.5px var(--cur-font-ui) !important; color: var(--cur-accent) !important;
+    border-top: 1px solid var(--cur-glass-border) !important; background: transparent !important;
+  }
+  .map-control-list.geometry-editor .create-button:hover { background: rgba(34, 141, 242, .12) !important; }
+  /* drawing hint bar ("Point drawing." + Exit / Delete / lock) */
+  .gm-style .drawingmanager-message {
+    background: var(--cur-glass) !important; backdrop-filter: blur(12px) saturate(1.2);
+    border: 1px solid var(--cur-glass-border) !important; border-radius: 999px !important; box-shadow: var(--cur-glass-shadow) !important;
+    color: var(--cur-fg) !important; font: 500 12.5px/24px var(--cur-font-ui) !important; white-space: nowrap;
+    padding: 4px 4px 4px 28px !important; height: auto !important; margin-top: 10px !important;
+  }
+  /* live dot */
+  .gm-style .drawingmanager-message::before {
+    content: ''; position: absolute; left: 12px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%;
+    background: var(--cur-accent); box-shadow: 0 0 0 0 rgba(34, 141, 242, .6); animation: cur-live 1.8s ease-out infinite;
+  }
+  @keyframes cur-live { 70% { box-shadow: 0 0 0 7px rgba(34, 141, 242, 0); } 100% { box-shadow: 0 0 0 0 rgba(34, 141, 242, 0); } }
+  .gm-style .drawingmanager-message u { text-decoration-color: rgba(255, 255, 255, .35); text-underline-offset: 2px; }
+  .gm-style .drawingmanager-message .buttons { margin-left: 12px; }
+  .gm-style .drawingmanager-message .jfk-button {
+    height: 24px !important; line-height: 24px !important; min-width: 0 !important; margin: 0 0 0 4px !important; padding: 0 12px !important;
+    border-radius: 999px !important; border: 1px solid rgba(255, 255, 255, .1) !important; background: rgba(255, 255, 255, .06) !important;
+    color: var(--cur-fg-strong) !important; font: 500 12px/22px var(--cur-font-ui) !important; box-shadow: none !important;
+  }
+  .gm-style .drawingmanager-message .jfk-button:hover { background: rgba(255, 255, 255, .12) !important; }
+  .gm-style .drawingmanager-message .jfk-button:first-child { background: var(--cur-accent) !important; border-color: transparent !important; color: #fff !important; }
+  .gm-style .drawingmanager-message .jfk-button:first-child:hover { background: var(--cur-accent-hover) !important; }
+  .gm-style .drawingmanager-message .jfk-button u { text-decoration-color: rgba(255, 255, 255, .5); }
+  .gm-style .drawingmanager-message .lock-button { width: 26px !important; padding: 0 !important; position: relative; }
+  .gm-style .drawingmanager-message .lock-button img { opacity: 0 !important; }
+  .gm-style .drawingmanager-message .lock-button::after {
+    content: ''; position: absolute; inset: 0; background: var(--cur-fg); ${maskCss('lock-open', '14px')}
+  }
+  .gm-style .drawingmanager-message .lock-button.locked::after { ${maskCss('lock', '14px')} background: var(--cur-warning); }
 
   /* ---------- layer visualization editor (gear next to a layer) ---------- */
   .modal-dialog.visualization-popup {
@@ -1607,7 +1845,153 @@
       }
     });
   };
+  // ---------------------------------------------------------------------------
+  // Map kit. GEE keeps its google.maps.Map in a closure; the first call of any Map
+  // method hands the instance over (prototype patch). The Maps API then places the
+  // controls: base map button, full screen and zoom stacked at the bottom right
+  // (RIGHT_BOTTOM grows upwards), and Google's Map/Satellite control is replaced by
+  // the base map menu.
+  // ---------------------------------------------------------------------------
+  const BASEMAPS = [
+    { id: 'roadmap', label: 'Map', icon: 'map' },
+    { id: 'terrain', label: 'Terrain', icon: 'mountain' },
+    { id: 'satellite', label: 'Satellite', icon: 'globe' },
+    { id: 'hybrid', label: 'Satellite with labels', icon: 'tag' },
+  ];
+  const kitMaps = new WeakSet();
+  const openBasemapMenu = (map, anchor) => {
+    if (menuEl) { const was = anchor.getAttribute('aria-expanded') === 'true'; closeMenu(); if (was) return; }
+    const ids = (map.get('mapTypeControlOptions') || {}).mapTypeIds || BASEMAPS.map((b) => b.id);
+    const current = map.getMapTypeId();
+    const known = BASEMAPS.filter((b) => ids.includes(b.id));
+    const custom = ids.filter((id) => !BASEMAPS.some((b) => b.id === id)).map((id) => {
+      const t = map.mapTypes && map.mapTypes.get(id);
+      return { id, label: (t && t.name) || id, icon: 'palette' };
+    });
+    const items = [{ header: 'Base map' }, ...[...known, ...custom].map((b) => ({
+      label: b.label, icon: b.icon, selected: b.id === current, run: () => map.setMapTypeId(b.id),
+    }))];
+    menuEl = buildMenu(items);
+    menuEl.classList.add('cur-basemap-menu');
+    document.body.appendChild(menuEl);
+    const r = anchor.getBoundingClientRect();
+    menuEl.style.right = `${Math.round(window.innerWidth - r.left + 8)}px`;
+    menuEl.style.bottom = `${Math.max(6, Math.round(window.innerHeight - r.bottom))}px`;
+    anchor.setAttribute('aria-expanded', 'true');
+  };
+  const setupMapKit = (map) => {
+    const g = window.google.maps;
+    const P = g.ControlPosition;
+    const apply = () => {
+      if (map.get('mapTypeControl') !== false) map.setOptions({ mapTypeControl: false });
+      const z = map.get('zoomControlOptions');
+      if (!z || z.position !== P.RIGHT_BOTTOM) map.setOptions({ zoomControlOptions: { position: P.RIGHT_BOTTOM } });
+      // Google always puts its full-screen button at the very bottom; the kit has its own.
+      if (map.get('fullscreenControl') !== false) map.setOptions({ fullscreenControl: false });
+    };
+    apply();
+    // GEE (or a user script) may set these again: put them back.
+    ['maptypecontrol_changed', 'zoomcontroloptions_changed', 'fullscreencontrol_changed']
+      .forEach((ev) => g.event.addListener(map, ev, () => setTimeout(apply, 0)));
+    const wrap = document.createElement('div');
+    wrap.className = 'cur-basemap';
+    // full screen (same target as Google's own button: the map's div)
+    const fs = document.createElement('button');
+    fs.type = 'button';
+    fs.className = 'cur-kit-fullscreen';
+    const syncFs = () => {
+      const on = document.fullscreenElement === map.getDiv();
+      fs.classList.toggle('is-on', on);
+      fs.title = on ? 'Exit full screen' : 'Full screen';
+      fs.setAttribute('aria-label', fs.title);
+    };
+    syncFs();
+    document.addEventListener('fullscreenchange', syncFs);
+    fs.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (document.fullscreenElement) document.exitFullscreen();
+      else map.getDiv().requestFullscreen();
+    });
+    wrap.appendChild(fs);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.title = 'Base map';
+    btn.setAttribute('aria-label', 'Base map');
+    btn.setAttribute('aria-haspopup', 'menu');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.addEventListener('click', (e) => { e.stopPropagation(); openBasemapMenu(map, btn); });
+    wrap.appendChild(btn);
+    // A negative index puts the group before Google's zoom, i.e. at the very bottom.
+    wrap.index = -1;
+    map.controls[P.RIGHT_BOTTOM].push(wrap);
+  };
+  // Geometry Imports as an icon: colour and type of the geometry layer being edited.
+  // Type: the active drawing tool, else the layer's import line in the editor
+  // ("var geometry: MultiPoint, …"). Polls (cheap DOM reads); never touches GEE's nodes
+  // except for appending the badge.
+  const GEO_TOOLS = [null, 'point', 'line', 'polygon', 'rectangle'];
+  const geoTypeOf = (name) => {
+    const entry = [...document.querySelectorAll('.env-entry')].find((e) => {
+      const l = e.querySelector('.env-entry-label');
+      return l && l.textContent.trim() === name;
+    });
+    const t = entry ? (entry.querySelector('.zippy > .header') || entry).textContent : '';
+    if (/Point/i.test(t)) return 'point';
+    if (/Line|Ring/i.test(t)) return 'line';
+    if (/Polygon|Rectangle/i.test(t)) return 'polygon';
+    return '';
+  };
+  const syncGeoBadges = () => {
+    for (const ge of document.querySelectorAll('.gm-style .map-control-list.geometry-editor')) {
+      let badge = ge.querySelector(':scope > .cur-geo-badge');
+      if (!badge) { badge = document.createElement('span'); badge.className = 'cur-geo-badge'; ge.appendChild(badge); }
+      const layer = ge.querySelector('.layer.selected');
+      const tools = ge.parentElement && ge.parentElement.querySelector('.gmnoprint[role="menubar"]');
+      const btns = tools ? [...tools.querySelectorAll(':scope > div button')] : [];
+      const tool = GEO_TOOLS[btns.findIndex((b) => b.getAttribute('aria-checked') === 'true')] || null;
+      let type = '';
+      let color = '';
+      if (layer) {
+        const sw = layer.querySelector('.swatch');
+        color = sw ? sw.style.backgroundColor : '';
+        const name = layer.querySelector('.name');
+        type = tool || geoTypeOf(name ? name.textContent.trim() : '');
+      }
+      const key = `${type}|${color}`;
+      if (badge.dataset.key === key) continue;
+      badge.dataset.key = key;
+      badge.classList.toggle('is-active', !!layer);
+      if (type) badge.dataset.type = type; else delete badge.dataset.type;
+      if (color) badge.style.setProperty('--c', color); else badge.style.removeProperty('--c');
+    }
+  };
+
+  const hookMaps = (tries = 1200) => {
+    const M = window.google && window.google.maps && window.google.maps.Map;
+    if (!M) { if (tries > 0) setTimeout(() => hookMaps(tries - 1), 250); return; }
+    if (M.__curHooked) return;
+    M.__curHooked = true;
+    for (let p = M.prototype; p && p !== Object.prototype; p = Object.getPrototypeOf(p)) {
+      for (const k of Object.getOwnPropertyNames(p)) {
+        if (k === 'constructor') continue;
+        const d = Object.getOwnPropertyDescriptor(p, k);
+        if (!d || typeof d.value !== 'function' || !d.writable) continue;
+        const f = d.value;
+        p[k] = function curMapHook(...args) {
+          if (this instanceof M && !kitMaps.has(this)) {
+            kitMaps.add(this);
+            const map = this;
+            setTimeout(() => { try { setupMapKit(map); } catch (e) { console.warn('[gee-cursor-theme] map kit', e); } }, 0);
+          }
+          return f.apply(this, args);
+        };
+      }
+    }
+  };
+
   const start = () => {
+    hookMaps();
+    setInterval(syncGeoBadges, 400);
     adopt(document, pageSheet);
     sweep(document);
     // Safety net: some components replace adoptedStyleSheets on re-render.
@@ -2127,10 +2511,16 @@
         rail.appendChild(railButton(`side:${i}`, RAIL_ICONS[label.toLowerCase()] || 'circle', label, () => {
           const btn = tabButtons(panels.side)[i];
           if (!btn) return;
-          if (sideCollapsed()) { btn.click(); toggleSide(); } else if (btn.classList.contains('selected')) toggleSide(); else btn.click();
+          if (geoOpen) { // leaving the Geometries panel for a GEE panel
+            geoOpen = false;
+            placeGeoPanel();
+            btn.click();
+            if (sideCollapsed()) toggleSide();
+          } else if (sideCollapsed()) { btn.click(); toggleSide(); } else if (btn.classList.contains('selected')) toggleSide(); else btn.click();
           setTimeout(updateRail, 30);
         }));
       });
+      rail.appendChild(railButton('geo', 'shapes', 'Geometries', toggleGeo));
       rail.appendChild(railPiece('cur-rail-sep'));
       panelBtns.forEach((b, i) => {
         const label = tabLabel(b);
@@ -2165,10 +2555,14 @@
         const n = tabs.length;
         rb.querySelector('.cur-rail-badge').textContent = n > 1 ? String(n) : '';
         rb.querySelector('.cur-rail-tip').textContent = n > 1 ? `Editor · ${n} open` : 'Editor';
+      } else if (group === 'geo') {
+        pressed = geoOpen && !collapsed;
+        const n = document.querySelectorAll('.editor-panel .env-entry').length;
+        rb.querySelector('.cur-rail-badge').textContent = n ? String(n) : '';
       } else {
         const src = (group === 'side' ? sideBtns : panelBtns)[+idx];
         if (!src) return;
-        pressed = src.classList.contains('selected') && !(group === 'side' && collapsed);
+        pressed = src.classList.contains('selected') && !(group === 'side' && (collapsed || geoOpen));
         for (const cls of ['error', 'highlight', 'processing']) rb.classList.toggle(cls, src.classList.contains(cls));
       }
       rb.setAttribute('aria-pressed', String(pressed));
@@ -2563,7 +2957,7 @@
     menuEl = null;
     const more = document.getElementById('cur-more');
     if (more) more.setAttribute('aria-expanded', 'false');
-    document.querySelectorAll('.cur-rail-account').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+    document.querySelectorAll('.cur-rail-account, .cur-basemap button').forEach((b) => b.setAttribute('aria-expanded', 'false'));
   };
   const buildMenu = (items) => {
     const m = document.createElement('div');
@@ -2591,6 +2985,7 @@
       }
       if (it.preview) row.addEventListener('mouseenter', it.preview);
       if (it.danger) row.classList.add('danger');
+      if (it.selected) { row.classList.add('is-selected'); row.setAttribute('aria-checked', 'true'); }
       const disabled = !!(it.disabled && it.disabled());
       if (disabled) row.setAttribute('aria-disabled', 'true');
       if (it.sub) {
@@ -2649,10 +3044,169 @@
     header.appendChild(bar);
     document.documentElement.classList.add('cur-toolbar');
     document.addEventListener('mousedown', (e) => {
-      if (menuEl && !menuEl.contains(e.target) && !(e.target.closest && e.target.closest('#cur-more, .cur-rail-account'))) closeMenu();
+      if (menuEl && !menuEl.contains(e.target) && !(e.target.closest && e.target.closest('#cur-more, .cur-rail-account, .cur-basemap button'))) closeMenu();
     }, true);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); }, true);
     window.addEventListener('resize', closeMenu);
+  };
+
+  // ----- Geometries panel -----
+  // The script's imports (GEE's .env-list above the code) are hidden in the editor and listed
+  // here instead. Every action runs GEE's own control: the import's Configure / Delete buttons
+  // (still in the hidden .env-list) and the Geometry Imports layer on the map (select = edit,
+  // checkbox = show/hide). The panel only reads GEE's DOM and covers the side panel's box.
+  let geoOpen = false;
+  let geoSig = '';
+  const GEO_KIND_ICON = { point: 'map-pin', line: 'spline', polygon: 'pentagon', rectangle: 'square', image: 'image', table: 'table', other: 'braces' };
+  const geoKind = (desc) => (/Point/i.test(desc) ? 'point' : /Line|Ring/i.test(desc) ? 'line' : /Rectangle/i.test(desc) ? 'rectangle'
+    : /Polygon/i.test(desc) ? 'polygon' : /Image/i.test(desc) ? 'image' : /Feature|Table/i.test(desc) ? 'table' : 'other');
+  const geoLayerOf = (name) => [...document.querySelectorAll('.gm-style .geometry-editor .layer')].find((l) => {
+    const n = l.querySelector('.name');
+    return n && n.textContent.trim() === name;
+  });
+  const geoImports = () => [...document.querySelectorAll('.editor-panel .env-entry')].map((entry) => {
+    const label = entry.querySelector('.env-entry-label');
+    const name = label ? label.textContent.trim() : '';
+    const header = entry.querySelector('.zippy > .header');
+    const lab = header && header.querySelector('.label');
+    const desc = header ? header.textContent.replace(lab ? lab.textContent : '', '').trim() : '';
+    const layer = geoLayerOf(name);
+    const sw = layer && layer.querySelector('.swatch');
+    const img = layer && layer.querySelector('.map-control-checkbox-img');
+    const selected = !!(layer && layer.classList.contains('selected'));
+    // GEE calls a new import "MultiPoint" until its first shape: follow the active tool instead
+    const tools = [...document.querySelectorAll('.gm-style .gmnoprint[role="menubar"] > div button')];
+    const tool = selected ? GEO_TOOLS[tools.findIndex((b) => b.getAttribute('aria-checked') === 'true')] : null;
+    return {
+      entry, name, desc, layer, selected,
+      kind: tool || geoKind(desc),
+      color: sw ? sw.style.backgroundColor : '',
+      visible: img ? !/display:\s*none/.test(img.getAttribute('style') || '') : true,
+    };
+  });
+  // Closure controls listen to mousedown/mouseup or click; send the whole sequence.
+  const geoPress = (el) => {
+    if (!el) return;
+    for (const t of ['mousedown', 'mouseup', 'click']) el.dispatchEvent(new MouseEvent(t, { bubbles: true, cancelable: true, view: window }));
+  };
+  const geoButton = (icon, title, run, cls = '') => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.title = title;
+    b.setAttribute('aria-label', title);
+    if (cls) b.className = cls;
+    b.style.setProperty('--i', `var(--cur-icon-${icon})`);
+    b.addEventListener('click', (e) => { e.stopPropagation(); run(); setTimeout(() => { geoSig = ''; renderGeoPanel(); }, 150); });
+    return b;
+  };
+  const geoPanel = () => {
+    let panel = document.getElementById('cur-geo-panel');
+    if (panel) return panel;
+    panel = document.createElement('aside');
+    panel.id = 'cur-geo-panel';
+    panel.hidden = true;
+    panel.setAttribute('aria-label', 'Geometries');
+    panel.innerHTML = '<div class="cur-geo-head"><span>Geometries</span><span class="cur-geo-count"></span><span class="cur-geo-grow"></span></div><div class="cur-geo-list"></div>';
+    const head = panel.querySelector('.cur-geo-head');
+    head.appendChild(geoButton('plus', 'New geometry layer', () => geoPress(document.querySelector('.gm-style .geometry-editor .create-button'))));
+    head.appendChild(geoButton('braces', 'Show generated code', () => geoPress(document.querySelector('.editor-panel .env-list > .header .env-text-button'))));
+    document.body.appendChild(panel);
+    return panel;
+  };
+  const renderGeoPanel = () => {
+    const panel = geoPanel();
+    if (panel.hidden) return;
+    const items = geoImports();
+    const sig = items.map((i) => [i.name, i.desc, i.kind, i.color, i.visible, i.selected, !!i.layer].join('|')).join(';')
+      + `#${!!document.querySelector('.gm-style .geometry-editor .create-button')}`;
+    if (sig === geoSig) return;
+    geoSig = sig;
+    panel.querySelector('.cur-geo-count').textContent = items.length ? String(items.length) : '';
+    const [addBtn, codeBtn] = panel.querySelectorAll('.cur-geo-head button');
+    addBtn.hidden = !document.querySelector('.gm-style .geometry-editor .create-button');
+    codeBtn.hidden = !items.length;
+    const list = panel.querySelector('.cur-geo-list');
+    list.textContent = '';
+    if (!items.length) {
+      list.innerHTML = '<div class="cur-geo-empty"><b>No imports yet</b>Draw with the tools on the map, or import a dataset from the search bar. They will show up here.</div>';
+      return;
+    }
+    for (const it of items) {
+      const row = document.createElement('div');
+      row.className = 'cur-geo-row';
+      row.classList.toggle('is-selected', it.selected);
+      row.classList.toggle('is-hidden', !it.visible);
+      if (it.color) row.style.setProperty('--c', it.color);
+      const kind = document.createElement('span');
+      kind.className = 'cur-geo-kind';
+      kind.style.setProperty('--i', `var(--cur-icon-${GEO_KIND_ICON[it.kind]})`);
+      const text = document.createElement('div');
+      text.className = 'cur-geo-text';
+      text.innerHTML = '<div class="cur-geo-name"></div><div class="cur-geo-desc"></div>';
+      text.firstChild.textContent = it.name;
+      text.lastChild.textContent = it.desc;
+      const actions = document.createElement('div');
+      actions.className = 'cur-geo-actions';
+      if (it.layer) {
+        actions.appendChild(geoButton(it.visible ? 'eye' : 'eye-off', it.visible ? 'Hide on the map' : 'Show on the map',
+          () => geoPress(geoLayerOf(it.name) && geoLayerOf(it.name).querySelector('.map-control-checkbox')), 'cur-geo-eye'));
+      }
+      actions.appendChild(geoButton('settings', 'Configure', () => geoPress(it.entry.querySelector('.env-config-button'))));
+      actions.appendChild(geoButton('trash', 'Delete', () => geoPress(it.entry.querySelector('.env-entry-delete')), 'danger'));
+      row.append(kind, text, actions);
+      if (it.layer) {
+        row.title = 'Edit on the map';
+        row.addEventListener('click', () => {
+          const l = geoLayerOf(it.name);
+          geoPress(l && (l.querySelector('.description') || l));
+          setTimeout(() => { geoSig = ''; renderGeoPanel(); }, 150);
+        });
+      }
+      list.appendChild(row);
+    }
+  };
+  const placeGeoPanel = () => {
+    const panel = geoPanel();
+    const box = sideContainer();
+    const show = geoOpen && !!box && !sideCollapsed();
+    if (panel.hidden === show) { panel.hidden = !show; geoSig = ''; }
+    if (!show) return;
+    const r = box.getBoundingClientRect();
+    Object.assign(panel.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+    renderGeoPanel();
+  };
+  const toggleGeo = () => {
+    if (geoOpen && !sideCollapsed()) { geoOpen = false; toggleSide(); } else { geoOpen = true; if (sideCollapsed()) toggleSide(); }
+    placeGeoPanel();
+    setTimeout(() => { placeGeoPanel(); updateRail(); }, 80);
+  };
+  // GEE reserves room above the code for the imports through Ace's scroll margin; drop it.
+  const initGeoPanel = () => {
+    document.documentElement.classList.add('cur-geo');
+    const ed = aceEditor();
+    const r = ed && ed.renderer;
+    if (r && !r.__curGeo) {
+      r.__curGeo = true;
+      const orig = r.setScrollMargin;
+      r.setScrollMargin = function (top, bottom, left, right) { return orig.call(this, 0, bottom, left, right); };
+      const m = r.scrollMargin || {};
+      r.setScrollMargin(0, m.bottom || 0, m.left || 0, m.right || 0);
+      // GEE also scrolls above the first line (negative scrollTop) to reveal a new import
+      const SP = ed.session.constructor.prototype;
+      const origST = SP.setScrollTop;
+      SP.setScrollTop = function (v) { return origST.call(this, Math.max(0, v)); };
+      const origY = r.scrollToY;
+      r.scrollToY = function (v) { return origY.call(this, Math.max(0, v)); };
+    }
+    geoPanel();
+    let n = -1;
+    setInterval(() => {
+      placeGeoPanel();
+      const e = aceEditor();
+      if (e && e.renderer.scrollTop < 0) e.renderer.scrollToY(0);
+      const c = document.querySelectorAll('.editor-panel .env-entry').length;
+      if (c !== n) { n = c; updateRail(); }
+    }, 400);
   };
 
   const initWorkbench = () => {
@@ -2676,6 +3230,7 @@
       document.addEventListener('mouseup', () => setTimeout(updateRail, 60), true);
       initTabs();
       initToolbar();
+      initGeoPanel();
       setTimeout(() => refreshAccount(), 1500);
       resizeAll();
     };
