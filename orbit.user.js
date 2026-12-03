@@ -67,10 +67,11 @@
     help: `<circle cx='12' cy='12' r='10'/><path d='M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3'/><path d='M12 17h.01'/>`,
     feedback: `<path d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'/><path d='M12 7v2'/><path d='M12 13h.01'/>`,
     settings: `<path d='M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z'/><circle cx='12' cy='12' r='3'/>`,
-    'panel-bottom': `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M3 14h18'/><path d='M3 14h18v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z' fill='black' fill-opacity='.35'/>`,
-    'panel-top': `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M3 10h18'/><path d='M3 10h18V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z' fill='black' fill-opacity='.35'/>`,
-    'panel-right': `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M14 3v18'/><path d='M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5z' fill='black' fill-opacity='.35'/>`,
-    'panel-left': `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M10 3v18'/><path d='M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5z' fill='black' fill-opacity='.35'/>`,
+    // map position switcher (title bar): a frame and the line that splits off the map
+    'panel-bottom': `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M3 15h18'/>`,
+    'panel-top': `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M3 9h18'/>`,
+    'panel-right': `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M15 3v18'/>`,
+    'panel-left': `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M9 3v18'/>`,
     'chevron-down': `<path d='m6 9 6 6 6-6'/>`,
     check: `<path d='M20 6 9 17l-5-5'/>`,
     // activity rail
@@ -122,6 +123,14 @@
     trash: `<path d='M3 6h18'/><path d='M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6'/><path d='M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2'/><path d='M10 11v6'/><path d='M14 11v6'/>`,
     braces: `<path d='M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1'/><path d='M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1'/>`,
     shapes: `<path d='M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z'/><rect x='3' y='14' width='7' height='7' rx='1'/><circle cx='17.5' cy='17.5' r='3.5'/>`,
+    // workbench chrome: Run while running, account menu, ⋯ menu
+    loader: `<path d='M21 12a9 9 0 1 1-6.219-8.56'/>`,
+    user: `<path d='M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2'/><circle cx='12' cy='7' r='4'/>`,
+    repeat: `<path d='m17 2 4 4-4 4'/><path d='M3 11v-1a4 4 0 0 1 4-4h14'/><path d='m7 22-4-4 4-4'/><path d='M21 13v1a4 4 0 0 1-4 4H3'/>`,
+    'badge-plus': `<path d='M12 5v14'/><path d='M5 12h14'/><rect x='2' y='2' width='20' height='20' rx='5'/>`,
+    message: `<path d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'/>`,
+    'app-window': `<rect x='2' y='4' width='20' height='16' rx='2'/><path d='M10 4v4'/><path d='M2 8h20'/><path d='M6 4v4'/>`,
+    sliders: `<path d='M14 17H5'/><path d='M19 7h-9'/><circle cx='17' cy='17' r='3'/><circle cx='7' cy='7' r='3'/>`,
     'sun-moon': `<path d='M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4'/><path d='M12 2v2'/><path d='M12 20v2'/><path d='m4.9 4.9 1.4 1.4'/><path d='m17.7 17.7 1.4 1.4'/><path d='M2 12h2'/><path d='M20 12h2'/><path d='m6.3 17.7-1.4 1.4'/><path d='m19.1 4.9-1.4 1.4'/>`,
   };
   const ICON_VARS = Object.entries(ICONS).map(([k, v]) => `--cur-icon-${k}: ${svgIcon(v)};`).join('\n');
@@ -354,39 +363,40 @@
   ::-webkit-scrollbar-thumb:hover { background-color: rgba(121,121,121,.6); }
   ::-webkit-scrollbar-corner, ::-webkit-scrollbar-track { background: transparent; }
 
-  /* ---------- title bar: compact, logo chip left, centred search, actions right ---------- */
+  /* ---------- title bar: GEE mark + name left, centred search, map position right ---------- */
   #head {
     background: var(--cur-bg-side) !important; background-image: none !important;
     border-bottom: 1px solid var(--cur-border) !important;
     display: flex !important; align-items: center; gap: 12px; position: relative;
   }
   /* The GEE mark keeps its original colours: only the coloured mark is shown, cropped out of
-     GEE's own logo image (1240x202, mark at x 29-137 / y 36-153), centred over the rail.
-     The dark wordmark would vanish on a dark bar, so the name is set as plain text instead. */
-  #head { padding-left: 13px !important; }
+     GEE's own logo image (1240x202, mark at x 29-137 / y 36-153) and scaled into a 20px box
+     centred over the rail (14px + 10px = 24px, the rail's centre). The dark wordmark would
+     vanish on a dark bar, so the name is set as plain text instead. */
+  #head { padding-left: 14px !important; padding-right: 8px !important; }
   #head #logo {
-    flex: none; display: flex; align-items: center; gap: 14px; height: 30px; padding: 0; margin: 0 !important;
+    flex: none; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0; margin: 0 !important;
     width: auto !important; box-sizing: border-box; background: none;
   }
   #head #logo img { display: none !important; }
   #head #logo::before {
-    content: ''; flex: none; width: 22.2px; height: 24px;
-    background: url("/images/GoogleEarthEngine_v2.png") -5.9px -7.32px / 252.2px 41.08px no-repeat;
+    content: ''; flex: none; width: 20px; height: 20px;
+    background: url("/images/GoogleEarthEngine_v2.png") -4.19px -6.15px / 211.97px 34.53px no-repeat;
   }
   #head #logo::after {
-    content: 'Earth Engine'; font: 600 14px/1 var(--cur-font-ui); letter-spacing: -.01em; color: var(--cur-fg-strong);
+    content: 'Earth Engine'; font: 500 13px/18px var(--cur-font-ui); color: var(--cur-fg); white-space: nowrap;
   }
   #head #search-container {
     position: absolute !important; left: 50%; top: 50%; transform: translate(-50%, -50%);
-    width: min(560px, 38vw) !important; margin: 0 !important; float: none !important;
+    width: min(480px, 38vw) !important; margin: 0 !important; float: none !important;
   }
   #head user-box { margin-left: auto !important; float: none !important; }
   #head > .version { color: var(--cur-fg-muted); }
 
-  /* layout switcher (added by this script) */
+  /* map position switcher (added by this script): a bordered group of four 26px buttons */
   #cur-layout-switch {
     display: flex; align-items: center; gap: 2px; padding: 2px; margin-left: auto;
-    border: 1px solid var(--cur-border-strong); border-radius: 8px; background: var(--cur-bg-elev);
+    border: 1px solid var(--cur-border); border-radius: var(--cur-radius); background: transparent;
   }
   #cur-layout-switch + user-box { margin-left: 4px !important; }
   /* the account lives at the bottom of the rail: GEE's user-box stays rendered (its menu
@@ -395,54 +405,61 @@
     position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important;
     opacity: 0 !important; pointer-events: none !important; right: 0; top: 0;
   }
-  html.cur-account #cur-layout-switch { margin-right: 6px; }
   #cur-layout-switch button {
-    all: unset; width: 26px; height: 22px; border-radius: 6px; cursor: pointer;
-    display: grid; place-items: center; color: var(--cur-fg-muted);
+    all: unset; box-sizing: border-box; width: 26px; height: 26px; border-radius: var(--cur-radius-sm); cursor: pointer;
+    display: grid; place-items: center; color: var(--cur-fg-muted); transition: color .12s, background .12s;
   }
-  #cur-layout-switch button::before { content: ''; width: 16px; height: 16px; background: currentColor; }
+  #cur-layout-switch button::before { content: ''; width: 15px; height: 15px; background: currentColor; }
   ${Object.entries({ 'map-bottom': 'panel-bottom', 'map-top': 'panel-top', 'map-right': 'panel-right', 'map-left': 'panel-left' })
-    .map(([mode, icon]) => `#cur-layout-switch button[data-mode="${mode}"]::before { ${maskCss(icon)} }`).join('\n  ')}
+    .map(([mode, icon]) => `#cur-layout-switch button[data-mode="${mode}"]::before { ${maskCss(icon, '15px')} }`).join('\n  ')}
   #cur-layout-switch button:hover { color: var(--cur-fg-strong); background: var(--cur-bg-hover); }
   #cur-layout-switch button[aria-pressed="true"] { color: var(--cur-fg-strong); background: var(--cur-bg-active); }
+  #cur-layout-switch button:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
 
   /* ---------- activity rail (added by this script) ---------- */
   html.cur-rail #main { margin-left: 48px !important; }
   #cur-rail {
     position: fixed; left: 0; top: var(--cur-head-h, 61px); bottom: 0; width: 48px; z-index: 60;
-    display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0 8px; box-sizing: border-box;
+    display: flex; flex-direction: column; align-items: center; padding: 4px 0; box-sizing: border-box;
     background: var(--cur-bg-side); border-right: 1px solid var(--cur-border);
   }
-  #cur-rail .cur-rail-sep { width: 22px; height: 1px; background: var(--cur-border-strong); margin: 6px 0; flex: none; }
+  #cur-rail .cur-rail-sep { width: 24px; height: 1px; background: var(--cur-border-strong); margin: 6px 0; flex: none; }
   #cur-rail .cur-rail-spacer { flex: 1; }
+  /* full-width 44px buttons with a 20px icon and no fill: the open panel gets the strong
+     icon and a 2px accent bar on the left edge */
   #cur-rail button {
-    all: unset; position: relative; flex: none; width: 40px; height: 40px; border-radius: 8px; cursor: pointer;
-    display: grid; place-items: center; color: var(--cur-fg-muted); transition: color .12s, background .12s;
+    all: unset; position: relative; flex: none; width: 100%; height: 44px; cursor: pointer;
+    display: grid; place-items: center; color: var(--cur-fg-muted); transition: color .12s;
   }
   #cur-rail button::before {
-    content: ''; width: 22px; height: 22px; background: currentColor;
-    -webkit-mask: var(--cur-rail-icon) center / 22px 22px no-repeat; mask: var(--cur-rail-icon) center / 22px 22px no-repeat;
+    content: ''; width: 20px; height: 20px; background: currentColor;
+    -webkit-mask: var(--cur-rail-icon) center / 20px 20px no-repeat; mask: var(--cur-rail-icon) center / 20px 20px no-repeat;
   }
-  #cur-rail button:hover { color: var(--cur-fg-strong); background: var(--cur-bg-hover); }
-  #cur-rail button[aria-pressed="true"] { color: var(--cur-fg-strong); }
-  #cur-rail button[aria-pressed="true"]::after { opacity: 0; }
+  #cur-rail button:hover, #cur-rail button[aria-pressed="true"] { color: var(--cur-fg-strong); }
+  #cur-rail button:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: -4px; border-radius: var(--cur-radius); }
   #cur-rail button .cur-rail-bar {
-    position: absolute; left: -4px; top: 9px; bottom: 9px; width: 2px; border-radius: 4px; background: transparent;
+    position: absolute; left: 0; top: 10px; bottom: 10px; width: 2px; border-radius: 0 2px 2px 0; background: transparent;
   }
-  #cur-rail button[aria-pressed="true"] .cur-rail-bar { background: var(--cur-fg-strong); }
+  #cur-rail button[aria-pressed="true"] .cur-rail-bar { background: var(--cur-accent); }
   #cur-rail button.error, #cur-rail button.highlight { color: var(--cur-warning); }
-  #cur-rail button.processing { color: var(--cur-accent); }
+  /* counts: a 16px pill at the top right, ringed with the rail's colour */
   #cur-rail .cur-rail-badge {
-    position: absolute; right: 3px; bottom: 4px; min-width: 15px; height: 15px; padding: 0 4px; box-sizing: border-box;
-    border-radius: 999px; background: var(--cur-accent-strong); color: #fff; font: 600 10px/15px var(--cur-font-ui); text-align: center;
+    position: absolute; top: 6px; right: 7px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box;
+    border: 2px solid var(--cur-bg-side); border-radius: 999px; background: var(--cur-accent-strong); color: var(--cur-fg-strong);
+    font: 600 11px/12px var(--cur-font-ui); text-align: center;
   }
   #cur-rail .cur-rail-badge:empty { display: none; }
+  /* something runs in that panel (tasks, a script): a dot instead of a count */
+  #cur-rail button.processing::after {
+    content: ''; position: absolute; top: 10px; right: 11px; width: 12px; height: 12px; box-sizing: border-box;
+    border: 2px solid var(--cur-bg-side); border-radius: 999px; background: var(--cur-accent);
+  }
   /* tooltip */
   #cur-rail button .cur-rail-tip {
-    position: absolute; left: calc(100% + 10px); top: 50%; transform: translate(-4px, -50%);
+    position: absolute; left: calc(100% + 6px); top: 50%; transform: translate(-4px, -50%);
     white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .12s, transform .12s;
-    padding: 5px 9px; border-radius: 6px; background: var(--cur-bg-elev); border: 1px solid var(--cur-border-strong);
-    color: var(--cur-fg-strong); font: 500 12px/1.2 var(--cur-font-ui); box-shadow: var(--cur-shadow);
+    padding: 4px 8px; border-radius: var(--cur-radius); background: var(--cur-bg-elev); border: 1px solid var(--cur-border-strong);
+    color: var(--cur-fg); font: 400 12px/16px var(--cur-font-ui);
   }
   #cur-rail button:hover .cur-rail-tip { opacity: 1; transform: translate(0, -50%); transition-delay: .25s; }
   /* account (bottom of the rail) */
@@ -512,18 +529,19 @@
     -webkit-mask: var(--cur-icon-shapes) center / 28px 28px no-repeat; mask: var(--cur-icon-shapes) center / 28px 28px no-repeat;
   }
   #cur-geo-panel .cur-geo-empty b { color: var(--cur-fg); font-weight: 500; display: block; margin-bottom: 4px; font-size: 13px; }
+  #cur-rail button.cur-rail-account { height: 48px; }
   #cur-rail button.cur-rail-account::before { display: none; }
   #cur-rail button.cur-rail-account img, #cur-rail button.cur-rail-account .cur-rail-initial {
-    width: 28px; height: 28px; border-radius: 50%; object-fit: cover; box-sizing: border-box;
-    box-shadow: 0 0 0 1.5px var(--cur-bg-side), 0 0 0 3px rgba(255, 255, 255, .12); transition: box-shadow .15s;
+    width: 28px; height: 28px; border-radius: 50%; object-fit: cover; box-sizing: border-box; transition: box-shadow .15s;
   }
-  #cur-rail button.cur-rail-account .cur-rail-initial {
-    display: grid; place-items: center; background: var(--cur-accent-strong); color: #fff; font: 600 12px var(--cur-font-ui);
+  /* no picture: a person icon on a neutral disc (also used in the account card) */
+  .cur-rail-initial { display: grid; place-items: center; background: var(--cur-bg-active); color: var(--cur-fg); }
+  .cur-rail-initial::before { content: ''; width: 16px; height: 16px; background: currentColor; ${maskCss('user', '16px')} }
+  #cur-rail button.cur-rail-account:hover img, #cur-rail button.cur-rail-account:hover .cur-rail-initial {
+    box-shadow: 0 0 0 2px var(--cur-bg-side), 0 0 0 3px var(--cur-border-strong);
   }
-  #cur-rail button.cur-rail-account:hover { background: transparent; }
-  #cur-rail button.cur-rail-account:hover img, #cur-rail button.cur-rail-account:hover .cur-rail-initial,
   #cur-rail button.cur-rail-account[aria-expanded="true"] img, #cur-rail button.cur-rail-account[aria-expanded="true"] .cur-rail-initial {
-    box-shadow: 0 0 0 1.5px var(--cur-bg-side), 0 0 0 3px var(--cur-accent);
+    box-shadow: 0 0 0 2px var(--cur-bg-side), 0 0 0 3px var(--cur-accent);
   }
   #cur-rail button.cur-rail-account[aria-expanded="true"] .cur-rail-tip { display: none; }
 
@@ -534,9 +552,10 @@
     margin: -4px 0 -3px -4px; overflow-x: auto; scrollbar-width: none;
   }
   #cur-editor-tabs::-webkit-scrollbar { display: none; }
+  /* a tab: script icon, name, then a 20px slot holding the unsaved dot or the close button */
   #cur-editor-tabs .cur-etab {
-    display: flex; align-items: center; gap: 7px; flex: none; max-width: 220px; padding: 0 6px 0 12px; cursor: pointer;
-    color: var(--cur-fg-muted); font: 400 13px var(--cur-font-ui); white-space: nowrap;
+    display: flex; align-items: center; gap: 8px; flex: none; max-width: 220px; padding: 0 6px 0 12px; cursor: pointer;
+    color: var(--cur-fg-muted); font: 400 13px/18px var(--cur-font-ui); white-space: nowrap;
     border-right: 1px solid var(--cur-border); user-select: none;
   }
   #cur-editor-tabs .cur-etab::before {
@@ -544,30 +563,34 @@
   }
   #cur-editor-tabs .cur-etab[data-kind="new"]::before { background: var(--cur-fg-muted); }
   #cur-editor-tabs .cur-etab .cur-etab-label { overflow: hidden; text-overflow: ellipsis; }
-  #cur-editor-tabs .cur-etab:hover { color: var(--cur-fg); background: rgba(255,255,255,.03); }
-  #cur-editor-tabs .cur-etab[aria-selected="true"] {
-    color: var(--cur-fg-strong); background: var(--cur-bg); box-shadow: inset 0 1px 0 var(--cur-accent);
-  }
+  #cur-editor-tabs .cur-etab:hover { color: var(--cur-fg); background: var(--cur-bg-hover); }
+  #cur-editor-tabs .cur-etab[aria-selected="true"] { color: var(--cur-fg-strong); background: var(--cur-bg); }
   #cur-editor-tabs .cur-etab[data-busy] { opacity: .6; cursor: progress; }
   #cur-editor-tabs .cur-etab-close {
-    all: unset; flex: none; width: 20px; height: 20px; border-radius: 4px; display: grid; place-items: center;
-    color: var(--cur-fg-muted); cursor: pointer; visibility: hidden;
+    all: unset; flex: none; width: 20px; height: 20px; border-radius: var(--cur-radius-sm); display: grid; place-items: center;
+    color: var(--cur-fg); cursor: pointer; visibility: hidden;
   }
   #cur-editor-tabs .cur-etab-close::before { content: ''; width: 14px; height: 14px; background: currentColor; ${maskCss('x', '14px')} }
-  #cur-editor-tabs .cur-etab[aria-selected="true"] .cur-etab-close,
   #cur-editor-tabs .cur-etab:hover .cur-etab-close { visibility: visible; }
   #cur-editor-tabs .cur-etab-close:hover { background: var(--cur-bg-active); color: var(--cur-fg-strong); }
-  /* unsaved: a dot that turns into the close button on hover */
+  #cur-editor-tabs .cur-etab-close:focus-visible { visibility: visible; outline: 2px solid var(--cur-accent); outline-offset: -2px; }
+  /* unsaved: an 8px dot that turns into the close button while the tab is hovered */
   #cur-editor-tabs .cur-etab[data-dirty] .cur-etab-close { visibility: visible; }
-  #cur-editor-tabs .cur-etab[data-dirty] .cur-etab-close::before { ${maskCss('circle', '9px')} background: var(--cur-fg); }
-  #cur-editor-tabs .cur-etab[data-dirty] .cur-etab-close:hover::before { ${maskCss('x', '14px')} }
-  #cur-editor-tabs .cur-etab[data-confirm] .cur-etab-close { background: var(--cur-error, #f14c4c); color: #fff; }
-  #cur-editor-tabs .cur-etab[data-confirm] .cur-etab-close::before { ${maskCss('x', '14px')} background: #fff; }
+  #cur-editor-tabs .cur-etab[data-dirty]:not(:hover):not([data-confirm]) .cur-etab-close::before {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--cur-fg); -webkit-mask: none; mask: none;
+  }
+  /* closing a tab with unsaved changes: the first click arms a filled danger button */
+  #cur-editor-tabs .cur-etab[data-confirm] .cur-etab-close,
+  #cur-editor-tabs .cur-etab[data-confirm] .cur-etab-close:hover { visibility: visible; background: var(--cur-danger-strong); color: var(--cur-fg-strong); }
+  #cur-editor-tabs .cur-etab[data-confirm] .cur-etab-close::before {
+    width: 14px; height: 14px; border-radius: 0; background: currentColor; ${maskCss('x', '14px')}
+  }
   #cur-editor-tabs .cur-etab-new {
-    all: unset; flex: none; width: 30px; display: grid; place-items: center; cursor: pointer; color: var(--cur-fg-muted);
+    all: unset; flex: none; width: 36px; display: grid; place-items: center; cursor: pointer; color: var(--cur-fg-muted);
   }
   #cur-editor-tabs .cur-etab-new::before { content: ''; width: 16px; height: 16px; background: currentColor; ${maskCss('plus', '16px')} }
   #cur-editor-tabs .cur-etab-new:hover { color: var(--cur-fg-strong); background: var(--cur-bg-hover); }
+  #cur-editor-tabs .cur-etab-new:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: -2px; }
 
   /* ---------- editor toolbar: Run + "more" cascade menu (added by this script) ---------- */
   /* GEE's own buttons stay in the DOM (the menu drives them) but are invisible and inert */
@@ -583,99 +606,82 @@
     display: flex; align-items: center; gap: 4px; margin-left: auto !important; padding: 0 6px 0 12px;
     position: relative; z-index: 1; flex: none;
   }
-  /* icon-only, in the same language as the map controls: small square, thin border, mask icon */
-  #cur-run {
-    all: unset; box-sizing: border-box; display: grid; place-items: center; width: 26px; height: 24px;
-    border-radius: 6px; cursor: pointer; color: var(--cur-accent);
-    background: linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .02));
-    border: 1px solid rgba(255, 255, 255, .09); box-shadow: 0 1px 2px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .04);
-    transition: background .15s, color .15s, border-color .15s, box-shadow .15s, transform .08s;
+  /* icon buttons, 28px: Run is the accent play icon, ⋯ is muted */
+  #cur-run, #cur-more {
+    all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 6px;
+    min-width: 28px; height: 28px; border-radius: var(--cur-radius); cursor: pointer; transition: background .12s, color .12s;
   }
-  #cur-run::before {
-    content: ''; width: 12px; height: 12px; margin-left: 1px; background: currentColor; ${maskCss('play', '12px')}
-    filter: drop-shadow(0 0 4px rgba(34, 141, 242, .5));
-  }
-  #cur-run:hover {
-    color: #fff; background: var(--cur-accent-strong); border-color: transparent;
-    box-shadow: 0 0 0 3px var(--cur-accent-soft), 0 2px 8px rgba(0, 0, 0, .4);
-  }
-  #cur-run:hover::before { filter: none; }
-  #cur-run:active { transform: scale(.94); }
-  #cur-run:focus-visible, #cur-more:focus-visible { outline: 2px solid var(--cur-accent-soft); outline-offset: 1px; }
-  #cur-more {
-    all: unset; width: 26px; height: 24px; border-radius: 6px; display: grid; place-items: center;
-    color: var(--cur-fg-muted); cursor: pointer;
-  }
-  #cur-more::before { content: ''; width: 18px; height: 18px; background: currentColor; ${maskCss('ellipsis', '18px')} }
+  #cur-run { color: var(--cur-accent); }
+  #cur-run::before { content: ''; flex: none; width: 14px; height: 14px; background: currentColor; ${maskCss('play', '14px')} }
+  #cur-run .cur-run-label { display: none; font: 500 12px/16px var(--cur-font-ui); }
+  #cur-run:hover { background: var(--cur-bg-hover); }
+  /* while the script runs (the Console tab is "processing"): a soft accent pill with a spinner */
+  #cur-run[data-running] { padding: 0 10px; background: var(--cur-accent-soft); }
+  #cur-run[data-running]::before { ${maskCss('loader', '14px')} animation: cur-spin .8s linear infinite; }
+  #cur-run[data-running] .cur-run-label { display: inline; }
+  @keyframes cur-spin { to { transform: rotate(360deg); } }
+  #cur-run:focus-visible, #cur-more:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
+  #cur-more { color: var(--cur-fg-muted); }
+  #cur-more::before { content: ''; width: 16px; height: 16px; background: currentColor; ${maskCss('ellipsis', '16px')} }
   #cur-more:hover, #cur-more[aria-expanded="true"] { color: var(--cur-fg-strong); background: var(--cur-bg-hover); }
+
+  /* ---------- menus (⋯, account, editor colours, base map) ---------- */
   .cur-menu {
-    position: fixed; z-index: 2000; min-width: 230px; padding: 4px; box-sizing: border-box;
+    position: fixed; z-index: 2000; min-width: 208px; padding: 4px; box-sizing: border-box;
     background: var(--cur-bg-elev); border: 1px solid var(--cur-border-strong); border-radius: 8px;
-    box-shadow: 0 12px 32px rgba(0,0,0,.5); font: 400 13px var(--cur-font-ui); color: var(--cur-fg);
+    box-shadow: var(--cur-shadow); font: 400 13px/18px var(--cur-font-ui); color: var(--cur-fg);
   }
-  .cur-menu .cur-submenu { position: absolute; right: calc(100% - 2px); top: -5px; display: none; }
+  .cur-menu:not(.cur-submenu) { animation: cur-pop .14s ease-out; }
+  @keyframes cur-pop { from { opacity: 0; transform: translateY(4px) scale(.98); } }
+  .cur-menu.cur-more-menu { min-width: 248px; }
+  .cur-menu .cur-submenu { position: absolute; right: calc(100% - 2px); top: -5px; display: none; min-width: 220px; }
+  /* rows: 28px, a 16px muted icon at 8px, the label at 34px, hints / chevron / swatches at the end */
   .cur-menu-item {
-    position: relative; display: flex; align-items: center; gap: 12px; height: 28px; padding: 0 10px 0 34px;
-    border-radius: 6px; cursor: pointer; white-space: nowrap; user-select: none;
+    position: relative; display: flex; align-items: center; gap: 10px; height: 28px; padding: 0 8px 0 34px;
+    border-radius: var(--cur-radius-sm); cursor: pointer; white-space: nowrap; user-select: none;
   }
   .cur-menu-item::before {
-    content: ''; position: absolute; left: 10px; top: 6px; width: 16px; height: 16px; background: var(--cur-fg-muted);
+    content: ''; position: absolute; left: 8px; top: 6px; width: 16px; height: 16px; background: var(--cur-fg-muted);
     -webkit-mask: var(--cur-mi-icon) center / 16px 16px no-repeat; mask: var(--cur-mi-icon) center / 16px 16px no-repeat;
   }
   .cur-menu-item.no-icon::before { display: none; }
   .cur-menu-item .cur-mi-label { flex: 1; }
-  .cur-menu-item .cur-mi-hint { color: var(--cur-fg-muted); font-size: 12px; }
+  .cur-menu-item .cur-mi-hint { color: var(--cur-fg-muted); font: 400 11px/14px var(--cur-font-code); }
+  .cur-menu-item .cur-mi-hint:empty { display: none; }
   .cur-menu-item[aria-checked="true"]::before { background: var(--cur-accent); }
-  .cur-mi-swatches { display: flex; gap: 3px; padding: 3px 4px; border-radius: 6px; background: var(--cur-bg); }
+  .cur-mi-swatches { display: flex; gap: 3px; flex: none; }
   .cur-mi-swatches i { width: 8px; height: 8px; border-radius: 50%; }
-  .cur-menu-item:hover .cur-mi-swatches { background: rgba(0, 0, 0, .35); }
   .cur-menu-item.has-sub::after {
-    content: ''; width: 14px; height: 14px; margin-right: -4px; background: currentColor; opacity: .7; ${maskCss('chevron', '14px')}
+    content: ''; flex: none; width: 14px; height: 14px; background: var(--cur-fg-muted); ${maskCss('chevron', '14px')}
   }
-  .cur-menu-item:hover:not([aria-disabled="true"]) { background: var(--cur-accent-strong); color: #fff; }
-  .cur-menu-item:hover:not([aria-disabled="true"])::before { background: #fff; }
-  .cur-menu-item:hover .cur-mi-hint { color: rgba(255,255,255,.75); }
+  /* hover: a neutral fill, the text keeps its colour */
+  .cur-menu-item:hover:not([aria-disabled="true"]) { background: var(--cur-bg-hover); }
   .cur-menu-item.has-sub:hover > .cur-submenu { display: block; }
   .cur-menu-item[aria-disabled="true"] { opacity: .4; cursor: default; }
-  .cur-menu-sep { height: 1px; margin: 4px 8px; background: var(--cur-border-strong); }
-  .cur-menu.plain .cur-menu-item { padding-left: 12px; }
+  .cur-menu-sep { height: 1px; margin: 4px -4px; background: var(--cur-border-strong); }
+  .cur-menu.plain .cur-menu-item { padding-left: 8px; }
   .cur-menu-header {
-    padding: 8px 12px 4px; font: 600 11px/14px var(--cur-font-ui); letter-spacing: .06em; text-transform: uppercase;
+    padding: 8px 8px 4px; font: 600 11px/14px var(--cur-font-ui); letter-spacing: .06em; text-transform: uppercase;
     color: var(--cur-fg-muted); user-select: none;
   }
-  .cur-menu-sep + .cur-menu-header { padding-top: 6px; }
   .cur-menu-item.is-selected .cur-mi-label { color: var(--cur-fg-strong); }
   .cur-menu-item.is-selected::after {
-    content: ''; flex: none; width: 14px; height: 14px; background: var(--cur-accent); ${maskCss('check', '14px')}
+    content: ''; flex: none; width: 16px; height: 16px; background: var(--cur-accent); ${maskCss('check', '16px')}
   }
-  .cur-menu-item.is-selected:hover::after { background: #fff; }
-  .cur-menu-item.danger:hover:not([aria-disabled="true"]) { background: rgba(241, 76, 76, .16); color: #ff8a8a; }
-  .cur-menu-item.danger:hover:not([aria-disabled="true"])::before { background: #ff8a8a; }
+  .cur-menu-item.danger:hover:not([aria-disabled="true"]) { color: var(--cur-error); }
+  .cur-menu-item.danger:hover:not([aria-disabled="true"])::before { background: var(--cur-error); }
   /* menus opened from the rail grow to the right and upwards */
   .cur-menu.cur-menu-right .cur-submenu { left: calc(100% - 2px); right: auto; top: auto; bottom: -5px; }
-  .cur-menu.cur-menu-right .cur-menu-item.has-sub::after { transform: none; }
-  /* account menu */
-  .cur-menu.cur-account-menu { min-width: 288px; padding: 6px; border-radius: 12px; animation: cur-pop .14s ease-out; }
-  @keyframes cur-pop { from { opacity: 0; transform: translateY(4px) scale(.98); } }
-  .cur-account-card { display: flex; align-items: center; gap: 12px; padding: 10px 10px 12px; }
+  /* account menu: who is signed in, on which Cloud project */
+  .cur-menu.cur-account-menu { min-width: 256px; }
+  .cur-account-card { display: flex; align-items: center; gap: 10px; padding: 8px 8px 10px; }
   .cur-account-card img, .cur-account-card .cur-rail-initial {
-    flex: none; width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
-    box-shadow: 0 0 0 2px var(--cur-bg-elev), 0 0 0 3.5px var(--cur-accent);
+    flex: none; width: 32px; height: 32px; border-radius: 50%; object-fit: cover;
   }
-  .cur-account-card .cur-rail-initial { display: grid; place-items: center; background: var(--cur-accent-strong); color: #fff; font: 600 16px var(--cur-font-ui); }
-  .cur-account-who { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  .cur-account-email { font: 500 13px/1.3 var(--cur-font-ui); color: var(--cur-fg-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .cur-account-sub { font: 400 12px/1.3 var(--cur-font-ui); color: var(--cur-fg-muted); }
-  .cur-account-project {
-    display: flex; align-items: center; gap: 10px; margin: 0 2px 6px; padding: 8px 10px;
-    border-radius: 8px; background: rgba(255, 255, 255, .035); border: 1px solid var(--cur-border);
-  }
-  .cur-account-project::before {
-    content: ''; flex: none; width: 16px; height: 16px; background: var(--cur-accent); ${maskCss('cloud', '16px')}
-  }
-  .cur-account-project div { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-  .cur-account-project small { font: 600 9.5px/1.2 var(--cur-font-ui); letter-spacing: .07em; text-transform: uppercase; color: var(--cur-fg-muted); }
-  .cur-account-project span { font: 500 12px/1.3 var(--cur-font-code); color: var(--cur-fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cur-account-card .cur-rail-initial::before { width: 18px; height: 18px; -webkit-mask-size: 18px 18px; mask-size: 18px 18px; }
+  .cur-account-who { min-width: 0; display: flex; flex-direction: column; }
+  .cur-account-email { font: 500 13px/18px var(--cur-font-ui); color: var(--cur-fg-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cur-account-sub { font: 400 12px/16px var(--cur-font-code); color: var(--cur-fg-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   /* ---------- split panes ---------- */
   /* one hairline in the middle of the (wider, still draggable) handle; on hover it lights up
@@ -723,7 +729,7 @@
     flex: 0 1 auto !important; height: auto !important; display: flex; align-items: center;
     margin: -4px 0 -3px -4px; padding: 0 14px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     color: var(--cur-fg-strong); background: var(--cur-bg); font-weight: 400;
-    box-shadow: inset 0 1px 0 var(--cur-accent); border-right: 1px solid var(--cur-border);
+    border-right: 1px solid var(--cur-border);
   }
   .editor-panel > .header > div { margin-left: auto; }
   .editor-panel > .header .goog-button,
@@ -907,20 +913,20 @@
   /* ---------- menus ---------- */
   .goog-menu, .goog-menu-vertical {
     background: var(--cur-bg-elev) !important; background-image: none !important;
-    border: 1px solid var(--cur-border-strong) !important; border-radius: var(--cur-radius) !important;
+    border: 1px solid var(--cur-border-strong) !important; border-radius: 8px !important;
     box-shadow: var(--cur-shadow) !important; padding: 4px !important;
   }
   .goog-menuitem, .goog-tristatemenuitem, .goog-filterobsmenuitem,
   .goog-menuitem .goog-menuitem-content, .goog-option-selected .goog-menuitem-content {
     color: var(--cur-fg) !important; background-image: none !important;
   }
+  /* hover: a neutral fill, the text keeps its colour (as in the theme's own menus) */
   .goog-menuitem-highlight, .goog-menuitem-hover {
-    background: var(--cur-accent-soft) !important; border-color: transparent !important; border-radius: var(--cur-radius-sm);
+    background: var(--cur-bg-hover) !important; border-color: transparent !important; border-radius: var(--cur-radius-sm);
   }
-  .goog-menuitem-highlight .goog-menuitem-content, .goog-menuitem-hover .goog-menuitem-content { color: var(--cur-fg-strong) !important; }
   .goog-menuitem-disabled .goog-menuitem-content { color: var(--cur-fg-subtle) !important; }
   .goog-menuitem-accel, .goog-menuitem-mnemonic-separator { color: var(--cur-fg-muted) !important; }
-  .goog-menuseparator { border-top-color: var(--cur-border) !important; }
+  .goog-menuseparator { border-top-color: var(--cur-border-strong) !important; }
   .goog-menuitem-checkbox, .goog-menuitem-icon, .goog-option-selected .goog-menuitem-checkbox { filter: invert(.85); }
   .cloud-project-selector .project-list.material-list .goog-menu-filter,
   .cloud-project-selector .project-list.material-list .goog-menu-filter input {
@@ -1684,15 +1690,22 @@
   :host(ee-tab-panel[cur-railed]) .header { display: none !important; }
   :host(ee-tab) .wrapper, :host(ee-tab) .tab { background: var(--cur-bg-side); color: var(--cur-fg); }
 
-  /* title-bar search: compact "command centre" */
+  /* title-bar search: compact 28px "command centre" with its shortcut at the end */
   :host(ee-search-box) .search-field {
     background: var(--cur-bg-elev) !important; border: 1px solid var(--cur-border-strong) !important;
-    border-radius: 8px !important; box-shadow: none !important; height: 30px !important;
+    border-radius: var(--cur-radius) !important; box-shadow: none !important; height: 28px !important;
     display: flex; align-items: center; box-sizing: border-box;
   }
   :host(ee-search-box) .search-field:hover { border-color: var(--cur-field-border-hover) !important; }
-  :host(ee-search-box) .search-textbox { height: 28px !important; font-size: 13px !important; font-family: var(--cur-font-ui) !important; }
-  :host(ee-search-box) .search-icon { width: 15px !important; height: 15px !important; margin: 0 6px 0 10px !important; }
+  :host(ee-search-box) .search-textbox { height: 26px !important; font-size: 13px !important; font-family: var(--cur-font-ui) !important; }
+  :host(ee-search-box) .search-icon { width: 14px !important; height: 14px !important; margin: 0 8px 0 10px !important; }
+  /* --cur-search-hint is set on <html> only where the shortcut is bound (macOS: ⌘K) */
+  :host(ee-search-box) .search-field::after {
+    content: var(--cur-search-hint, none); flex: none; margin: 0 8px 0 6px; padding: 0 4px;
+    font: 400 11px/14px var(--cur-font-code); color: var(--cur-fg-muted);
+    border: 1px solid var(--cur-border-strong); border-radius: var(--cur-radius-sm); pointer-events: none;
+  }
+  :host(ee-search-box) .search-field.focus::after, :host(ee-search-box) .search-field.open::after { display: none; }
   :host(ee-search-box) .search-field.focus { border-color: var(--cur-accent) !important; }
   :host(ee-search-box) .search-field.open { border-radius: var(--cur-radius) var(--cur-radius) 0 0 !important; }
   :host(ee-search-box) .search-textbox { background: transparent !important; color: var(--cur-fg) !important; }
@@ -2493,9 +2506,8 @@
   };
   const avatarNode = (u) => {
     if (u.picture) { const i = document.createElement('img'); i.src = u.picture; i.alt = ''; i.referrerPolicy = 'no-referrer'; return i; }
-    const d = document.createElement('span');
+    const d = document.createElement('span'); // no picture: a person icon (CSS) on a neutral disc
     d.className = 'cur-rail-initial';
-    d.textContent = (u.email || u.projectId || '?').charAt(0).toUpperCase();
     return d;
   };
   const accountMenu = () => {
@@ -2505,27 +2517,22 @@
       c.className = 'cur-account-card';
       const who = document.createElement('div');
       who.className = 'cur-account-who';
-      who.innerHTML = '<span class="cur-account-email"></span><span class="cur-account-sub">Google account</span>';
+      who.innerHTML = '<span class="cur-account-email"></span><span class="cur-account-sub"></span>';
       who.firstChild.textContent = u.email || 'Signed in';
+      who.lastChild.textContent = u.projectId || 'No Cloud project';
+      who.title = u.projectId ? `${u.email}\nCloud project: ${u.projectId}` : u.email;
       c.append(avatarNode(u), who);
-      return c;
-    };
-    const project = () => {
-      const c = document.createElement('div');
-      c.className = 'cur-account-project';
-      c.innerHTML = '<div><small>Cloud project</small><span></span></div>';
-      c.querySelector('span').textContent = u.projectId || '—';
       return c;
     };
     return [
       { node: card },
-      { node: project },
+      '-',
       { label: 'Project info', icon: 'info', run: () => clickGee('project', /^Project Info/i) },
-      { label: 'Change Cloud project', icon: 'arrow-left-right', run: () => clickGee('project', /^Change Cloud Project/i) },
-      { label: 'Register a new Cloud project', icon: 'circle-plus', run: () => clickGee('project', /^Register/i) },
+      { label: 'Change project', icon: 'repeat', run: () => clickGee('project', /^Change Cloud Project/i) },
+      { label: 'Register a new project', icon: 'badge-plus', run: () => clickGee('project', /^Register/i) },
       '-',
       { label: 'Help', icon: 'help', sub: menuFromList('help') },
-      { label: 'Feedback', icon: 'feedback', sub: menuFromList('feedback') },
+      { label: 'Feedback', icon: 'message', sub: menuFromList('feedback') },
       '-',
       { label: 'Sign out', icon: 'log-out', danger: true, run: () => clickGee('project', /^Sign out/i) },
     ];
@@ -2633,6 +2640,35 @@
     return true;
   };
 
+  // Run shows "Running" while GEE's Console tab is marked "processing" (a script is evaluating).
+  const syncRunning = (panelBtns) => {
+    const run = document.getElementById('cur-run');
+    if (!run) return;
+    const running = panelBtns.some((b) => /console/i.test(tabLabel(b)) && b.classList.contains('processing'));
+    if (running === run.hasAttribute('data-running')) return;
+    run.toggleAttribute('data-running', running);
+    run.setAttribute('aria-label', running ? 'Running' : 'Run');
+  };
+  // ⌘K focuses the title-bar search (macOS only: Ctrl+K is Ace's "find next" elsewhere).
+  const initSearchShortcut = () => {
+    if (!/Mac/i.test(navigator.platform || navigator.userAgent)) return;
+    const textbox = () => {
+      const box = document.querySelector('#search-container ee-search-box') || document.querySelector('ee-search-box');
+      return box && box.shadowRoot && box.shadowRoot.querySelector('.search-textbox');
+    };
+    if (!textbox()) return;
+    document.documentElement.style.setProperty('--cur-search-hint', '"⌘K"');
+    window.addEventListener('keydown', (e) => {
+      if (!e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.key.toLowerCase() !== 'k') return;
+      const t = textbox();
+      if (!t) return;
+      e.preventDefault();
+      e.stopPropagation();
+      t.focus();
+      if (t.select) t.select();
+    }, true);
+  };
+
   const updateRail = () => {
     const rail = document.getElementById('cur-rail');
     if (!rail || !panels.side) return;
@@ -2641,6 +2677,7 @@
     const sideBtns = tabButtons(panels.side);
     const panelBtns = tabButtons(panels.panel);
     if ([...sideBtns, '|', ...panelBtns].map((b) => (b === '|' ? b : tabLabel(b))).join(',') !== railSig) { buildRail(); return; }
+    syncRunning(panelBtns);
     rail.querySelectorAll('button[data-key]').forEach((rb) => {
       const [group, idx] = rb.dataset.key.split(':');
       let pressed = false;
@@ -3021,9 +3058,8 @@
     { label: 'Save as…', run: () => pickFrom('save-button', /^Save as/i) },
     { label: 'Save with a description…', run: () => pickFrom('save-button', /^Save with a description/i) },
     '-',
-    { label: 'Run with profiler', icon: 'gauge', run: () => pickFrom('run-button', /^Run with profiler/i) },
-    '-',
-    { label: 'Get Link', icon: 'link', sub: [
+    { label: 'Run with profiler', icon: 'play', run: () => pickFrom('run-button', /^Run with profiler/i) },
+    { label: 'Get link', icon: 'link', sub: [
       { label: 'Get link (shareable snapshot)', run: () => clickOrig('link-button') },
       { label: 'Manage links', run: () => pickFrom('link-button', /^Manage Links/i) },
       { label: 'Copy script path', run: () => pickFrom('link-button', /^Copy Script Path/i),
@@ -3034,13 +3070,13 @@
       { label: 'Clear script', run: () => pickFrom('reset-button', /^Clear script/i) },
     ] },
     '-',
-    { label: 'Editor colours', icon: 'palette', hint: SYNTAX_THEMES[savedSyntax()].label, sub: Object.entries(SYNTAX_THEMES).map(([key, t]) => ({
-      label: t.label, checked: key === savedSyntax(), swatches: [0, 1, 2, 4, 5].map((i) => t.colors[i]),
+    // three dots per scheme: keyword, string, number
+    { label: 'Editor colours', icon: 'palette', sub: Object.entries(SYNTAX_THEMES).map(([key, t]) => ({
+      label: t.label, checked: key === savedSyntax(), swatches: [0, 1, 2].map((i) => t.colors[i]),
       preview: () => paintSyntax(key), run: () => setSyntax(key),
     })), leave: () => paintSyntax(savedSyntax()) },
-    '-',
-    { label: 'Apps…', icon: 'layout-grid', run: () => clickOrig('manage-apps-button') },
-    { label: 'Settings', icon: 'settings', run: openSettings },
+    { label: 'Apps', icon: 'app-window', run: () => clickOrig('manage-apps-button') },
+    { label: 'Settings', icon: 'sliders', run: openSettings },
   ];
 
   let menuEl = null;
@@ -3080,6 +3116,7 @@
       if (it.preview) row.addEventListener('mouseenter', it.preview);
       if (it.danger) row.classList.add('danger');
       if (it.selected) { row.classList.add('is-selected'); row.setAttribute('aria-checked', 'true'); }
+      if ('checked' in it) { row.setAttribute('role', 'menuitemradio'); row.setAttribute('aria-checked', String(!!it.checked)); }
       const disabled = !!(it.disabled && it.disabled());
       if (disabled) row.setAttribute('aria-disabled', 'true');
       if (it.sub) {
@@ -3104,6 +3141,7 @@
   const toggleMenu = (anchor) => {
     if (menuEl) { closeMenu(); return; }
     menuEl = buildMenu(MENU());
+    menuEl.classList.add('cur-more-menu');
     document.body.appendChild(menuEl);
     const r = anchor.getBoundingClientRect();
     menuEl.style.top = `${Math.round(r.bottom + 4)}px`;
@@ -3125,6 +3163,7 @@
     run.id = 'cur-run';
     run.title = (origButton('run-button') || {}).title || 'Run script';
     run.setAttribute('aria-label', 'Run');
+    run.innerHTML = '<span class="cur-run-label">Running</span>';
     run.addEventListener('click', () => clickOrig('run-button'));
     const more = document.createElement('button');
     more.type = 'button';
@@ -3324,6 +3363,7 @@
       document.addEventListener('mouseup', () => setTimeout(updateRail, 60), true);
       initTabs();
       initToolbar();
+      initSearchShortcut();
       initGeoPanel();
       setTimeout(() => refreshAccount(), 1500);
       resizeAll();
