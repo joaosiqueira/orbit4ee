@@ -5,6 +5,7 @@
 // @description  A modern dark workspace for the Earth Engine Code Editor: activity rail, editor tabs, map kit, geometries panel and editor colour schemes.
 // @author       Joao Siqueira
 // @license      Unlicense
+// @icon         data:image/png;base64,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
 // @match        https://code.earthengine.google.com/*
 // @run-at       document-start
 // @grant        none
@@ -126,6 +127,9 @@
     // workbench chrome: Run while running, account menu, ⋯ menu
     loader: `<path d='M21 12a9 9 0 1 1-6.219-8.56'/>`,
     user: `<path d='M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2'/><circle cx='12' cy='7' r='4'/>`,
+    // the Orbit mark: an orbit with a satellite riding a gap, the Earth at its centre
+    orbit: `<path d='M20.03 8.92A8.6 8.6 0 1 1 15.08 3.97'/><circle cx='18.08' cy='5.92' r='2.5' fill='black' stroke='none'/><circle cx='12' cy='12' r='3' fill='black' stroke='none'/>`,
+    bug: `<rect x='8' y='6' width='8' height='14' rx='4'/><path d='M12 20v-9M8 13H4M20 13h-4M8 17l-3 2M16 17l3 2M8 9 5 7M16 9l3-2M9.5 6.5 8 4M14.5 6.5 16 4'/>`,
     repeat: `<path d='m17 2 4 4-4 4'/><path d='M3 11v-1a4 4 0 0 1 4-4h14'/><path d='m7 22-4-4 4-4'/><path d='M21 13v1a4 4 0 0 1-4 4H3'/>`,
     'badge-plus': `<path d='M12 5v14'/><path d='M5 12h14'/><rect x='2' y='2' width='20' height='20' rx='5'/>`,
     message: `<path d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'/>`,
@@ -139,6 +143,8 @@
     'circle-x': `<circle cx='12' cy='12' r='10'/><path d='m15 9-6 6'/><path d='m9 9 6 6'/>`,
     loader: `<path d='M12 2v4'/><path d='m16.2 7.8 2.9-2.9'/><path d='M18 12h4'/><path d='m16.2 16.2 2.9 2.9'/><path d='M12 18v4'/><path d='m4.9 19.1 2.9-2.9'/><path d='M2 12h4'/><path d='m4.9 4.9 2.9 2.9'/>`,
   });
+  // map position -> icon (title bar switcher and Orbit menu)
+  const LAYOUT_ICONS = { 'map-bottom': 'panel-bottom', 'map-top': 'panel-top', 'map-right': 'panel-right', 'map-left': 'panel-left' };
   const ICON_VARS = Object.entries(ICONS).map(([k, v]) => `--cur-icon-${k}: ${svgIcon(v)};`).join('\n');
 
   // GEE iron-icon names -> [icon, colour]. Applied in the page and in every shadow root.
@@ -318,7 +324,7 @@
   // Light-DOM CSS
   // ---------------------------------------------------------------------------
   // ---------------------------------------------------------------------------
-  // Editor colour schemes (menu ⋯ > Editor colours). Each one only overrides the
+  // Editor colour schemes (Orbit menu > Editor colours). Each one only overrides the
   // --cur-syn-* variables, inline on <html>, so every rule that uses them follows.
   // ---------------------------------------------------------------------------
   // Settings saved under the old name ("geeCursorTheme.*") move to "orbit.*" once.
@@ -418,7 +424,7 @@
     display: grid; place-items: center; color: var(--cur-fg-muted); transition: color .12s, background .12s;
   }
   #cur-layout-switch button::before { content: ''; width: 15px; height: 15px; background: currentColor; }
-  ${Object.entries({ 'map-bottom': 'panel-bottom', 'map-top': 'panel-top', 'map-right': 'panel-right', 'map-left': 'panel-left' })
+  ${Object.entries(LAYOUT_ICONS)
     .map(([mode, icon]) => `#cur-layout-switch button[data-mode="${mode}"]::before { ${maskCss(icon, '15px')} }`).join('\n  ')}
   #cur-layout-switch button:hover { color: var(--cur-fg-strong); background: var(--cur-bg-hover); }
   #cur-layout-switch button[aria-pressed="true"] { color: var(--cur-fg-strong); background: var(--cur-bg-active); }
@@ -563,6 +569,11 @@
   #cur-geo-panel .cur-geo-empty button::before { width: 14px; height: 14px; }
   #cur-geo-panel .cur-geo-empty button:hover { background: var(--cur-bg-hover); color: var(--cur-fg-strong); }
   #cur-geo-panel .cur-geo-empty button:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
+  /* the Orbit button: the mark, above the avatar; it opens the Orbit menu */
+  #cur-rail button.cur-rail-orbit { width: 36px; height: 32px; margin: 0 auto 4px; border-radius: var(--cur-radius); transition: color .12s, background .12s; }
+  #cur-rail button.cur-rail-orbit:hover { background: var(--cur-bg-hover); }
+  #cur-rail button.cur-rail-orbit[aria-expanded="true"] { background: var(--cur-bg-active); color: var(--cur-fg-strong); }
+  #cur-rail button.cur-rail-orbit[aria-expanded="true"] .cur-rail-tip { display: none; }
   #cur-rail button.cur-rail-account { height: 48px; }
   #cur-rail button.cur-rail-account::before { display: none; }
   #cur-rail button.cur-rail-account img, #cur-rail button.cur-rail-account .cur-rail-initial {
@@ -649,10 +660,8 @@
   #cur-run::before { content: ''; flex: none; width: 14px; height: 14px; background: currentColor; ${maskCss('play', '14px')} }
   #cur-run .cur-run-label { display: none; font: 500 12px/16px var(--cur-font-ui); }
   #cur-run:hover { background: var(--cur-bg-hover); }
-  /* while the script runs (the Console tab is "processing"): a soft accent pill with a spinner */
-  #cur-run[data-running] { padding: 0 10px; background: var(--cur-accent-soft); }
+  /* while the script runs (the Console tab is "processing"): the play turns into a spinning loader, icon only */
   #cur-run[data-running]::before { ${maskCss('loader', '14px')} animation: cur-spin .8s linear infinite; }
-  #cur-run[data-running] .cur-run-label { display: inline; }
   @keyframes cur-spin { to { transform: rotate(360deg); } }
   #cur-run:focus-visible, #cur-more:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
   #cur-more { color: var(--cur-fg-muted); }
@@ -706,6 +715,17 @@
   .cur-menu-item.danger:hover:not([aria-disabled="true"])::before { background: var(--cur-error); }
   /* menus opened from the rail grow to the right and upwards */
   .cur-menu.cur-menu-right .cur-submenu { left: calc(100% - 2px); right: auto; top: auto; bottom: -5px; }
+  /* Orbit menu: the extension's own card (mark on its accent tile, name, version), then the theme's settings */
+  .cur-menu.cur-orbit-menu { min-width: 264px; }
+  .cur-orbit-card { display: flex; align-items: center; gap: 10px; padding: 8px 8px 10px; }
+  .cur-orbit-tile {
+    flex: none; width: 32px; height: 32px; border-radius: 7px; display: grid; place-items: center;
+    background: linear-gradient(145deg, #3a9ef6 0%, var(--cur-accent-strong) 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12);
+  }
+  .cur-orbit-tile::before { content: ''; width: 24px; height: 24px; background: #fff; ${maskCss('orbit', '24px')} }
+  .cur-orbit-name { display: block; font: 600 13px/18px var(--cur-font-ui); color: var(--cur-fg-strong); white-space: nowrap; }
+  .cur-orbit-version { display: block; margin-top: 2px; font: 400 12px/16px var(--cur-font-ui); color: var(--cur-fg-muted); }
+  .cur-orbit-note { margin: 0; padding: 6px 8px 4px; max-width: 248px; font: 400 12px/16px var(--cur-font-ui); color: var(--cur-fg-muted); }
   /* account menu: who is signed in, on which Cloud project */
   .cur-menu.cur-account-menu { min-width: 256px; }
   .cur-account-card { display: flex; align-items: center; gap: 10px; padding: 8px 8px 10px; }
@@ -1260,40 +1280,9 @@
     background: var(--cur-bg-active); color: var(--cur-fg-strong);
   }
   .gm-style .cur-basemap button:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
-  /* base map menu: 36px rows with a thumbnail, check on the current type */
-  .cur-menu.cur-basemap-menu { min-width: 240px; animation: cur-pop .14s ease-out; }
-  .cur-menu.cur-basemap-menu .cur-menu-item { height: 36px; padding: 0 8px; gap: 10px; }
+  /* base map menu: 28px rows with the type's icon, check on the current type */
+  .cur-menu.cur-basemap-menu { min-width: 220px; animation: cur-pop .14s ease-out; }
   .cur-menu.cur-basemap-menu .cur-menu-item.is-selected::after { width: 16px; height: 16px; ${maskCss('check', '16px')} }
-  /* thumbnails are small drawings of each map type (gradients, no images); the default is a custom type */
-  .cur-bm-thumb {
-    flex: none; width: 36px; height: 24px; border-radius: var(--cur-radius-sm); background-color: #202124; background-repeat: no-repeat;
-    background-image: linear-gradient(170deg, transparent 47%, #8b8b8b 47%, #8b8b8b 52%, transparent 52%);
-  }
-  .cur-bm-thumb[data-type="roadmap"] {
-    background-color: #2f3437;
-    background-image: linear-gradient(164deg, transparent 46%, #6b7177 46%, #6b7177 53%, transparent 53%);
-  }
-  .cur-bm-thumb[data-type="terrain"] {
-    background-color: #3b4636;
-    background-image:
-      linear-gradient(to bottom right, transparent 50%, #56624a 50%), linear-gradient(to bottom left, transparent 50%, #56624a 50%),
-      linear-gradient(to bottom right, transparent 50%, #56624a 50%), linear-gradient(to bottom left, transparent 50%, #56624a 50%);
-    background-size: 10px 12px, 8px 12px, 9px 14px, 10px 14px;
-    background-position: 2px 8px, 12px 8px, 15px 6px, 24px 6px;
-  }
-  .cur-bm-thumb[data-type="satellite"] {
-    background-color: #2c3d2f;
-    background-image:
-      linear-gradient(172deg, transparent 64%, #1f3a47 64%, #1f3a47 78%, transparent 78%),
-      linear-gradient(105deg, #46553a 38%, transparent 38%);
-  }
-  .cur-bm-thumb[data-type="hybrid"] {
-    background-color: #2c3d2f;
-    background-image:
-      linear-gradient(rgba(214, 214, 221, .8), rgba(214, 214, 221, .8)),
-      linear-gradient(105deg, #46553a 38%, transparent 38%);
-    background-size: 20px 5px, auto; background-position: 8px 9px, 0 0;
-  }
   /* drawing, re-laid out (positions and looks only; GEE/Google keep all behaviour):
      vertical tool palette on the left, Geometry Imports right below it, and the drawing
      status as a pill at the top centre of the map */
@@ -1369,17 +1358,29 @@
     background: var(--cur-fg-muted); ${maskCss('layers', '14px')}
   }
   .map-control-list.geometry-editor .title::before { ${maskCss('shapes', '14px')} }
-  /* the Layers card opens on hover (or pinned open): the chevron follows it */
-  .map-control-list.layer-list .title::after {
-    content: ''; flex: none; margin-left: auto; width: 14px; height: 14px;
-    background: var(--cur-fg-muted); ${maskCss('chevron', '14px')} transition: transform .12s ease;
+  /* the Layers card opens and closes with its chevron (button.cur-layers-toggle, added by syncLayersToggle);
+     GEE's "Lock layer list window" pin has no use then: hidden, kept in the DOM */
+  .map-control-list.layer-list .pin-checkbox-label {
+    position: absolute !important; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none;
   }
-  .map-control-list.layer-list.expanded .title::after, .map-control-list.layer-list:hover .title::after { transform: rotate(90deg); }
-  .map-control-list.layer-list:not(.expanded):not(:hover) .title { border-bottom-color: transparent !important; }
-  .map-control-list.layer-list .tile-monitor { border-radius: 6px; }
+  .map-control-list.layer-list .cur-layers-toggle {
+    all: unset; box-sizing: border-box; flex: none; margin: 0 -5px 0 auto; width: 24px; height: 24px; border-radius: 6px;
+    display: grid; place-items: center; cursor: pointer; color: var(--cur-fg-muted);
+  }
+  .map-control-list.layer-list .cur-layers-toggle::before {
+    content: ''; width: 14px; height: 14px; background: currentColor; ${maskCss('chevron', '14px')} transition: transform .12s ease;
+  }
+  .map-control-list.layer-list .cur-layers-toggle[aria-expanded="true"]::before { transform: rotate(90deg); }
+  .map-control-list.layer-list .cur-layers-toggle:hover { background: var(--cur-bg-hover); color: var(--cur-fg-strong); }
+  .map-control-list.layer-list .cur-layers-toggle:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
+  .map-control-list.layer-list.cur-collapsed .layers-list { display: none !important; }
+  .map-control-list.layer-list.cur-collapsed .title { border-bottom-color: transparent !important; }
+  /* GEE's tile-loading canvas sits at the header's top right: move it left of the chevron */
+  .map-control-list.layer-list .tile-monitor { border-radius: 6px; left: auto !important; right: 38px !important; top: 4px !important; }
   .map-control-list.layer-list .layers-list { padding: 2px 0; }
+  /* GEE caps rows at max-height: 24px while the card is hovered or expanded, which made it shrink on hover */
   .map-control-list.layer-list .layer {
-    height: 36px !important; align-items: center; font: 400 13px var(--cur-font-ui); padding-right: 12px !important; box-sizing: border-box;
+    max-height: none !important; height: 36px !important; align-items: center; font: 400 13px var(--cur-font-ui); padding-right: 12px !important; box-sizing: border-box;
   }
   /* GEE leaves the name at line-height: normal in a flex row, so the text sat above the checkbox */
   .map-control-list.layer-list .layer .name { line-height: 24px !important; height: 24px; }
@@ -2103,7 +2104,8 @@
   }
   @keyframes cur-spin { to { transform: rotate(360deg); } }
   :host(ee-task-pane) .task.legacy.failed .info, :host(ee-remote-task-list) .task.legacy.failed .info { color: var(--cur-error) !important; }
-  /* RUN becomes a 24px play button, cancel a 24px X button: the text is hidden, the element stays clickable */
+  /* RUN and cancel become 24px icon buttons like the editor's Run (no fill: an accent play, a red X);
+     the text is hidden, the element stays clickable */
   :host(ee-task-pane) .task button.run-button, :host(ee-remote-task-list) .task button.run-button,
   :host(ee-task-pane) .task button.cancel-button, :host(ee-remote-task-list) .task button.cancel-button {
     width: 24px !important; height: 24px !important; min-width: 0 !important; padding: 0 !important; border-radius: 6px !important;
@@ -2111,20 +2113,20 @@
     cursor: pointer; box-shadow: none !important; text-indent: -999px;
   }
   :host(ee-task-pane) .task button.run-button, :host(ee-remote-task-list) .task button.run-button {
-    background: var(--cur-accent-strong) !important; border: 1px solid var(--cur-accent-strong) !important;
+    background: transparent !important; border: 0 !important;
   }
   :host(ee-task-pane) .task button.cancel-button, :host(ee-remote-task-list) .task button.cancel-button {
-    background: transparent !important; border: 1px solid var(--cur-field-border) !important;
+    background: transparent !important; border: 0 !important;
   }
   :host(ee-task-pane) .task button.run-button::after, :host(ee-remote-task-list) .task button.run-button::after,
   :host(ee-task-pane) .task button.cancel-button::after, :host(ee-remote-task-list) .task button.cancel-button::after {
     content: ''; position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; text-indent: 0;
-    background: var(--cur-fg-strong); ${maskCss('play', '12px')}
+    background: var(--cur-accent); ${maskCss('play', '14px')}
   }
   :host(ee-task-pane) .task button.cancel-button::after, :host(ee-remote-task-list) .task button.cancel-button::after {
-    background: var(--cur-fg); ${maskCss('x', '14px')}
+    background: var(--cur-error); ${maskCss('x', '14px')}
   }
-  :host(ee-task-pane) .task button.run-button:hover, :host(ee-remote-task-list) .task button.run-button:hover { filter: brightness(1.12); }
+  :host(ee-task-pane) .task button.run-button:hover, :host(ee-remote-task-list) .task button.run-button:hover { background: var(--cur-bg-hover) !important; }
   :host(ee-task-pane) .task button.cancel-button:hover, :host(ee-remote-task-list) .task button.cancel-button:hover { background: var(--cur-bg-hover) !important; }
   /* GEE's own state image (.indicator: spinner gif, check...) duplicates the state icon drawn before the name */
   :host(ee-task-pane) .task.legacy .indicator, :host(ee-remote-task-list) .task.legacy .indicator {
@@ -2134,13 +2136,13 @@
   :host(ee-task-pane) ee-button.run-button { margin: 0 !important; }
   :host(ee-button.run-button) paper-button {
     width: 24px !important; height: 24px !important; min-width: 0 !important; padding: 0 !important; margin: 0 !important;
-    border-radius: 6px !important; border: 0 !important; background: var(--cur-accent-strong) !important; box-shadow: none !important;
+    border-radius: 6px !important; border: 0 !important; background: transparent !important; box-shadow: none !important;
     font-size: 0 !important; color: transparent !important; position: relative; overflow: hidden;
   }
-  :host(ee-button.run-button) paper-button:hover { background: var(--cur-accent-strong-hover) !important; filter: none; }
+  :host(ee-button.run-button) paper-button:hover { background: var(--cur-bg-hover) !important; filter: none; }
   :host(ee-button.run-button) paper-button::after {
-    content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px;
-    background: var(--cur-fg-strong); ${maskCss('play', '12px')}
+    content: ''; position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px;
+    background: var(--cur-accent); ${maskCss('play', '14px')}
   }
   :host(ee-task-pane) .task .info, :host(ee-remote-task-list) .task .info { color: var(--cur-fg) !important; }
   :host(ee-task-pane) .info .links a, :host(ee-task-pane) .info .links button,
@@ -2279,21 +2281,16 @@
       const t = map.mapTypes && map.mapTypes.get(id);
       return { id, label: (t && t.name) || id };
     });
-    const row = (b) => ({ label: b.label, selected: b.id === current, run: () => map.setMapTypeId(b.id) });
+    const row = (b) => ({ label: b.label, icon: b.icon || 'layers', selected: b.id === current, run: () => map.setMapTypeId(b.id) });
     const items = [{ header: 'Base map' }, ...known.map(row)];
     if (custom.length) items.push('-', { header: 'Custom' }, ...custom.map(row));
     menuEl = buildMenu(items);
     menuEl.classList.add('cur-basemap-menu');
     menuEl.setAttribute('aria-label', 'Base map');
-    // each row leads with a thumbnail of its map type (drawn in CSS; custom types share one)
+    // each row leads with its map type's icon (custom types share the layers icon)
     const types = [...known, ...custom];
     menuEl.querySelectorAll('.cur-menu-item').forEach((el, i) => {
       if (!types[i]) return;
-      const th = document.createElement('span');
-      th.className = 'cur-bm-thumb';
-      th.dataset.type = known.includes(types[i]) ? types[i].id : 'custom';
-      th.setAttribute('aria-hidden', 'true');
-      el.insertBefore(th, el.firstChild);
       el.setAttribute('role', 'menuitemradio');
       el.setAttribute('aria-checked', types[i].id === current ? 'true' : 'false');
     });
@@ -2368,7 +2365,38 @@
     if (/Polygon|Rectangle/i.test(t)) return 'polygon';
     return '';
   };
+  // Layers card: a chevron button opens and closes it; the choice is kept (orbit.layersOpen)
+  const LAYERS_KEY = 'orbit.layersOpen';
+  const layersOpen = () => { try { return localStorage.getItem(LAYERS_KEY) !== '0'; } catch (_) { return true; } };
+  const syncLayersToggle = () => {
+    const open = layersOpen();
+    for (const list of document.querySelectorAll('.gm-style .map-control-list.layer-list')) {
+      const title = list.querySelector('.title');
+      if (!title) continue;
+      let btn = title.querySelector(':scope > .cur-layers-toggle');
+      if (!btn) {
+        btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cur-layers-toggle';
+        btn.addEventListener('mousedown', (e) => e.stopPropagation());
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          try { localStorage.setItem(LAYERS_KEY, layersOpen() ? '0' : '1'); } catch (_) { /* ignore */ }
+          syncLayersToggle();
+        });
+        title.appendChild(btn);
+      }
+      list.classList.toggle('cur-collapsed', !open);
+      if (btn.getAttribute('aria-expanded') !== String(open)) {
+        btn.setAttribute('aria-expanded', String(open));
+        btn.setAttribute('aria-label', open ? 'Collapse layers' : 'Expand layers');
+        btn.title = open ? 'Collapse layers' : 'Expand layers';
+      }
+    }
+  };
   const syncGeoBadges = () => {
+    syncLayersToggle();
     for (const ge of document.querySelectorAll('.gm-style .map-control-list.geometry-editor')) {
       let badge = ge.querySelector(':scope > .cur-geo-badge');
       if (!badge) { badge = document.createElement('span'); badge.className = 'cur-geo-badge'; ge.appendChild(badge); }
@@ -2923,6 +2951,57 @@
     btn.querySelector('.cur-rail-tip').textContent = u.projectId ? `Account · ${u.projectId}` : 'Account';
   };
 
+  // ----- Orbit menu (the rail's Orbit button): the theme's own settings and links -----
+  const ORBIT_REPO = 'https://github.com/joaosiqueira/dark-mode-gee';
+  const orbitVersion = () => { try { return GM_info.script.version; } catch (_) { return ''; } };
+  const openUrl = (url) => window.open(url, '_blank', 'noopener');
+  const orbitMenu = () => [
+    { node: () => {
+      const c = railPiece('cur-orbit-card');
+      c.innerHTML = '<span class="cur-orbit-tile"></span><span><span class="cur-orbit-name">Orbit for Earth Engine</span><span class="cur-orbit-version"></span></span>';
+      const v = orbitVersion();
+      c.querySelector('.cur-orbit-version').textContent = v ? `Version ${v}` : 'Development build';
+      return c;
+    } },
+    '-',
+    { label: 'Map position', icon: LAYOUT_ICONS[currentLayout] || 'panel-bottom', sub: Object.entries(LAYOUTS).map(([mode, { title }]) => ({
+      label: title, icon: LAYOUT_ICONS[mode], selected: mode === currentLayout, run: () => applyLayout(mode, { resetSplit: mode !== currentLayout }),
+    })) },
+    // three dots per scheme: keyword, string, number
+    { label: 'Editor colours', icon: 'palette', sub: Object.entries(SYNTAX_THEMES).map(([key, t]) => ({
+      label: t.label, checked: key === savedSyntax(), swatches: [0, 1, 2].map((i) => t.colors[i]),
+      preview: () => paintSyntax(key), run: () => setSyntax(key),
+    })), leave: () => paintSyntax(savedSyntax()) },
+    '-',
+    { label: "What's new", icon: 'sparkles', run: () => openUrl(`${ORBIT_REPO}/commits/master`) },
+    { label: 'Report a problem', icon: 'bug', run: () => openUrl(`${ORBIT_REPO}/issues/new`) },
+    { label: 'Source code', icon: 'code-xml', run: () => openUrl(ORBIT_REPO) },
+    '-',
+    { node: () => { const n = railPiece('cur-orbit-note'); n.textContent = 'Independent project, not affiliated with Google.'; return n; } },
+  ];
+  const openOrbitMenu = (anchor) => {
+    if (menuEl) { const was = anchor.getAttribute('aria-expanded') === 'true'; closeMenu(); if (was) return; }
+    menuEl = buildMenu(orbitMenu());
+    menuEl.classList.add('cur-orbit-menu', 'cur-menu-right');
+    document.body.appendChild(menuEl);
+    const r = anchor.getBoundingClientRect();
+    menuEl.style.left = `${Math.round(r.right + 16)}px`;
+    menuEl.style.bottom = `${Math.max(6, Math.round(window.innerHeight - r.bottom))}px`;
+    anchor.setAttribute('aria-expanded', 'true');
+  };
+  const orbitButton = () => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'cur-rail-orbit';
+    b.setAttribute('aria-label', 'Orbit');
+    b.setAttribute('aria-haspopup', 'menu');
+    b.setAttribute('aria-expanded', 'false');
+    b.style.setProperty('--cur-rail-icon', 'var(--cur-icon-orbit)');
+    b.innerHTML = '<span class="cur-rail-tip">Orbit</span>';
+    b.addEventListener('click', (e) => { e.stopPropagation(); openOrbitMenu(b); });
+    return b;
+  };
+
   const railButton = (key, icon, label, onClick) => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -2985,6 +3064,7 @@
         }));
       });
       rail.appendChild(railPiece('cur-rail-spacer'));
+      rail.appendChild(orbitButton());
       rail.appendChild(accountButton());
     }
     panels.side.setAttribute('cur-railed', '');
@@ -3004,6 +3084,8 @@
     if (running === run.hasAttribute('data-running')) return;
     run.toggleAttribute('data-running', running);
     run.setAttribute('aria-label', running ? 'Running' : 'Run');
+    if (!run.dataset.title) run.dataset.title = run.title;
+    run.title = running ? 'Running' : run.dataset.title;
   };
   // ⌘K focuses the title-bar search (macOS only: Ctrl+K is Ace's "find next" elsewhere).
   const initSearchShortcut = () => {
@@ -3426,11 +3508,6 @@
       { label: 'Clear script', run: () => pickFrom('reset-button', /^Clear script/i) },
     ] },
     '-',
-    // three dots per scheme: keyword, string, number
-    { label: 'Editor colours', icon: 'palette', sub: Object.entries(SYNTAX_THEMES).map(([key, t]) => ({
-      label: t.label, checked: key === savedSyntax(), swatches: [0, 1, 2].map((i) => t.colors[i]),
-      preview: () => paintSyntax(key), run: () => setSyntax(key),
-    })), leave: () => paintSyntax(savedSyntax()) },
     { label: 'Apps', icon: 'app-window', run: () => clickOrig('manage-apps-button') },
     { label: 'Settings', icon: 'sliders', run: openSettings },
   ];
@@ -3443,7 +3520,7 @@
     menuEl = null;
     const more = document.getElementById('cur-more');
     if (more) more.setAttribute('aria-expanded', 'false');
-    document.querySelectorAll('.cur-rail-account, .cur-basemap button').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+    document.querySelectorAll('.cur-rail-account, .cur-rail-orbit, .cur-basemap button').forEach((b) => b.setAttribute('aria-expanded', 'false'));
   };
   const buildMenu = (items) => {
     const m = document.createElement('div');
@@ -3533,7 +3610,7 @@
     header.appendChild(bar);
     document.documentElement.classList.add('cur-toolbar');
     document.addEventListener('mousedown', (e) => {
-      if (menuEl && !menuEl.contains(e.target) && !(e.target.closest && e.target.closest('#cur-more, .cur-rail-account, .cur-basemap button'))) closeMenu();
+      if (menuEl && !menuEl.contains(e.target) && !(e.target.closest && e.target.closest('#cur-more, .cur-rail-account, .cur-rail-orbit, .cur-basemap button'))) closeMenu();
     }, true);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); }, true);
     window.addEventListener('resize', closeMenu);
