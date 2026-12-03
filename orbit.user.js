@@ -75,6 +75,7 @@
     'panel-left': `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M9 3v18'/>`,
     'chevron-down': `<path d='m6 9 6 6 6-6'/>`,
     check: `<path d='M20 6 9 17l-5-5'/>`,
+    'navigation-2': `<path d='M12 2 19 21 12 17 5 21 12 2' fill='black' stroke='none'/>`,
     crosshair: `<circle cx='12' cy='12' r='10'/><path d='M22 12h-4'/><path d='M6 12H2'/><path d='M12 6V2'/><path d='M12 22v-4'/>`,
     copy: `<rect width='14' height='14' x='8' y='8' rx='2' ry='2'/><path d='M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'/>`,
     bookmark: `<path d='m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z'/>`,
@@ -1668,10 +1669,40 @@
   }
   .cur-overview .cur-overview-map { position: absolute; inset: 0; }
   /* its Google credits stay (Maps terms), on the kit's ground */
-  .cur-overview .gm-style-cc div { background: var(--cur-kit-bg) !important; opacity: 1 !important; }
-  .cur-overview .gm-style-cc, .cur-overview .gm-style-cc span, .cur-overview .gm-style-cc a, .cur-overview .gm-style-cc button {
-    font-size: 9px !important; color: var(--cur-fg-muted) !important;
+  /* the main map below already shows Google's logo and credits: the overview drops its own */
+  .cur-overview .gm-style a[href*="maps.google"], .cur-overview .gm-style-cc, .cur-overview .gmnoprint,
+  .cur-overview .gm-style > div:not(:first-child) { display: none !important; }
+  /* north arrow (decorative): a tile bottom left, above the overview when it is shown */
+  .cur-north {
+    position: absolute; left: 10px; bottom: 30px; z-index: 1000001; width: var(--cur-tile); height: var(--cur-tile); box-sizing: border-box;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; pointer-events: none;
+    border-radius: 10px; background: var(--cur-kit-bg); border: 1px solid var(--cur-glass-border); box-shadow: var(--cur-glass-shadow);
   }
+  .cur-north span { font: 600 10px/12px var(--cur-font-ui); color: var(--cur-fg-strong); }
+  .cur-north::after { content: ''; width: 14px; height: 14px; background: var(--cur-fg-strong); ${maskCss('navigation-2', '14px')} }
+  .cur-north.above-overview { bottom: 172px; }
+  .cur-north.is-off { display: none; }
+  /* labels on the map: geometry names (dot in the geometry's colour) and FeatureCollection values */
+  .cur-map-labels { position: absolute; left: 0; top: 0; pointer-events: none; }
+  .cur-map-label {
+    position: absolute; transform: translateY(-50%); display: flex; align-items: center; gap: 6px; white-space: nowrap;
+    font: 600 12px/16px var(--cur-font-ui); color: var(--cur-fg-strong);
+    text-shadow: 0 0 2px var(--cur-bg), 0 0 2px var(--cur-bg), 0 1px 3px var(--cur-bg);
+  }
+  .cur-map-label i { width: 8px; height: 8px; border-radius: 999px; flex: none; box-shadow: 0 0 0 1px var(--cur-bg); }
+  .cur-map-labels.is-fc .cur-map-label { font: 500 11px/14px var(--cur-font-ui); color: var(--cur-fg); }
+  /* Layers card: a tag button on FeatureCollection rows (label features), shown on hover or while on */
+  .map-control-list.layer-list .layer > .cur-layer-label {
+    all: unset; box-sizing: border-box; flex: none; width: 24px; height: 24px; margin-right: 6px; border-radius: 4px; cursor: pointer;
+    display: none; place-items: center; color: var(--cur-fg-muted);
+  }
+  .map-control-list.layer-list .layer:hover > .cur-layer-label, .map-control-list.layer-list .layer > .cur-layer-label[aria-pressed="true"],
+  .map-control-list.layer-list .layer > .cur-layer-label[aria-expanded="true"] { display: grid; }
+  .map-control-list.layer-list .layer > .cur-layer-label::before { content: ''; width: 14px; height: 14px; background: currentColor; ${maskCss('tag', '14px')} }
+  .map-control-list.layer-list .layer > .cur-layer-label:hover { background: var(--cur-bg-active); color: var(--cur-fg-strong); }
+  .map-control-list.layer-list .layer > .cur-layer-label[aria-pressed="true"] { background: var(--cur-accent-soft); color: var(--cur-accent); }
+  .map-control-list.layer-list .layer > .cur-layer-label:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
+  .cur-menu.cur-label-menu { position: fixed; min-width: 220px; }
   /* go to / centre here: an accent ring that fades */
   .cur-map-pulse {
     position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 999px; background: var(--cur-accent);
@@ -3072,7 +3103,7 @@
     if (custom.length) items.push('-', { header: 'Custom' }, ...custom.map(row));
     const show = mapShow();
     items.push('-', { header: 'Show on map' },
-      ...[['coords', 'Coordinates'], ['grid', 'Grid'], ['overview', 'Overview map']]
+      ...[['coords', 'Coordinates'], ['grid', 'Grid'], ['overview', 'Overview map'], ['north', 'North arrow'], ['geoNames', 'Geometry names']]
         .map(([k, label]) => ({ label, toggle: show[k], run: (on) => setMapShow(k, on) })));
     menuEl = buildMenu(items);
     menuEl.classList.add('cur-basemap-menu');
@@ -3409,7 +3440,7 @@
   const mapShow = () => {
     let v = {};
     try { v = JSON.parse(localStorage.getItem(SHOW_KEY) || '{}') || {}; } catch (_) { /* ignore */ }
-    return { coords: v.coords !== false, grid: !!v.grid, overview: !!v.overview };
+    return { coords: v.coords !== false, grid: !!v.grid, overview: !!v.overview, north: v.north !== false, geoNames: v.geoNames !== false };
   };
   const setMapShow = (k, on) => {
     const v = mapShow();
@@ -3756,19 +3787,275 @@
     });
   };
 
+  // ----- Labels on the map: geometry imports by name, FeatureCollection layers by a property -----
+  // One OverlayView per kind; only labels inside the view are drawn, and a label that would overlap
+  // one already placed is dropped.
+  const makeLabelLayer = (map, g, cls) => {
+    class Labels extends g.OverlayView {
+      constructor() { super(); this.items = []; this.box = document.createElement('div'); this.box.className = `cur-map-labels ${cls}`; }
+      onAdd() { this.getPanes().floatPane.appendChild(this.box); }
+      onRemove() { this.box.remove(); }
+      draw() {
+        const proj = this.getProjection();
+        const b = map.getBounds();
+        this.box.textContent = '';
+        if (!proj || !b || !this.items.length) return;
+        const placed = [];
+        const frag = document.createDocumentFragment();
+        for (const it of this.items) {
+          const pos = new g.LatLng(it.lat, it.lng);
+          if (!b.contains(pos)) continue;
+          const p = proj.fromLatLngToDivPixel(pos);
+          if (!p) continue;
+          const w = it.text.length * (cls === 'is-geo' ? 7 : 6.2) + (it.color ? 14 : 0) + 4;
+          const x = it.dx ? p.x + it.dx : p.x - w / 2;
+          const r = { l: x, t: p.y - 9, r: x + w, b: p.y + 9 };
+          if (placed.some((q) => r.l < q.r && r.r > q.l && r.t < q.b && r.b > q.t)) continue;
+          placed.push(r);
+          const d = document.createElement('div');
+          d.className = 'cur-map-label';
+          d.style.left = `${Math.round(x)}px`;
+          d.style.top = `${Math.round(p.y)}px`;
+          if (it.color) { const dot = document.createElement('i'); dot.style.background = it.color; d.appendChild(dot); }
+          d.appendChild(document.createTextNode(it.text));
+          frag.appendChild(d);
+          if (placed.length >= 400) break;
+        }
+        this.box.appendChild(frag);
+      }
+      // not set(): MVCObject.set is how setMap stores the map
+      setItems(items) {
+        this.items = items;
+        if (items.length && !this.getMap()) this.setMap(map);
+        else if (!items.length && this.getMap()) this.setMap(null);
+        else this.draw();
+      }
+    }
+    const layer = new Labels();
+    g.event.addListener(map, 'idle', () => { if (layer.getMap()) layer.draw(); });
+    return layer;
+  };
+
+  // Geometry imports: GEE keeps their coordinates in the imports tree (off screen, see initGeoPanel).
+  // Opening an entry's zippies renders them; they are read and closed again when the imports change.
+  const geoCoords = (entry) => {
+    const zip = entry.querySelector(':scope > .zippy');
+    const head = zip && zip.querySelector(':scope > .header');
+    const body = zip && zip.querySelector(':scope > .body');
+    if (!head || !body) return null;
+    const wasOpen = zip.classList.contains('expanded');
+    if (!wasOpen) head.click();
+    let opened = 0;
+    for (let i = 0; i < 5; i++) {
+      const c = [...body.querySelectorAll('.zippy.collapsed > .header')];
+      if (!c.length || opened > 400) break;
+      c.slice(0, 400 - opened).forEach((x) => x.click());
+      opened += c.length;
+    }
+    const text = body.textContent;
+    const open = [...body.querySelectorAll('.zippy.expanded > .header')].reverse();
+    open.forEach((x) => x.click());
+    if (!wasOpen) head.click();
+    const type = (/type:\s*([A-Za-z]+)/.exec(text) || [])[1] || '';
+    const pairs = [];
+    const seen = new Set();
+    for (const m of text.matchAll(/\[(-?\d+(?:\.\d+)?(?:e-?\d+)?),(-?\d+(?:\.\d+)?(?:e-?\d+)?)\]/g)) {
+      const key = `${m[1]},${m[2]}`;
+      if (seen.has(key)) continue; // a ring's closing vertex, or a pair repeated by its own row
+      seen.add(key);
+      pairs.push([Number(m[1]), Number(m[2])]);
+    }
+    return { type, pairs };
+  };
+  const setupGeoLabels = (map, g) => {
+    const layer = makeLabelLayer(map, g, 'is-geo');
+    let sig = '', cache = new Map(), last = 0, on = false;
+    const sync = (force) => {
+      if (!on) { if (layer.items.length) layer.setItems([]); sig = ''; return; }
+      const imports = geoImports().filter((x) => x.layer); // geometries only (not imported datasets)
+      const s = imports.map((x) => `${x.name}|${x.desc}|${x.visible}|${x.color}`).join(';');
+      const editing = imports.some((x) => x.selected);
+      if (!force && s === sig && !(editing && Date.now() - last > 3000)) return;
+      sig = s;
+      last = Date.now();
+      const items = [];
+      for (const x of imports) {
+        let c = cache.get(x.name);
+        if (!c || c.desc !== x.desc || editing) { c = { desc: x.desc, geo: geoCoords(x.entry) }; cache.set(x.name, c); }
+        if (!x.visible || !c.geo || !c.geo.pairs.length) continue;
+        const ps = c.geo.pairs;
+        if (/Point/.test(c.geo.type)) ps.forEach(([lng, lat]) => items.push({ lat, lng, text: x.name, dx: 10 }));
+        else if (/LineString/.test(c.geo.type) && ps.length > 1) {
+          const [lng, lat] = ps[Math.floor((ps.length - 1) / 2)];
+          items.push({ lat, lng, text: x.name, color: x.color });
+        } else {
+          const lng = ps.reduce((a, p) => a + p[0], 0) / ps.length, lat = ps.reduce((a, p) => a + p[1], 0) / ps.length;
+          items.push({ lat, lng, text: x.name, color: x.color });
+        }
+      }
+      layer.setItems(items);
+    };
+    setInterval(() => { try { sync(false); } catch (e) { console.warn('[orbit] geometry labels', e); } }, 800);
+    return { set(v) { on = v; sync(true); } };
+  };
+
+  // FeatureCollection layers: GEE asks the API for each layer's map (POST …/maps) with the layer's
+  // expression, in the Layers list's order. The expression of a drawn collection (Collection.draw /
+  // FeatureCollection.style) gives the collection back through the page's ee client, which fetches
+  // the centroids and the chosen property of up to 1,000 features. The choice is kept per layer name.
+  const LAYER_REQS = [];
+  const labelBy = {}; // layer name -> property
+  let layerReqHooked = false;
+  const hookLayerRequests = () => {
+    if (layerReqHooked) return;
+    layerReqHooked = true;
+    const X = XMLHttpRequest.prototype;
+    const open = X.open, send = X.send;
+    X.open = function curOpen(m, u, ...r) { this.__curUrl = u; return open.call(this, m, u, ...r); };
+    X.send = function curSend(body) {
+      try {
+        const u = String(this.__curUrl || '');
+        if (/earthengine\.googleapis\.com\/.*\/maps(\?|$)/.test(u) && typeof body === 'string') {
+          const j = JSON.parse(body);
+          if (j && j.expression) LAYER_REQS.push({ expression: j.expression });
+        }
+      } catch (_) { /* not a map request */ }
+      return send.call(this, body);
+    };
+  };
+  const layerCollection = (req) => {
+    if (!req || req.fc !== undefined) return req ? req.fc : null;
+    req.fc = null;
+    try {
+      const vals = req.expression.values || {};
+      const top = vals[req.expression.result];
+      const fn = top && top.functionInvocationValue && top.functionInvocationValue.functionName;
+      if (!/^(Collection\.draw|FeatureCollection\.style)$/.test(fn || '') || !window.ee || !ee.Deserializer) return null;
+      const img = ee.Deserializer.decodeCloudApi(req.expression);
+      if (img && img.args && img.args.collection) req.fc = ee.FeatureCollection(img.args.collection);
+    } catch (e) { console.warn('[orbit] layer labels', e); }
+    return req.fc;
+  };
+  const evaluate = (obj) => new Promise((ok, ko) => obj.evaluate((r, e) => (e ? ko(new Error(e)) : ok(r))));
+  const layerRows = () => [...document.querySelectorAll('.gm-style .map-control-list.layer-list .layers-list > .layer')];
+  const openLabelMenu = async (anchor, name, req) => {
+    if (menuEl) { const was = anchor.getAttribute('aria-expanded') === 'true'; closeMenu(); if (was) return; }
+    const place = () => {
+      document.body.appendChild(menuEl);
+      const r = anchor.getBoundingClientRect();
+      menuEl.style.top = `${Math.round(r.bottom + 4)}px`;
+      menuEl.style.right = `${Math.max(6, Math.round(window.innerWidth - r.right))}px`;
+      anchor.setAttribute('aria-expanded', 'true');
+    };
+    menuEl = buildMenu([{ header: 'Label by' }, { label: 'Loading properties…', disabled: () => true, run: () => {} }]);
+    menuEl.classList.add('cur-label-menu');
+    const loading = menuEl;
+    place();
+    let props = req.props;
+    if (!props) {
+      try {
+        props = (await evaluate(layerCollection(req).first().propertyNames())).filter((p) => !/^system:/.test(p)).sort();
+        req.props = props;
+      } catch (e) { props = []; console.warn('[orbit] layer labels', e); }
+    }
+    if (menuEl !== loading) return; // closed meanwhile
+    closeMenu();
+    const cur = labelBy[name] || null;
+    const pick = (p) => () => { if (p) labelBy[name] = p; else delete labelBy[name]; if (MAPTOOLS) MAPTOOLS.syncLayerLabels(true); };
+    menuEl = buildMenu([{ header: 'Label by' }, { label: 'None', checked: !cur, run: pick(null) },
+      ...(props.length ? props.map((p) => ({ label: p, checked: cur === p, run: pick(p) })) : [{ label: 'No properties', disabled: () => true, run: () => {} }])]);
+    menuEl.classList.add('cur-label-menu');
+    place();
+  };
+  const setupLayerLabels = (map, g) => {
+    hookLayerRequests();
+    const layer = makeLabelLayer(map, g, 'is-fc');
+    const fetched = new WeakMap(); // req -> { prop, items } (or a pending promise)
+    const sync = () => {
+      const rows = layerRows();
+      const items = [];
+      rows.forEach((row, i) => {
+        const req = LAYER_REQS[i];
+        const nameEl = row.querySelector('.name');
+        const name = nameEl ? nameEl.textContent.trim() : '';
+        const isFc = !!layerCollection(req);
+        let btn = row.querySelector(':scope > .cur-layer-label');
+        if (!isFc) { if (btn) btn.remove(); return; }
+        if (!btn) {
+          btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cur-layer-label';
+          btn.setAttribute('aria-haspopup', 'menu');
+          btn.setAttribute('aria-expanded', 'false');
+          btn.addEventListener('mousedown', (e) => e.stopPropagation());
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const idx = layerRows().indexOf(btn.parentElement);
+            const n = btn.parentElement.querySelector('.name');
+            openLabelMenu(btn, n ? n.textContent.trim() : '', LAYER_REQS[idx]);
+          });
+          const slider = row.querySelector('.opacity-slider');
+          if (slider) slider.before(btn); else row.appendChild(btn);
+        }
+        const prop = labelBy[name];
+        btn.setAttribute('aria-pressed', String(!!prop));
+        btn.title = prop ? `Labels: ${prop}` : 'Label features';
+        btn.setAttribute('aria-label', btn.title);
+        if (!prop) return;
+        const f = fetched.get(req);
+        if (!f || f.prop !== prop) {
+          const entry = { prop, items: null };
+          fetched.set(req, entry);
+          const fc = layerCollection(req);
+          evaluate(fc.limit(1000).map((ft) => ee.Feature(ft.geometry().centroid(100), { v: ft.get(prop) })))
+            .then((r) => {
+              entry.items = r.features.filter((ft) => ft.geometry && ft.properties && ft.properties.v !== null && ft.properties.v !== undefined)
+                .map((ft) => ({ lng: ft.geometry.coordinates[0], lat: ft.geometry.coordinates[1], text: String(typeof ft.properties.v === 'object' ? JSON.stringify(ft.properties.v) : ft.properties.v) }));
+              sync();
+            })
+            .catch((e) => { entry.items = []; console.warn('[orbit] layer labels', e); });
+          return;
+        }
+        const img = row.querySelector('.map-control-checkbox-img');
+        const visible = img ? !/display:\s*none/.test(img.getAttribute('style') || '') : true;
+        if (f.items && visible) items.push(...f.items);
+      });
+      layer.setItems(items);
+    };
+    setInterval(() => { try { sync(); } catch (e) { console.warn('[orbit] layer labels', e); } }, 700);
+    return sync;
+  };
+
+  // North arrow: decorative (the map never rotates), for screenshots; bottom left, above the overview
+  const setupNorth = (map) => {
+    const n = document.createElement('div');
+    n.className = 'cur-north';
+    n.setAttribute('role', 'img');
+    n.setAttribute('aria-label', 'North');
+    n.title = 'North';
+    n.innerHTML = '<span>N</span>';
+    map.getDiv().appendChild(n);
+    return n;
+  };
   const setupMapTools = (map, g, ruler, viewsTile) => {
     const measure = setupMeasure(map, g, ruler);
     const coords = setupCoords(map, g);
     const grid = setupGrid(map, g);
     const overview = setupOverview(map, g);
     setupMapMenu(map, g, viewsTile);
+    const north = setupNorth(map);
+    const geoLabels = setupGeoLabels(map, g);
+    const syncLayerLabels = setupLayerLabels(map, g);
     const sync = () => {
       const s = mapShow();
       coords.el.classList.toggle('is-off', !s.coords);
       grid.set(s.grid);
       overview.set(s.overview);
+      north.classList.toggle('is-off', !s.north);
+      north.classList.toggle('above-overview', s.overview);
+      geoLabels.set(s.geoNames);
     };
-    MAPTOOLS = { sync, measure, coords };
+    MAPTOOLS = { sync, measure, coords, syncLayerLabels };
     // Google builds .gm-style after the first tiles: place the grid once it exists
     const wait = setInterval(() => { if (map.getDiv().querySelector('.gm-style > div')) { clearInterval(wait); sync(); } }, 300);
   };
@@ -4146,6 +4433,7 @@
     const parse = a.parse;
     const hooked = function curRunHook(code, opts, ...rest) {
       if (typeof code === 'string' && opts && 'sourceFile' in opts && RUN_HEAD.test(code)) {
+        LAYER_REQS.length = 0; // the run's layers ask for their maps again, in the Layers list's order
         try { code = onRunCode(code, parse); } catch (e) { console.warn('[orbit] run hook', e); }
       }
       return parse.call(this, code, opts, ...rest);
