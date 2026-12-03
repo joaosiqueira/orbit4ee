@@ -127,6 +127,11 @@
     // workbench chrome: Run while running, account menu, ⋯ menu
     loader: `<path d='M21 12a9 9 0 1 1-6.219-8.56'/>`,
     user: `<path d='M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2'/><circle cx='12' cy='7' r='4'/>`,
+    'file-plus': `<path d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/><path d='M14 2v4a2 2 0 0 0 2 2h4'/><path d='M9 15h6'/><path d='M12 18v-6'/>`,
+    'folder-plus': `<path d='M12 10v6'/><path d='M9 13h6'/><path d='M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z'/>`,
+    'package-plus': `<path d='M16 16h6'/><path d='M19 13v6'/><path d='M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14'/><path d='m7.5 4.27 9 5.15'/><path d='M3.29 7 12 12l8.71-5'/><path d='M12 22V12'/>`,
+    'rotate-cw': `<path d='M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8'/><path d='M21 3v5h-5'/>`,
+    'copy-minus': `<path d='M12 15h6'/><rect width='14' height='14' x='8' y='8' rx='2' ry='2'/><path d='M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'/>`,
     // the Orbit mark: an orbit with a satellite riding a gap, the Earth at its centre
     orbit: `<path d='M20.03 8.92A8.6 8.6 0 1 1 15.08 3.97'/><circle cx='18.08' cy='5.92' r='2.5' fill='black' stroke='none'/><circle cx='12' cy='12' r='3' fill='black' stroke='none'/>`,
     bug: `<rect x='8' y='6' width='8' height='14' rx='4'/><path d='M12 20v-9M8 13H4M20 13h-4M8 17l-3 2M16 17l3 2M8 9 5 7M16 9l3-2M9.5 6.5 8 4M14.5 6.5 16 4'/>`,
@@ -145,7 +150,9 @@
   });
   // map position -> icon (title bar switcher and Orbit menu)
   const LAYOUT_ICONS = { 'map-bottom': 'panel-bottom', 'map-top': 'panel-top', 'map-right': 'panel-right', 'map-left': 'panel-left' };
-  const ICON_VARS = Object.entries(ICONS).map(([k, v]) => `--cur-icon-${k}: ${svgIcon(v)};`).join('\n');
+  const ICON_VARS = Object.entries(ICONS).map(([k, v]) => `--cur-icon-${k}: ${svgIcon(v)};`).join('\n')
+    // the search glyph drawn as a background (not a mask) inside filter fields, in --cur-fg-muted
+    + `\n--cur-icon-search-muted: ${svgIcon(ICONS.search).replace(/'black'/g, "'%238b8b8b'")};`;
 
   // GEE iron-icon names -> [icon, colour]. Applied in the page and in every shadow root.
   const IRON_ICONS = {
@@ -503,7 +510,7 @@
     all: unset; box-sizing: border-box; width: 24px; height: 24px; border-radius: 4px; display: grid; place-items: center;
     cursor: pointer; color: var(--cur-fg-muted); flex: none;
   }
-  #cur-geo-panel .cur-geo-head button { width: 28px; height: 28px; border-radius: 6px; }
+  #cur-geo-panel .cur-geo-head button { width: 24px; height: 24px; border-radius: 4px; }
   #cur-geo-panel button::before {
     content: ''; width: 14px; height: 14px; background: currentColor;
     -webkit-mask: var(--i) center / 14px 14px no-repeat; mask: var(--i) center / 14px 14px no-repeat;
@@ -873,6 +880,46 @@
     background: var(--cur-bg-elev) !important; color: var(--cur-fg) !important;
     border: 1px solid var(--cur-border-strong) !important; border-radius: var(--cur-radius) !important; box-shadow: var(--cur-shadow) !important;
   }
+
+  /* ---------- side panel headers (added by this script), like Cursor's explorer ----------
+     36px: overline title, then 24px icon buttons that drive GEE's own (hidden) controls.
+     Scripts keeps GEE's filter as a 28px field under it; Docs keeps its search the same way. */
+  .cur-side-head {
+    position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 2px; height: 36px; padding: 0 6px 0 14px;
+    box-sizing: border-box; background: var(--cur-bg-side); border-bottom: 1px solid var(--cur-border);
+  }
+  .cur-side-head > span {
+    flex: 1; min-width: 0; font: 600 11px/14px var(--cur-font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--cur-fg-muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .cur-side-head button {
+    all: unset; box-sizing: border-box; flex: none; width: 24px; height: 24px; border-radius: 4px; display: grid; place-items: center;
+    cursor: pointer; color: var(--cur-fg-muted); transition: color .12s, background .12s;
+  }
+  .cur-side-head button::before {
+    content: ''; width: 16px; height: 16px; background: currentColor;
+    -webkit-mask: var(--i) center / 16px 16px no-repeat; mask: var(--i) center / 16px 16px no-repeat;
+  }
+  .cur-side-head button:hover, .cur-side-head button[aria-expanded="true"] { background: var(--cur-bg-hover); color: var(--cur-fg-strong); }
+  .cur-side-head button:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: -2px; }
+  .cur-side-head button[hidden] { display: none; }
+  /* GEE's own buttons (NEW, refresh, add a project) stay in the DOM, out of sight, so the header can press them */
+  .repo-manager > .top-elements > div, .asset-manager > .top-buttons {
+    position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important;
+    opacity: 0 !important; pointer-events: none !important; left: 0; top: 0;
+  }
+  .repo-manager > .top-elements {
+    position: sticky; top: 36px; z-index: 2; display: flex; height: auto !important; padding: 8px 8px 4px; box-sizing: border-box;
+    background: var(--cur-bg-side);
+  }
+  .tree-manager.repo-manager > .top-elements input.search {
+    flex: 1; width: auto !important; height: 28px !important; margin: 0 !important; padding: 0 8px 0 30px !important; box-sizing: border-box;
+    font: 400 13px/18px var(--cur-font-ui) !important;
+    background: var(--cur-field-bg) var(--cur-icon-search-muted) 9px center / 14px 14px no-repeat !important;
+    border-color: var(--cur-field-border) !important; border-radius: 6px !important;
+  }
+  .tree-manager.repo-manager > .top-elements input.search:hover { border-color: var(--cur-field-border-hover) !important; }
+  .tree-manager.repo-manager > .top-elements input.search::placeholder { color: var(--cur-fg-muted); }
 
   /* ---------- left sidebar: scripts / assets trees (Cursor explorer style) ---------- */
   .tree-manager, .repo-manager, .asset-manager {
@@ -1961,9 +2008,13 @@
 
   /* docs */
   :host(ee-docs-list) .search {
-    background: var(--cur-bg-elev) !important; color: var(--cur-fg) !important;
-    border: 1px solid var(--cur-border-strong) !important; border-radius: var(--cur-radius-sm) !important; box-shadow: none !important;
+    color: var(--cur-fg) !important; box-sizing: border-box; height: 28px !important; padding: 0 8px 0 30px !important;
+    width: calc(100% - 16px) !important; margin: 8px 8px 4px !important; font: 400 13px/18px var(--cur-font-ui) !important;
+    background: var(--cur-field-bg) var(--cur-icon-search-muted) 9px center / 14px 14px no-repeat !important;
+    border: 1px solid var(--cur-field-border) !important; border-radius: 6px !important; box-shadow: none !important; outline: none;
   }
+  :host(ee-docs-list) .search:hover { border-color: var(--cur-field-border-hover) !important; }
+  :host(ee-docs-list) .search::placeholder { color: var(--cur-fg-muted); }
   :host(ee-docs-list) .search:focus { border-color: var(--cur-accent) !important; }
   :host(ee-docs-list) { --cur-indent-guide: #262626; }
   :host(ee-docs-list:hover) { --cur-indent-guide: #383838; }
@@ -3520,7 +3571,7 @@
     menuEl = null;
     const more = document.getElementById('cur-more');
     if (more) more.setAttribute('aria-expanded', 'false');
-    document.querySelectorAll('.cur-rail-account, .cur-rail-orbit, .cur-basemap button').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+    document.querySelectorAll('.cur-rail-account, .cur-rail-orbit, .cur-basemap button, .cur-side-head button').forEach((b) => b.setAttribute('aria-expanded', 'false'));
   };
   const buildMenu = (items) => {
     const m = document.createElement('div');
@@ -3610,7 +3661,7 @@
     header.appendChild(bar);
     document.documentElement.classList.add('cur-toolbar');
     document.addEventListener('mousedown', (e) => {
-      if (menuEl && !menuEl.contains(e.target) && !(e.target.closest && e.target.closest('#cur-more, .cur-rail-account, .cur-rail-orbit, .cur-basemap button'))) closeMenu();
+      if (menuEl && !menuEl.contains(e.target) && !(e.target.closest && e.target.closest('#cur-more, .cur-rail-account, .cur-rail-orbit, .cur-basemap button, .cur-side-head button'))) closeMenu();
     }, true);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); }, true);
     window.addEventListener('resize', closeMenu);
@@ -3665,6 +3716,105 @@
     b.addEventListener('click', (e) => { e.stopPropagation(); run(); setTimeout(() => { geoSig = ''; renderGeoPanel(); }, 150); });
     return b;
   };
+  // ----- side panel headers (Scripts, Docs, Assets), like Cursor's explorer -----
+  // Each header is built once per panel (syncSideHeads, 400 ms) and drives GEE's own controls,
+  // which stay in the DOM out of sight: the NEW menus (their paper-items are clicked by text
+  // while the menu stays closed), the refresh buttons, and the folders' own headers.
+  const sideButton = (icon, title, run) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.title = title;
+    b.setAttribute('aria-label', title);
+    b.style.setProperty('--i', `var(--cur-icon-${icon})`);
+    b.addEventListener('click', (e) => { e.stopPropagation(); run(b); });
+    return b;
+  };
+  const sideHead = (title, buttons) => {
+    const h = document.createElement('div');
+    h.className = 'cur-side-head';
+    const t = document.createElement('span');
+    t.textContent = title;
+    h.append(t, ...buttons);
+    return h;
+  };
+  const geeMenuItems = (host) => {
+    const mb = host && (host.shadowRoot || host).querySelector('ee-menu-button');
+    return mb && mb.shadowRoot ? [...mb.shadowRoot.querySelectorAll('paper-item')] : [];
+  };
+  const pressGeeMenuItem = (host, re) => {
+    const it = geeMenuItems(host).find((p) => re.test(p.textContent.trim()));
+    if (it) it.click();
+  };
+  const pressRefresh = (root) => {
+    const r = root.querySelector('ee-refresh-button');
+    const b = r && r.shadowRoot && r.shadowRoot.querySelector('ee-button');
+    if (b) b.click();
+  };
+  // every open folder closes, deepest first (GEE toggles a folder with a click on its header)
+  const collapseTree = (root) => [...root.querySelectorAll('.zippy.expanded > .header')].reverse().forEach((h) => h.click());
+  const collapseDocs = () => {
+    const sr = (document.querySelector('ee-docs-list') || {}).shadowRoot;
+    if (!sr) return;
+    [...sr.querySelectorAll('ee-zippy')].filter((z) => z.expanded).reverse().forEach((z) => {
+      const h = z.querySelector(':scope > .header');
+      if (h) h.click();
+    });
+  };
+  // Assets' +: GEE's NEW menu as an Orbit menu (its disabled rows are section headers)
+  const openAssetMenu = (anchor) => {
+    if (menuEl) { const was = anchor.getAttribute('aria-expanded') === 'true'; closeMenu(); if (was) return; }
+    const items = [];
+    for (const p of geeMenuItems(document.querySelector('ee-new-asset-menu'))) {
+      const label = p.textContent.trim().replace(/\s+/g, ' ');
+      if (p.hasAttribute('disabled')) { if (items.length) items.push('-'); items.push({ header: label }); continue; }
+      items.push({ label, run: () => p.click() });
+    }
+    if (!items.length) return;
+    menuEl = buildMenu(items);
+    menuEl.classList.add('cur-side-menu');
+    document.body.appendChild(menuEl);
+    const r = anchor.getBoundingClientRect();
+    menuEl.style.left = `${Math.round(r.left)}px`;
+    menuEl.style.top = `${Math.round(r.bottom + 4)}px`;
+    anchor.setAttribute('aria-expanded', 'true');
+  };
+  const syncSideHeads = () => {
+    const repo = document.querySelector('.repo-manager');
+    if (repo && !repo.querySelector(':scope > .cur-side-head')) {
+      const host = () => document.querySelector('ee-new-script-menu');
+      repo.prepend(sideHead('Scripts', [
+        sideButton('file-plus', 'New file', () => pressGeeMenuItem(host(), /^File$/i)),
+        sideButton('folder-plus', 'New folder', () => pressGeeMenuItem(host(), /^Folder$/i)),
+        sideButton('package-plus', 'New repository', () => pressGeeMenuItem(host(), /^Repository$/i)),
+        sideButton('rotate-cw', 'Refresh', () => pressRefresh(repo)),
+        sideButton('copy-minus', 'Collapse folders', () => collapseTree(repo)),
+      ]));
+    }
+    const docs = document.querySelector('ee-docs-list');
+    if (docs && docs.parentElement && !docs.parentElement.querySelector(':scope > .cur-side-head')) {
+      docs.parentElement.prepend(sideHead('Docs', [sideButton('copy-minus', 'Collapse all', collapseDocs)]));
+    }
+    const assets = document.querySelector('.asset-manager');
+    if (assets && !assets.querySelector(':scope > .cur-side-head')) {
+      const add = sideButton('plus', 'New asset', (b) => openAssetMenu(b));
+      add.setAttribute('aria-haspopup', 'menu');
+      add.setAttribute('aria-expanded', 'false');
+      const project = sideButton('folder-plus', 'Add a project', () => {
+        const b = assets.querySelector('.projects-picker-button ee-button');
+        if (b) b.click();
+      });
+      project.classList.add('cur-add-project');
+      assets.prepend(sideHead('Assets', [add, project,
+        sideButton('rotate-cw', 'Refresh', () => pressRefresh(assets)),
+        sideButton('copy-minus', 'Collapse folders', () => collapseTree(assets)),
+      ]));
+    }
+    // "Add a project" only when GEE offers it
+    const pp = assets && assets.querySelector('.projects-picker-button');
+    const projectBtn = assets && assets.querySelector('.cur-add-project');
+    if (projectBtn) projectBtn.hidden = !pp || getComputedStyle(pp).display === 'none';
+  };
+
   const geoPanel = () => {
     let panel = document.getElementById('cur-geo-panel');
     if (panel) return panel;
@@ -3814,6 +3964,7 @@
           con.toggleAttribute('cur-empty', !con.children.length && !intro);
         }
         syncRunning();
+        syncSideHeads();
         // "Delete import" and other destructive confirmations: their OK becomes a danger button
         for (const dlg of document.querySelectorAll('ee-dialog')) {
           const sr = dlg.shadowRoot;
