@@ -2103,9 +2103,10 @@
   .cur-palette button:hover { background: var(--cur-bg-hover); color: var(--cur-fg-strong); }
   .cur-palette button:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
   /* the group's button: a corner mark says it opens */
+  /* the corner mark points the way the group opens: left, since the palette sits at the map's top right */
   .cur-palette .cur-pal-main::after {
-    content: ''; position: absolute; right: 3px; bottom: 3px; width: 4px; height: 4px; background: var(--cur-fg-muted);
-    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    content: ''; position: absolute; left: 3px; bottom: 3px; width: 4px; height: 4px; background: var(--cur-fg-muted);
+    clip-path: polygon(0 0, 100% 100%, 0 100%);
   }
   .cur-palette .cur-pal-main[data-on], .cur-palette .cur-pal-main[aria-pressed="true"],
   .cur-palette .cur-pal-fly button[aria-checked="true"] { color: var(--cur-accent); background: var(--cur-accent-soft); }
