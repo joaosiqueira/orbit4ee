@@ -3294,7 +3294,7 @@
       label.show(null, '');
     };
     const addVertex = (p, first) => {
-      const v = new g.Marker({ position: p, map, icon: dot(), clickable: !!first, cursor: first ? 'pointer' : undefined, zIndex: 1000001 });
+      const v = new g.Marker({ orbitOwn: true, position: p, map, icon: dot(), clickable: !!first, cursor: first ? 'pointer' : undefined, zIndex: 1000001 });
       if (first) v.addListener('click', () => { if (mode === 'area' && !done && pts.length >= 3) finish(); });
       vertices.push(v);
     };
@@ -3976,10 +3976,10 @@
         if (/Point/.test(c.geo.type)) ps.forEach(([lng, lat]) => items.push({ lat, lng, text: x.name, dx: 10 }));
         else if (/LineString/.test(c.geo.type) && ps.length > 1) {
           const [lng, lat] = ps[Math.floor((ps.length - 1) / 2)];
-          items.push({ lat, lng, text: x.name, color: x.color });
+          items.push({ lat, lng, text: x.name });
         } else {
           const lng = ps.reduce((a, p) => a + p[0], 0) / ps.length, lat = ps.reduce((a, p) => a + p[1], 0) / ps.length;
-          items.push({ lat, lng, text: x.name, color: x.color });
+          items.push({ lat, lng, text: x.name });
         }
       }
       layer.setItems(items);
@@ -4440,12 +4440,47 @@
   // strokeOpacity 0, strokeWeight 1, fillOpacity .65), so those keys are rewritten in the classes'
   // own set(). Orbit's overlays pass orbitOwn: true first in their options and are left alone.
   const GEOM_STYLE = { strokeWeight: 3, fillOpacity: 0.16 };
+  // GEE's geometry layers, met through their overlays' layer key (getName, toGeometry, getEeObject)
+  const GEE_GEO_LAYERS = new Set();
+  const noteGeoLayer = (v) => {
+    if (!v || typeof v.getName !== 'function' || typeof v.toGeometry !== 'function') return;
+    GEE_GEO_LAYERS.delete(v);
+    GEE_GEO_LAYERS.add(v); // the latest last
+  };
+  // an import as GeoJSON: a Geometry, or a Feature / FeatureCollection when it is configured as one
+  const geoJsonOf = (name) => {
+    let layer = null;
+    GEE_GEO_LAYERS.forEach((l) => { try { if (l.getName() === name) layer = l; } catch (_) { /* gone */ } });
+    if (!layer) return null;
+    const geom = layer.toGeometry().toGeoJSON();
+    let kind = 'Geometry';
+    try { const eo = layer.getEeObject(); kind = (eo && eo.name && eo.name()) || kind; } catch (_) { /* keep Geometry */ }
+    if (kind === 'Feature') return { type: 'Feature', geometry: geom, properties: {} };
+    if (kind === 'FeatureCollection') {
+      const parts = geom.type === 'GeometryCollection' ? geom.geometries
+        : /^Multi/.test(geom.type) ? geom.coordinates.map((c) => ({ type: geom.type.slice(5), coordinates: c })) : [geom];
+      return { type: 'FeatureCollection', features: parts.map((x) => ({ type: 'Feature', geometry: x, properties: {} })) };
+    }
+    return geom;
+  };
   const styleGeometries = (g) => {
     const base = g.MVCObject.prototype.set;
+    // points: GEE's pin becomes a dot in the layer's colour with a white ring, like the measure's vertices
+    if (g.Marker && !Object.prototype.hasOwnProperty.call(g.Marker.prototype, 'set')) {
+      g.Marker.prototype.set = function curPointSet(k, v) {
+        if (k === 'orbitOwn') this.__orbitOwn = !!v;
+        else if (k === 'layer') noteGeoLayer(v);
+        else if (k === 'icon' && !this.__orbitOwn && v && typeof v === 'object' && typeof v.path === 'string' && v.fillColor) {
+          v = { path: g.SymbolPath.CIRCLE, scale: 5, fillColor: v.fillColor, fillOpacity: 1, strokeColor: '#ffffff', strokeOpacity: 1, strokeWeight: 2 };
+        }
+        return base.call(this, k, v);
+      };
+    }
     [[g.Polygon, true], [g.Rectangle, true], [g.Circle, true], [g.Polyline, false]].forEach(([C, area]) => {
       if (!C || Object.prototype.hasOwnProperty.call(C.prototype, 'set')) return;
       C.prototype.set = function curGeomSet(k, v) {
         if (k === 'orbitOwn') this.__orbitOwn = !!v;
+        else if (k === 'layer') noteGeoLayer(v);
         else if (!this.__orbitOwn && typeof v === 'number') {
           if (k === 'strokeWeight' && v > 0 && v < GEOM_STYLE.strokeWeight) v = GEOM_STYLE.strokeWeight;
           else if (area && k === 'strokeOpacity' && v === 0) v = 1;
@@ -6204,6 +6239,22 @@
         actions.appendChild(geoButton(it.visible ? 'eye' : 'eye-off', it.visible ? 'Hide on the map' : 'Show on the map',
           () => geoPress(geoLayerOf(it.name) && geoLayerOf(it.name).querySelector('.map-control-checkbox')), 'cur-geo-eye'));
       }
+      const copy = document.createElement('button');
+      copy.type = 'button';
+      copy.title = 'Copy as GeoJSON';
+      copy.setAttribute('aria-label', `Copy ${it.name} as GeoJSON`);
+      copy.style.setProperty('--i', 'var(--cur-icon-copy)');
+      copy.addEventListener('click', (e) => {
+        e.stopPropagation();
+        let json = null;
+        try { json = geoJsonOf(it.name); } catch (_) { /* empty layer */ }
+        if (!json) { copy.title = 'Nothing to copy yet'; return; }
+        copyText(JSON.stringify(json));
+        copy.style.setProperty('--i', 'var(--cur-icon-check)');
+        copy.title = 'Copied';
+        setTimeout(() => { copy.style.setProperty('--i', 'var(--cur-icon-copy)'); copy.title = 'Copy as GeoJSON'; }, 1200);
+      });
+      actions.appendChild(copy);
       actions.appendChild(geoButton('settings', 'Configure', () => geoPress(it.entry.querySelector('.env-config-button'))));
       actions.appendChild(geoButton('trash', 'Delete', () => geoPress(it.entry.querySelector('.env-entry-delete')), 'danger'));
       row.append(kind, text, actions);
