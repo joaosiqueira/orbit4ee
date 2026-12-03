@@ -127,6 +127,9 @@
     // workbench chrome: Run while running, account menu, ⋯ menu
     loader: `<path d='M21 12a9 9 0 1 1-6.219-8.56'/>`,
     user: `<path d='M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2'/><circle cx='12' cy='7' r='4'/>`,
+    'arrow-up': `<path d='m5 12 7-7 7 7'/><path d='M12 19V5'/>`,
+    'arrow-down': `<path d='M12 5v14'/><path d='m19 12-7 7-7-7'/>`,
+    'arrow-up-down': `<path d='m21 16-4 4-4-4'/><path d='M17 20V4'/><path d='m3 8 4-4 4 4'/><path d='M7 4v16'/>`,
     'file-plus': `<path d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/><path d='M14 2v4a2 2 0 0 0 2 2h4'/><path d='M9 15h6'/><path d='M12 18v-6'/>`,
     'folder-plus': `<path d='M12 10v6'/><path d='M9 13h6'/><path d='M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z'/>`,
     'package-plus': `<path d='M16 16h6'/><path d='M19 13v6'/><path d='M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14'/><path d='m7.5 4.27 9 5.15'/><path d='M3.29 7 12 12l8.71-5'/><path d='M12 22V12'/>`,
@@ -165,13 +168,21 @@
     'search': ['search', 'var(--cur-fg-muted)'],
     'icons:help': ['help', 'var(--cur-fg-muted)'],
     'icons:feedback': ['feedback', 'var(--cur-fg-muted)'],
+    // Manage Apps (and any other place GEE uses them): colour comes from the ee-icon host
+    'icons:close': ['x', 'inherit !important'],
+    'icons:sort': ['arrow-up-down', 'inherit !important'],
+    'icons:arrow-upward': ['arrow-up', 'inherit !important'],
+    'icons:arrow-downward': ['arrow-down', 'inherit !important'],
+    'icons:visibility': ['eye', 'inherit !important'],
+    'icons:create': ['pencil', 'inherit !important'],
+    'icons:delete': ['trash', 'inherit !important'],
   };
   const maskCss = (icon, size = '16px') =>
     `-webkit-mask: var(--cur-icon-${icon}) center / ${size} ${size} no-repeat; mask: var(--cur-icon-${icon}) center / ${size} ${size} no-repeat;`;
   const IRON_ICON_CSS = Object.entries(IRON_ICONS).map(([name, [icon, color]]) => `
     iron-icon[icon="${name}"] {
-      width: 16px !important; height: 16px !important; color: ${color};
-      background-color: currentColor !important; ${maskCss(icon)}
+      width: var(--cur-iron-size, 16px) !important; height: var(--cur-iron-size, 16px) !important; color: ${color};
+      background-color: currentColor !important; ${maskCss(icon, 'var(--cur-iron-size, 16px)')}
     }`).join('\n');
   // ...and hide the original SVG drawn inside each iron-icon's own shadow root.
   const IRON_ICON_HIDE_CSS = Object.keys(IRON_ICONS)
@@ -1523,7 +1534,7 @@
   .gm-style .drawingmanager-message u { text-decoration-color: rgba(255, 255, 255, .35); text-underline-offset: 2px; }
   .gm-style .drawingmanager-message .cur-draw-meta { margin-left: 10px; font: 400 12px/26px var(--cur-font-ui); color: var(--cur-fg-muted); }
   .gm-style .drawingmanager-message .cur-draw-meta:empty { display: none; }
-  /* buttons after a hairline: lock (icon), then the others, Exit (primary) last */
+  /* buttons after a hairline: lock (icon), then the others, Exit last as an × icon button the size of the lock */
   .gm-style .drawingmanager-message .buttons { position: relative; margin-left: 10px; padding-left: 11px; vertical-align: top; }
   .gm-style .drawingmanager-message .buttons:not([style*="display: none"]) { display: inline-flex !important; align-items: center; gap: 4px; }
   .gm-style .drawingmanager-message .buttons::before {
@@ -1536,9 +1547,13 @@
   }
   .gm-style .drawingmanager-message .jfk-button:hover { background: var(--cur-bg-hover) !important; }
   .gm-style .drawingmanager-message .jfk-button:first-child {
-    order: 9; background: var(--cur-accent-strong) !important; border-color: transparent !important; color: var(--cur-fg-strong) !important;
+    order: 9; position: relative; width: 26px !important; padding: 0 !important; font-size: 0 !important;
+    background: transparent !important; border-color: transparent !important; color: var(--cur-fg) !important;
   }
-  .gm-style .drawingmanager-message .jfk-button:first-child:hover { background: var(--cur-accent-strong-hover) !important; }
+  .gm-style .drawingmanager-message .jfk-button:first-child::after {
+    content: ''; position: absolute; inset: 0; background: currentColor; ${maskCss('x', '16px')}
+  }
+  .gm-style .drawingmanager-message .jfk-button:first-child:hover { background: var(--cur-bg-hover) !important; color: var(--cur-fg-strong) !important; }
   .gm-style .drawingmanager-message .jfk-button u { text-decoration-color: rgba(255, 255, 255, .5); }
   .gm-style .drawingmanager-message .buttons .lock-button {
     order: -1; width: 26px !important; height: 26px !important; padding: 0 !important; position: relative;
@@ -2001,6 +2016,97 @@
   :host(ee-button.ok-button) paper-button { text-transform: uppercase !important; }
   :host(ee-button[cur-danger]) paper-button { font-size: 0 !important; }
   :host(ee-button[cur-danger]) paper-button::after { content: 'Delete'; font: 500 13px/18px var(--cur-font-ui); text-transform: none; }
+  /* a dialog with its own padding (Manage Apps) asks for none */
+  :host(ee-dialog) paper-dialog-scrollable.no-padding { padding: 0 !important; }
+  :host(paper-dialog-scrollable.no-padding) #scrollable { padding: 0 !important; }
+  /* a dialog title can carry actions (Manage Apps' slot="title-actions") */
+  :host(ee-dialog) .paper-dialog-title h2 { flex: 1; min-width: 0; }
+
+  /* ---------- Manage Apps (ee-app-management-dialog > ee-dialog; ee-app-table per project) ----------
+     Header actions are marked cur-btn by syncAppsDialog: New app primary, Add Cloud project ghost.
+     Projects are cards with a 36px header; rows are 36px; Update / Delete show on row hover. */
+  :host(ee-button[cur-btn]) paper-button, :host(ee-button.share-button) paper-button, :host(ee-button.gallery-button) paper-button {
+    height: 28px !important; min-width: 0 !important; margin: 0 !important; padding: 0 12px !important; box-sizing: border-box;
+    border-radius: 6px !important; font: 500 13px/18px var(--cur-font-ui) !important; text-transform: none !important; letter-spacing: 0 !important;
+    display: inline-flex !important; align-items: center; gap: 6px; box-shadow: none !important;
+  }
+  :host(ee-button[cur-btn="primary"]) paper-button { background: var(--cur-accent-strong) !important; color: #fff !important; border: 1px solid var(--cur-accent-strong) !important; }
+  :host(ee-button[cur-btn="primary"]) paper-button:hover { background: var(--cur-accent-strong-hover) !important; filter: none; }
+  :host(ee-button[cur-btn="ghost"]) paper-button, :host(ee-button.share-button) paper-button, :host(ee-button.gallery-button) paper-button {
+    background: transparent !important; color: var(--cur-fg) !important; border: 1px solid transparent !important;
+  }
+  :host(ee-button[cur-btn]) paper-button::before {
+    content: ''; width: 14px; height: 14px; flex: none; background: currentColor; ${maskCss('plus', '14px')}
+  }
+  :host(ee-button.share-button) paper-button, :host(ee-button.gallery-button) paper-button {
+    height: 24px !important; padding: 0 8px !important; border-radius: 4px !important; font-size: 12px !important; line-height: 16px !important;
+  }
+  :host(ee-button[cur-btn="ghost"]) paper-button:hover, :host(ee-button.share-button) paper-button:hover, :host(ee-button.gallery-button) paper-button:hover {
+    background: var(--cur-bg-hover) !important; color: var(--cur-fg-strong) !important; filter: none;
+  }
+  :host(ee-button.gallery-button) paper-button[disabled], :host(ee-button.share-button) paper-button[disabled] { color: var(--cur-fg-subtle) !important; background: transparent !important; }
+  :host(ee-app-management-dialog) [slot="title-actions"] { display: flex; align-items: center; gap: 8px; margin: 0 !important; }
+  :host(ee-app-management-dialog) [slot="title-actions"] ee-button { margin: 0 !important; padding: 0 !important; }
+  :host(ee-app-management-dialog) .app-table-container { padding: 16px !important; margin: 0 !important; font-family: var(--cur-font-ui); }
+  :host(ee-app-management-dialog) section {
+    margin: 12px 0 0 !important; padding: 0 !important; border: 1px solid var(--cur-border) !important; border-radius: 10px !important;
+    background: transparent !important; overflow: hidden; box-shadow: none !important;
+  }
+  :host(ee-app-management-dialog) section:first-of-type { margin-top: 0 !important; }
+  :host(ee-app-management-dialog) .header.row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 36px; margin: 0 !important; padding: 0 6px 0 12px !important;
+    box-sizing: border-box; border-bottom: 1px solid var(--cur-border);
+  }
+  :host(ee-app-management-dialog) .header.row:has(.remove-project-icon) { padding-left: 6px !important; }
+  :host(ee-app-management-dialog) .header.row > .row { display: flex; align-items: center; gap: 4px; height: auto !important; margin: 0 !important; min-width: 0; }
+  :host(ee-app-management-dialog) .header.row ee-button { margin: 0 !important; padding: 0 !important; }
+  :host(ee-app-management-dialog) h3 {
+    margin: 0 !important; font: 600 13px/18px var(--cur-font-ui) !important; color: var(--cur-fg-strong) !important;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  :host(ee-app-management-dialog) ee-icon.remove-project-icon {
+    width: 24px !important; height: 24px !important; margin: 0 !important; border-radius: 4px; display: inline-grid !important; place-items: center;
+    cursor: pointer; color: var(--cur-fg-muted); --cur-iron-size: 14px; flex: none;
+  }
+  :host(ee-app-management-dialog) ee-icon.remove-project-icon:hover { background: var(--cur-bg-hover); color: var(--cur-error); }
+  :host(ee-app-management-dialog) ee-app-table { display: block; padding: 4px 6px 6px !important; margin: 0 !important; }
+  :host(ee-app-table) .manage-apps-table { margin: 0 !important; padding: 0 !important; }
+  :host(ee-app-table) table { width: 100%; border-collapse: separate !important; border-spacing: 0 !important; font-family: var(--cur-font-ui); }
+  :host(ee-app-table) th {
+    height: 28px; padding: 0 8px !important; border: 0 !important; text-align: left; vertical-align: middle; white-space: nowrap;
+    font: 600 11px/14px var(--cur-font-ui) !important; letter-spacing: .06em; text-transform: uppercase; color: var(--cur-fg-muted) !important;
+  }
+  :host(ee-app-table) th.content-header:first-child { width: 40% !important; }
+  :host(ee-app-table) th.content-header + th.content-header { width: auto !important; }
+  :host(ee-app-table) th.action-header { font-size: 0 !important; width: 40px !important; }
+  :host(ee-app-table) th ee-icon { color: var(--cur-fg-muted); --cur-iron-size: 12px; margin: 0 0 0 4px !important; vertical-align: -1px; cursor: pointer; }
+  :host(ee-app-table) th ee-icon:hover { color: var(--cur-fg-strong); }
+  :host(ee-app-table) td {
+    height: 36px; padding: 0 8px !important; border: 0 !important; vertical-align: middle; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font: 400 13px/18px var(--cur-font-ui); color: var(--cur-fg);
+  }
+  :host(ee-app-table) td.apps-table-actions { padding: 0 4px !important; text-align: right; }
+  :host(ee-app-table) td.app-update { text-overflow: clip; }
+  :host(ee-app-table) tbody tr:hover td, :host(ee-app-table) tbody tr:focus-within td { background: var(--cur-bg-hover); }
+  :host(ee-app-table) tbody td:first-child { border-radius: 6px 0 0 6px; }
+  :host(ee-app-table) tbody td:last-child { border-radius: 0 6px 6px 0; }
+  :host(ee-app-table) td a { text-decoration: none !important; border: 0 !important; vertical-align: middle; }
+  :host(ee-app-table) td:first-child a { font: 500 13px/18px var(--cur-font-ui) !important; color: var(--cur-fg-strong) !important; }
+  :host(ee-app-table) td.app-update a {
+    display: inline-block; max-width: calc(100% - 30px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font: 400 12px/16px var(--cur-font-code) !important; color: var(--cur-fg-muted) !important;
+  }
+  :host(ee-app-table) td a:hover { text-decoration: underline !important; color: var(--cur-fg-strong) !important; }
+  /* featured in the public gallery */
+  :host(ee-app-table) td:first-child ee-icon { color: var(--cur-accent); --cur-iron-size: 14px; margin-left: 6px !important; vertical-align: middle; }
+  /* Update (pencil) and Delete (trash): 24px icon buttons, shown on row hover or focus */
+  :host(ee-app-table) td.app-update ee-icon, :host(ee-app-table) ee-icon.app-delete {
+    width: 24px !important; height: 24px !important; margin: 0 0 0 4px !important; border-radius: 4px; display: inline-grid !important; place-items: center;
+    vertical-align: middle; cursor: pointer; color: var(--cur-fg-muted); --cur-iron-size: 14px; opacity: 0; transition: opacity .12s;
+  }
+  :host(ee-app-table) tbody tr:hover ee-icon, :host(ee-app-table) tbody tr:focus-within ee-icon { opacity: 1; }
+  :host(ee-app-table) td.app-update ee-icon:hover, :host(ee-app-table) ee-icon.app-delete:hover { background: var(--cur-bg-active); color: var(--cur-fg-strong); }
+  :host(ee-app-table) ee-icon.app-delete:hover { color: var(--cur-error); }
   :host(mwc-menu-surface) .mdc-menu-surface { border: 1px solid var(--cur-border-strong); border-radius: var(--cur-radius) !important; box-shadow: var(--cur-shadow) !important; }
 
   /* zippy (tree headers, console objects) */
@@ -3965,6 +4071,12 @@
         }
         syncRunning();
         syncSideHeads();
+        // Manage Apps: the header's New app is primary, Add Cloud project a ghost button
+        for (const apps of document.querySelectorAll('ee-app-management-dialog')) {
+          if (!apps.shadowRoot) continue;
+          const hb = apps.shadowRoot.querySelectorAll('[slot="title-actions"] ee-button');
+          hb.forEach((b, i) => { if (!b.hasAttribute('cur-btn')) b.setAttribute('cur-btn', i === hb.length - 1 ? 'primary' : 'ghost'); });
+        }
         // "Delete import" and other destructive confirmations: their OK becomes a danger button
         for (const dlg of document.querySelectorAll('ee-dialog')) {
           const sr = dlg.shadowRoot;
