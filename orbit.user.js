@@ -896,6 +896,10 @@
     border: 1px solid var(--cur-border-strong) !important; border-radius: var(--cur-radius) !important; box-shadow: var(--cur-shadow) !important;
   }
 
+  /* switching editor tabs: GEE's prompts are answered by the script, so they never show */
+  html.cur-switching ee-dialog.popup-alert, html.cur-switching iron-overlay-backdrop,
+  html.cur-switching .goog-menu { opacity: 0 !important; transition: none !important; }
+
   /* Layers card: how many scripts' layers are on the map (Run and keep layers) */
   .cur-layers-stack {
     display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 999px; vertical-align: middle;
@@ -3877,8 +3881,16 @@
   const withBusy = async (fn) => {
     if (busy) return false;
     busy = true;
+    // while a tab opens, GEE's "abandon changes?" prompt (answered by settle), its backdrop and the
+    // Reset menu (clearScript) stay invisible: they would flash otherwise
+    document.documentElement.classList.add('cur-switching');
     renderTabs();
-    try { return await fn(); } finally { busy = false; save(); renderTabs(); }
+    try { return await fn(); } finally {
+      busy = false;
+      document.documentElement.classList.remove('cur-switching');
+      save();
+      renderTabs();
+    }
   };
 
   // Bring tab `t` into GEE's editor (the previous one must already be stashed).
