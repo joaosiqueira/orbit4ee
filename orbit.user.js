@@ -133,14 +133,20 @@
     sliders: `<path d='M14 17H5'/><path d='M19 7h-9'/><circle cx='17' cy='17' r='3'/><circle cx='7' cy='7' r='3'/>`,
     'sun-moon': `<path d='M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4'/><path d='M12 2v2'/><path d='M12 20v2'/><path d='m4.9 4.9 1.4 1.4'/><path d='m17.7 17.7 1.4 1.4'/><path d='M2 12h2'/><path d='M20 12h2'/><path d='m6.3 17.7-1.4 1.4'/><path d='m19.1 4.9-1.4 1.4'/>`,
   };
+  Object.assign(ICONS, {
+    alert: `<path d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'/><path d='M12 9v4'/><path d='M12 17h.01'/>`,
+    'circle-check': `<circle cx='12' cy='12' r='10'/><path d='m9 12 2 2 4-4'/>`,
+    'circle-x': `<circle cx='12' cy='12' r='10'/><path d='m15 9-6 6'/><path d='m9 9 6 6'/>`,
+    loader: `<path d='M12 2v4'/><path d='m16.2 7.8 2.9-2.9'/><path d='M18 12h4'/><path d='m16.2 16.2 2.9 2.9'/><path d='M12 18v4'/><path d='m4.9 19.1 2.9-2.9'/><path d='M2 12h4'/><path d='m4.9 4.9 2.9 2.9'/>`,
+  });
   const ICON_VARS = Object.entries(ICONS).map(([k, v]) => `--cur-icon-${k}: ${svgIcon(v)};`).join('\n');
 
   // GEE iron-icon names -> [icon, colour]. Applied in the page and in every shadow root.
   const IRON_ICONS = {
     'icons:description': ['file-code', '#cbcb41'],          // script file (Seti JS yellow)
-    'editor:insert-photo': ['image', '#a074c4'],            // Image asset
-    'image:collections': ['layers', '#519aba'],             // ImageCollection asset
-    'image:view-compact': ['table', '#8dc149'],             // Table asset
+    'editor:insert-photo': ['mountain', 'var(--cur-syn-type)'],     // Image asset
+    'image:collections': ['layers', 'var(--cur-syn-type)'],         // ImageCollection asset
+    'image:view-compact': ['table', 'var(--cur-syn-keyword)'],      // Table asset
     'file-upload': ['upload', 'var(--cur-fg-muted)'],
     'autorenew': ['refresh', 'var(--cur-fg-muted)'],
     'search': ['search', 'var(--cur-fg-muted)'],
@@ -475,35 +481,41 @@
   }
   #cur-geo-panel[hidden] { display: none; }
   #cur-geo-panel .cur-geo-head {
-    display: flex; align-items: center; gap: 4px; height: 36px; padding: 0 8px 0 16px; flex: none;
-    font: 600 11px var(--cur-font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--cur-fg-muted);
+    display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 6px 0 14px; flex: none; box-sizing: border-box;
+    border-bottom: 1px solid var(--cur-border);
+    font: 600 11px/14px var(--cur-font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--cur-fg-muted);
   }
-  #cur-geo-panel .cur-geo-head .cur-geo-count { color: var(--cur-fg-muted); font-weight: 500; margin-left: 4px; }
+  #cur-geo-panel .cur-geo-head .cur-geo-count {
+    font: 500 11px/16px var(--cur-font-code); letter-spacing: 0; color: var(--cur-fg-muted);
+    background: var(--cur-bg-elev); border-radius: 999px; padding: 0 6px;
+  }
+  #cur-geo-panel .cur-geo-head .cur-geo-count:empty { display: none; }
   #cur-geo-panel .cur-geo-head .cur-geo-grow { flex: 1; }
   #cur-geo-panel button {
-    all: unset; box-sizing: border-box; width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center;
+    all: unset; box-sizing: border-box; width: 24px; height: 24px; border-radius: 4px; display: grid; place-items: center;
     cursor: pointer; color: var(--cur-fg-muted); flex: none;
   }
+  #cur-geo-panel .cur-geo-head button { width: 28px; height: 28px; border-radius: 6px; }
   #cur-geo-panel button::before {
-    content: ''; width: 15px; height: 15px; background: currentColor;
-    -webkit-mask: var(--i) center / 15px 15px no-repeat; mask: var(--i) center / 15px 15px no-repeat;
+    content: ''; width: 14px; height: 14px; background: currentColor;
+    -webkit-mask: var(--i) center / 14px 14px no-repeat; mask: var(--i) center / 14px 14px no-repeat;
   }
+  #cur-geo-panel .cur-geo-head button::before { width: 16px; height: 16px; -webkit-mask-size: 16px 16px; mask-size: 16px 16px; }
   #cur-geo-panel button[hidden] { display: none; }
   #cur-geo-panel button:hover { background: var(--cur-bg-hover); color: var(--cur-fg-strong); }
+  #cur-geo-panel button:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: -2px; }
   #cur-geo-panel button.danger:hover { color: var(--cur-error); }
-  #cur-geo-panel .cur-geo-list { flex: 1; overflow: auto; padding: 2px 8px 12px; }
+  #cur-geo-panel .cur-geo-list { flex: 1; overflow: auto; padding: 6px; display: flex; flex-direction: column; gap: 2px; }
   #cur-geo-panel .cur-geo-row {
     --c: var(--cur-fg-muted);
-    display: flex; align-items: center; gap: 10px; padding: 7px 6px 7px 8px; border-radius: 8px; cursor: pointer;
-    border: 1px solid transparent; margin-bottom: 2px;
+    display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 6px 0 8px; border-radius: 6px; cursor: pointer;
+    box-sizing: border-box; flex: none;
   }
   #cur-geo-panel .cur-geo-row:hover { background: var(--cur-bg-hover); }
-  #cur-geo-panel .cur-geo-row.is-selected {
-    background: color-mix(in srgb, var(--c) 14%, transparent); border-color: color-mix(in srgb, var(--c) 45%, transparent);
-  }
+  #cur-geo-panel .cur-geo-row.is-selected { background: var(--cur-accent-soft); }
   #cur-geo-panel .cur-geo-kind {
-    width: 30px; height: 30px; border-radius: 8px; flex: none; display: grid; place-items: center;
-    background: color-mix(in srgb, var(--c) 18%, transparent);
+    width: 28px; height: 28px; border-radius: 6px; flex: none; display: grid; place-items: center;
+    background: color-mix(in srgb, var(--c) 16%, transparent);
   }
   #cur-geo-panel .cur-geo-kind::before {
     content: ''; width: 16px; height: 16px; background: var(--c);
@@ -511,24 +523,44 @@
   }
   #cur-geo-panel .cur-geo-text { flex: 1; min-width: 0; }
   #cur-geo-panel .cur-geo-name {
-    color: var(--cur-fg-strong); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    color: var(--cur-fg-strong); font: 500 13px/18px var(--cur-font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   #cur-geo-panel .cur-geo-desc {
-    color: var(--cur-fg-muted); font: 400 12px/16px var(--cur-font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px;
+    color: var(--cur-fg-muted); font: 400 12px/16px var(--cur-font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  #cur-geo-panel .cur-geo-row.is-hidden .cur-geo-kind, #cur-geo-panel .cur-geo-row.is-hidden .cur-geo-text { opacity: .45; }
-  #cur-geo-panel .cur-geo-actions { display: flex; gap: 1px; opacity: 0; transition: opacity .12s; }
-  #cur-geo-panel .cur-geo-row:hover .cur-geo-actions, #cur-geo-panel .cur-geo-row.is-selected .cur-geo-actions { opacity: 1; }
-  #cur-geo-panel .cur-geo-row.is-hidden .cur-geo-actions .cur-geo-eye { color: var(--cur-fg-strong); }
+  /* hidden layers: muted icon on a neutral tint, muted name */
+  #cur-geo-panel .cur-geo-row.is-hidden .cur-geo-kind { background: rgba(255, 255, 255, .04); }
+  #cur-geo-panel .cur-geo-row.is-hidden .cur-geo-kind::before { background: var(--cur-fg-muted); }
+  #cur-geo-panel .cur-geo-row.is-hidden .cur-geo-name { color: var(--cur-fg-muted); }
+  #cur-geo-panel .cur-geo-actions { display: flex; gap: 2px; opacity: 0; transition: opacity .12s; }
+  #cur-geo-panel .cur-geo-row:hover .cur-geo-actions, #cur-geo-panel .cur-geo-row.is-selected .cur-geo-actions,
+  #cur-geo-panel .cur-geo-row:focus-within .cur-geo-actions { opacity: 1; }
   #cur-geo-panel .cur-geo-row.is-hidden .cur-geo-actions { opacity: 1; }
+  #cur-geo-panel .cur-geo-hint {
+    margin: 0; padding: 8px 14px 14px; flex: none; font: 400 12px/16px var(--cur-font-ui); color: var(--cur-fg-muted);
+  }
+  #cur-geo-panel .cur-geo-hint[hidden] { display: none; }
   #cur-geo-panel .cur-geo-empty {
-    margin: 28px 16px; text-align: center; color: var(--cur-fg-muted); font-size: 12px; line-height: 1.55;
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    padding: 24px; text-align: center; font: 400 12px/16px var(--cur-font-ui); color: var(--cur-fg-muted);
   }
-  #cur-geo-panel .cur-geo-empty::before {
-    content: ''; display: block; width: 28px; height: 28px; margin: 0 auto 12px; background: var(--cur-fg-subtle);
-    -webkit-mask: var(--cur-icon-shapes) center / 28px 28px no-repeat; mask: var(--cur-icon-shapes) center / 28px 28px no-repeat;
+  #cur-geo-panel .cur-geo-empty-icon {
+    width: 40px; height: 40px; border-radius: 10px; background: var(--cur-bg-elev); display: grid; place-items: center;
   }
-  #cur-geo-panel .cur-geo-empty b { color: var(--cur-fg); font-weight: 500; display: block; margin-bottom: 4px; font-size: 13px; }
+  #cur-geo-panel .cur-geo-empty-icon::before {
+    content: ''; width: 20px; height: 20px; background: var(--cur-fg-muted);
+    -webkit-mask: var(--cur-icon-shapes) center / 20px 20px no-repeat; mask: var(--cur-icon-shapes) center / 20px 20px no-repeat;
+  }
+  #cur-geo-panel .cur-geo-empty b { color: var(--cur-fg); font: 500 13px/18px var(--cur-font-ui); display: block; margin-top: 4px; }
+  #cur-geo-panel .cur-geo-empty p { margin: 0; max-width: 260px; }
+  #cur-geo-panel .cur-geo-empty button {
+    all: unset; box-sizing: border-box; margin-top: 8px; height: 28px; padding: 0 12px; border-radius: 6px; width: auto;
+    border: 1px solid var(--cur-field-border); color: var(--cur-fg); display: inline-flex; align-items: center; gap: 6px;
+    font: 500 13px/18px var(--cur-font-ui); cursor: pointer;
+  }
+  #cur-geo-panel .cur-geo-empty button::before { width: 14px; height: 14px; }
+  #cur-geo-panel .cur-geo-empty button:hover { background: var(--cur-bg-hover); color: var(--cur-fg-strong); }
+  #cur-geo-panel .cur-geo-empty button:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
   #cur-rail button.cur-rail-account { height: 48px; }
   #cur-rail button.cur-rail-account::before { display: none; }
   #cur-rail button.cur-rail-account img, #cur-rail button.cur-rail-account .cur-rail-initial {
@@ -826,9 +858,9 @@
     --cur-indent-guide: #262626;
   }
   .tree-manager:hover { --cur-indent-guide: #383838; }
-  /* rows: 22px, rounded hover, no bold */
+  /* rows: 28px, radius 4, 13px, no bold */
   .tree-manager .zippy > .header, .tree-manager ee-zippy > [slot="header"], .tree-manager .tree-file {
-    min-height: 22px; line-height: 22px !important; border-radius: var(--cur-radius-sm);
+    min-height: 28px; line-height: 28px !important; border-radius: 4px; font-size: 13px;
     font-weight: 400 !important; cursor: pointer; position: relative;
   }
   .tree-manager .tree-file { padding-left: 4px; }
@@ -861,13 +893,12 @@
   .tree-manager .count-label { color: var(--cur-fg-muted); font-weight: 400; }
   .tree-manager .tree-file:hover, .tree-manager .zippy > .header:hover, .zippy > .header:hover,
   ee-zippy > .header:hover { background: var(--cur-bg-hover) !important; }
-  .tree-manager .tree-file.tree-item-selected {
-    background: #2a2d2e !important; box-shadow: inset 0 0 0 1px rgba(34, 141, 242, .55);
-  }
-  .tree-manager .message, .tree-manager .loading, .tree-manager .tree.filtered-empty { color: var(--cur-fg-muted); font-style: italic; }
+  .tree-manager .tree-file.tree-item-selected { background: var(--cur-bg-active) !important; box-shadow: none; }
+  .tree-manager .message, .tree-manager .loading, .tree-manager .tree.filtered-empty { color: var(--cur-fg-muted); font: 400 12px/16px var(--cur-font-ui); }
   .tree-manager .tree-drag-target { background: var(--cur-accent-soft) !important; }
   .asset-manager .project-list .title { color: var(--cur-fg-muted); }
-  .asset-manager .tree-list.selected > .zippy > .header .tree-item-name { color: var(--cur-accent); }
+  .asset-manager .tree-list.selected > .zippy > .header { background: var(--cur-bg-active); }
+  .asset-manager .tree-list.selected > .zippy > .header .tree-item-name { color: var(--cur-fg-strong); }
   .asset-manager .tree .notification-button { background: var(--cur-bg-elev) !important; }
 
   /* ---------- docs ---------- */
@@ -876,7 +907,7 @@
   /* ---------- console / inspector (slotted light DOM) ---------- */
   ee-console, .console { color: var(--cur-fg); font-family: var(--cur-font-code) !important; font-size: 12px; }
   .inspect-panel { color: var(--cur-fg-muted); font: 400 13px/1.6 var(--cur-font-ui) !important; }
-  ee-console-log { border-bottom: 1px solid var(--cur-border); }
+  ee-console-log { border-bottom: 1px solid var(--cur-border); padding: 8px 14px; display: block; }
   .explorer { color: var(--cur-fg); }
   .explorer .label, .inspect-panel .label { color: var(--cur-syn-property) !important; }
   .explorer .json-switch { color: var(--cur-fg-muted) !important; }
@@ -884,8 +915,14 @@
   .explorer.loading { color: var(--cur-fg-muted); }
   ee-console-log .explorer.error, .explorer.error { color: var(--cur-fg) !important; }
   .explorer.error .body .error-frame .highlight:hover { background: rgba(255,255,255,.08) !important; }
-  .console .error { background: var(--cur-error-soft) !important; color: var(--cur-error) !important; border-left: 2px solid var(--cur-error); }
-  .console .warning { color: var(--cur-warning) !important; }
+  .console .error {
+    background: var(--cur-error-soft) !important; color: var(--cur-error) !important; border: 1px solid rgba(241, 76, 76, .35);
+    border-radius: 8px; padding: 10px 12px; margin: 10px 14px; font: 600 13px/18px var(--cur-font-ui);
+  }
+  .console .warning {
+    background: var(--cur-warning-soft) !important; color: var(--cur-warning) !important; border: 1px solid rgba(229, 192, 123, .35);
+    border-radius: 8px; padding: 8px 12px; margin: 10px 14px; font: 400 12px/16px var(--cur-font-ui);
+  }
   .console .link, .console .feedback-link { color: var(--cur-accent) !important; }
   .console > .divider, ee-console hr { border-color: var(--cur-border) !important; }
   /* type scale: data in JetBrains Mono, titles and chrome in Geist */
@@ -897,10 +934,12 @@
     padding: 0 6px !important; border-radius: 4px;
   }
   .inspect-panel > .zippy > .header {
-    font: 600 12px/22px var(--cur-font-ui) !important; text-transform: uppercase; letter-spacing: .06em; color: var(--cur-fg-muted) !important;
+    font: 600 11px/14px var(--cur-font-ui) !important; text-transform: uppercase; letter-spacing: .06em; color: var(--cur-fg-muted) !important;
   }
   .inspect-panel > .zippy > .header .label, .inspect-panel > .zippy > .header .message { text-transform: none; letter-spacing: 0; }
   .inspect-view > .zippy > .header > .label { font: 600 13px/1.6 var(--cur-font-ui) !important; color: var(--cur-fg-strong) !important; }
+  .inspect-panel > .zippy { border-bottom: 1px solid var(--cur-border); padding: 4px 0; }
+  .inspect-panel > .message, .inspect-panel > .empty { color: var(--cur-fg-muted); font: 400 12px/16px var(--cur-font-ui) !important; padding: 24px 14px; text-align: center; }
   .inspect-view > .zippy > .header > .message { font: 400 12px/1.6 var(--cur-font-code) !important; color: var(--cur-fg-muted) !important; }
   .inspect-panel .explorer .label { color: var(--cur-syn-property) !important; }
   /* expandable rows: room for the chevron drawn at left:1px */
@@ -1811,11 +1850,17 @@
   :host(ee-console) .intro-message a { color: var(--cur-accent) !important; }
   :host(ee-console-log) .message.severity-error, :host(ee-console-log) .message.has-inner-error {
     background: var(--cur-error-soft) !important; color: var(--cur-fg) !important;
-    border-left: 2px solid var(--cur-error); border-radius: 0 var(--cur-radius-sm) var(--cur-radius-sm) 0 !important;
+    border: 1px solid rgba(241, 76, 76, .35) !important; border-radius: 8px !important;
+    padding: 10px 12px !important; margin: 2px 0 !important;
   }
-  :host(ee-console-log) .message.severity-warning { background: var(--cur-warning-soft) !important; color: var(--cur-warning) !important; }
+  :host(ee-console-log) .message.severity-warning {
+    background: var(--cur-warning-soft) !important; color: var(--cur-fg) !important; border: 1px solid rgba(229, 192, 123, .35) !important;
+    border-radius: 8px !important; padding: 8px 12px !important; margin: 2px 0 !important;
+    font: 400 12px/16px var(--cur-font-ui) !important;
+  }
   :host(ee-console-log) .error-text { color: var(--cur-fg) !important; }
   :host(ee-console-log) .error-label, :host(ee-console-log) .error-icon { color: var(--cur-error) !important; }
+  :host(ee-console-log) .message.severity-warning .error-icon, :host(ee-console-log) .message.severity-warning .error-label { color: var(--cur-warning) !important; }
   :host(ee-console-log) .explorer .zippy > .header { position: relative; padding-left: 18px !important; }
   :host(ee-console-log) .message .cardinality { background: var(--cur-bg-active) !important; color: var(--cur-fg) !important; border-color: transparent !important; }
   :host(ee-console-log) .ask-gemini-button { background: var(--cur-bg-hover) !important; --mdc-theme-primary: var(--cur-fg); }
@@ -1827,17 +1872,53 @@
   :host(ee-task-pane) .header { color: var(--cur-fg-muted) !important; }
   :host(ee-task-pane) .task-list-empty, :host(ee-remote-task-list) .task-list-empty,
   :host(ee-task-pane) .running-time, :host(ee-remote-task-list) .running-time { color: var(--cur-fg-muted) !important; }
+  /* task rows: hairline-separated, with a 16px state icon drawn on .content::before (GEE's own icon is replaced) */
   :host(ee-task-pane) .task.legacy .content, :host(ee-remote-task-list) .task.legacy .content {
-    background: var(--cur-bg-elev) !important; color: var(--cur-fg) !important;
-    border: 1px solid var(--cur-border-strong) !important; border-left: 3px solid var(--cur-fg-subtle) !important;
-    border-radius: var(--cur-radius-sm) !important;
+    background: transparent !important; color: var(--cur-fg) !important;
+    border: 0 !important; border-bottom: 1px solid var(--cur-border) !important; border-radius: 0 !important;
+    position: relative; padding: 8px 14px 8px 40px !important; min-height: 33px; box-sizing: border-box;
   }
-  :host(ee-task-pane) .task.legacy.completed .content, :host(ee-remote-task-list) .task.legacy.completed .content { border-left-color: var(--cur-success) !important; }
-  :host(ee-task-pane) .task.legacy.failed .content, :host(ee-remote-task-list) .task.legacy.failed .content { border-left-color: var(--cur-error) !important; }
+  :host(ee-task-pane) .task.legacy .content::before, :host(ee-remote-task-list) .task.legacy .content::before {
+    content: '' !important; position: absolute !important; left: 14px !important; top: 10px !important; width: 16px !important; height: 16px !important;
+    margin: 0 !important; background: var(--cur-fg-muted) !important; background-image: none !important; filter: none !important;
+    ${maskCss('upload', '16px')}
+  }
+  :host(ee-task-pane) .task.legacy.completed .content::before, :host(ee-remote-task-list) .task.legacy.completed .content::before {
+    background: var(--cur-success) !important; ${maskCss('circle-check', '16px')}
+  }
+  :host(ee-task-pane) .task.legacy.failed .content::before, :host(ee-remote-task-list) .task.legacy.failed .content::before {
+    background: var(--cur-error) !important; ${maskCss('circle-x', '16px')}
+  }
   :host(ee-task-pane) .task.legacy.cancelled .content, :host(ee-remote-task-list) .task.legacy.cancelled .content { color: var(--cur-fg-muted) !important; }
-  :host(ee-task-pane) .task.legacy[class*="running"] .content, :host(ee-remote-task-list) .task.legacy[class*="running"] .content,
-  :host(ee-task-pane) .task.legacy.submitted-to-backend .content, :host(ee-remote-task-list) .task.legacy.submitted-to-backend .content { border-left-color: var(--cur-accent) !important; }
-  :host(ee-task-pane) .task.legacy .content::before, :host(ee-remote-task-list) .task.legacy .content::before { filter: invert(.85); }
+  :host(ee-task-pane) .task.legacy[class*="running"] .content::before, :host(ee-remote-task-list) .task.legacy[class*="running"] .content::before,
+  :host(ee-task-pane) .task.legacy.submitted-to-backend .content::before, :host(ee-remote-task-list) .task.legacy.submitted-to-backend .content::before {
+    background: var(--cur-accent) !important; ${maskCss('loader', '16px')} animation: cur-spin 1s linear infinite;
+  }
+  @keyframes cur-spin { to { transform: rotate(360deg); } }
+  :host(ee-task-pane) .task.legacy.failed .info, :host(ee-remote-task-list) .task.legacy.failed .info { color: var(--cur-error) !important; }
+  /* RUN becomes a 24px play button, cancel a 24px X button: the text is hidden, the element stays clickable */
+  :host(ee-task-pane) .task button.run-button, :host(ee-remote-task-list) .task button.run-button,
+  :host(ee-task-pane) .task button.cancel-button, :host(ee-remote-task-list) .task button.cancel-button {
+    width: 24px !important; height: 24px !important; min-width: 0 !important; padding: 0 !important; border-radius: 6px !important;
+    font-size: 0 !important; line-height: 0 !important; color: transparent !important; overflow: hidden; position: relative;
+    cursor: pointer; box-shadow: none !important; text-indent: -999px;
+  }
+  :host(ee-task-pane) .task button.run-button, :host(ee-remote-task-list) .task button.run-button {
+    background: var(--cur-accent-strong) !important; border: 1px solid var(--cur-accent-strong) !important;
+  }
+  :host(ee-task-pane) .task button.cancel-button, :host(ee-remote-task-list) .task button.cancel-button {
+    background: transparent !important; border: 1px solid var(--cur-field-border) !important;
+  }
+  :host(ee-task-pane) .task button.run-button::after, :host(ee-remote-task-list) .task button.run-button::after,
+  :host(ee-task-pane) .task button.cancel-button::after, :host(ee-remote-task-list) .task button.cancel-button::after {
+    content: ''; position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; text-indent: 0;
+    background: var(--cur-fg-strong); ${maskCss('play', '12px')}
+  }
+  :host(ee-task-pane) .task button.cancel-button::after, :host(ee-remote-task-list) .task button.cancel-button::after {
+    background: var(--cur-fg); ${maskCss('x', '14px')}
+  }
+  :host(ee-task-pane) .task button.run-button:hover, :host(ee-remote-task-list) .task button.run-button:hover { filter: brightness(1.12); }
+  :host(ee-task-pane) .task button.cancel-button:hover, :host(ee-remote-task-list) .task button.cancel-button:hover { background: var(--cur-bg-hover) !important; }
   :host(ee-task-pane) .task .info, :host(ee-remote-task-list) .task .info { color: var(--cur-fg) !important; }
   :host(ee-task-pane) .info .links a, :host(ee-task-pane) .info .links button,
   :host(ee-remote-task-list) .info .links a, :host(ee-remote-task-list) .info .links button {
@@ -3239,7 +3320,7 @@
     panel.id = 'cur-geo-panel';
     panel.hidden = true;
     panel.setAttribute('aria-label', 'Geometries');
-    panel.innerHTML = '<div class="cur-geo-head"><span>Geometries</span><span class="cur-geo-count"></span><span class="cur-geo-grow"></span></div><div class="cur-geo-list"></div>';
+    panel.innerHTML = '<div class="cur-geo-head"><span>Geometries</span><span class="cur-geo-count"></span><span class="cur-geo-grow"></span></div><div class="cur-geo-list"></div><p class="cur-geo-hint" hidden>Click a geometry to edit it on the map.</p>';
     const head = panel.querySelector('.cur-geo-head');
     head.appendChild(geoButton('plus', 'New geometry layer', () => geoPress(document.querySelector('.gm-style .geometry-editor .create-button'))));
     head.appendChild(geoButton('braces', 'Show generated code', () => geoPress(document.querySelector('.editor-panel .env-list > .header .env-text-button'))));
@@ -3260,8 +3341,17 @@
     codeBtn.hidden = !items.length;
     const list = panel.querySelector('.cur-geo-list');
     list.textContent = '';
+    panel.querySelector('.cur-geo-hint').hidden = !items.length;
     if (!items.length) {
-      list.innerHTML = '<div class="cur-geo-empty"><b>No imports yet</b>Draw with the tools on the map, or import a dataset from the search bar. They will show up here.</div>';
+      panel.querySelector('.cur-geo-hint').hidden = true;
+      const empty = document.createElement('div');
+      empty.className = 'cur-geo-empty';
+      empty.innerHTML = '<span class="cur-geo-empty-icon"></span><b>No geometries yet</b><p>Pick a drawing tool on the map, or add a layer here.</p>';
+      if (document.querySelector('.gm-style .geometry-editor .create-button')) {
+        empty.appendChild(geoButton('plus', 'New layer', () => geoPress(document.querySelector('.gm-style .geometry-editor .create-button'))));
+        empty.lastChild.append('New layer');
+      }
+      list.appendChild(empty);
       return;
     }
     for (const it of items) {
