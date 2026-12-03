@@ -112,6 +112,7 @@
     cloud: `<path d='M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z'/>`,
     info: `<circle cx='12' cy='12' r='10'/><path d='M12 16v-4'/><path d='M12 8h.01'/>`,
     'scale-bar': `<path d='M3 9v6h18V9'/>`,
+    ruler: `<path d='M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z'/><path d='m14.5 12.5 2-2'/><path d='m11.5 9.5 2-2'/><path d='m8.5 6.5 2-2'/><path d='m17.5 15.5 2-2'/>`,
     keyboard: `<path d='M10 8h.01'/><path d='M12 12h.01'/><path d='M14 8h.01'/><path d='M16 12h.01'/><path d='M18 8h.01'/><path d='M6 8h.01'/><path d='M7 16h10'/><path d='M8 12h.01'/><rect width='20' height='16' x='2' y='4' rx='2'/>`,
     'external-link': `<path d='M15 3h6v6'/><path d='M10 14 21 3'/><path d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3'/>`,
     'arrow-left-right': `<path d='M8 3 4 7l4 4'/><path d='M4 7h16'/><path d='m16 21 4-4-4-4'/><path d='M20 17H4'/>`,
@@ -1595,6 +1596,31 @@
   .gm-style .cur-basemap .cur-kit-scale-slot { position: relative; width: var(--cur-tile); height: var(--cur-tile); }
   .gm-style .cur-basemap .cur-kit-scale-slot > button { position: absolute; right: 0; bottom: 0; }
   .gm-style .cur-basemap button.cur-kit-info::before { ${maskCss('info', '18px')} }
+  /* the distance label sits on the line's middle (an OverlayView in the float pane) */
+  .cur-measure-label {
+    position: absolute; transform: translate(-50%, -50%); height: 24px; padding: 0 8px; display: inline-flex; align-items: center;
+    border-radius: 6px; background: var(--cur-kit-bg); border: 1px solid var(--cur-glass-border); box-shadow: var(--cur-glass-shadow);
+    font: 600 12px/16px var(--cur-font-ui); color: var(--cur-fg-strong); white-space: nowrap; pointer-events: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .cur-measure-label:empty { display: none; }
+  /* status pill at the top centre, like GEE's drawing status: what to click, and an × to stop */
+  .cur-measure-pill {
+    position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 1000002; height: 38px; box-sizing: border-box;
+    display: flex; align-items: center; gap: 10px; padding: 0 6px 0 14px; white-space: nowrap;
+    background: var(--cur-kit-bg); border: 1px solid var(--cur-glass-border); border-radius: 10px; box-shadow: var(--cur-glass-shadow);
+    backdrop-filter: blur(12px) saturate(1.2);
+  }
+  .cur-measure-pill .cur-mp-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--cur-accent); box-shadow: 0 0 0 4px var(--cur-accent-soft); }
+  .cur-measure-pill .cur-mp-title { font: 500 13px/18px var(--cur-font-ui); color: var(--cur-fg-strong); }
+  .cur-measure-pill .cur-mp-hint { font: 400 12px/16px var(--cur-font-ui); color: var(--cur-fg-muted); }
+  .cur-measure-pill .cur-mp-sep { width: 1px; height: 18px; background: var(--cur-border-strong); }
+  .cur-measure-pill button {
+    all: unset; box-sizing: border-box; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 6px; cursor: pointer; color: var(--cur-fg);
+  }
+  .cur-measure-pill button::before { content: ''; width: 16px; height: 16px; background: currentColor; ${maskCss('x', '16px')} }
+  .cur-measure-pill button:hover { background: var(--cur-bg-hover); color: var(--cur-fg-strong); }
+  .cur-measure-pill button:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
   .gm-style .cur-basemap button.cur-kit-scale {
     width: auto; min-width: var(--cur-tile); display: flex; align-items: center; gap: 10px; padding: 0 9px; white-space: nowrap;
   }
@@ -1684,8 +1710,9 @@
   /* drawing, re-laid out (positions and looks only; GEE/Google keep all behaviour):
      vertical tool palette on the left, Geometry Imports right below it, and the drawing
      status as a pill at the top centre of the map */
-  /* below the palette, which is 160px tall (5 tools x 30px + 8px padding + 2px border) */
-  .gm-style .map-control-list.geometry-editor { left: 0 !important; top: 167px !important; }
+  /* below the palette, which is 199px tall (5 tools and the ruler x 30px, its 9px separator, 8px
+     padding, 2px border) */
+  .gm-style .map-control-list.geometry-editor { left: 0 !important; top: 206px !important; }
   .gm-style .drawingmanager-message { left: 50% !important; top: 0 !important; transform: translateX(-50%); }
   /* Geometry Imports collapses to an icon (badge added by syncGeoBadges) and expands on hover */
   .gm-style .map-control-list.geometry-editor:not(:hover) {
@@ -1731,6 +1758,23 @@
   /* one active tool at a time (pan included): accent icon on the soft accent ground */
   .ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw) button[aria-checked="true"] {
     color: var(--cur-accent) !important; background: var(--cur-accent-soft) !important; box-shadow: none !important;
+  }
+  /* Orbit's ruler (measure distance), last in the palette after a separator; while it measures it
+     is the active tool and the hand (still GEE's map mode) is not shown as active */
+  .ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw) > .cur-measure-slot { display: flex; flex-direction: column; align-items: center; }
+  .ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw) > .cur-measure-slot::before {
+    content: ''; width: 22px; height: 1px; margin: 4px 0; background: var(--cur-border-strong);
+  }
+  .ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw) > .cur-measure-slot button {
+    border: 0 !important; margin: 0 !important; outline: none; cursor: pointer; appearance: none;
+  }
+  .ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw) > .cur-measure-slot button:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
+  .ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw) > .cur-measure-slot button::before { ${maskCss('ruler', '16px')} }
+  .ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw) > .cur-measure-slot button[aria-pressed="true"] {
+    color: var(--cur-accent) !important; background: var(--cur-accent-soft) !important;
+  }
+  .ui-root .gmnoprint[role="menubar"][cur-measuring]:not(.gm-style-mtc-bbw) > div:first-child button[aria-checked="true"] {
+    color: var(--cur-fg) !important; background: transparent !important;
   }
   /* GEE "Layers" and "Geometry Imports" cards: 240px glass, 36px header (icon + overline), 36px rows */
   .map-control-list.layer-list, .map-control-list.geometry-editor {
@@ -2991,6 +3035,157 @@
     menuEl.style.bottom = `${Math.max(6, Math.round(window.innerHeight - r.bottom))}px`;
     anchor.setAttribute('aria-expanded', 'true');
   };
+  // Measure distance (map kit ruler): click point 1, then point 2; a geodesic line with the
+  // distance at its middle, in the scale's units. Another click starts a new measure; Esc, the
+  // pill's × or the ruler again stop.
+  const setupMeasure = (map, g, button) => {
+    let on = false, a = null, done = false, pill = null, dblZoom = null;
+    const listeners = [];
+    const accent = () => getComputedStyle(document.documentElement).getPropertyValue('--cur-accent').trim() || '#3a9ef6';
+    const rad = (d) => (d * Math.PI) / 180;
+    const dist = (p, q) => {
+      const dLat = rad(q.lat() - p.lat()), dLng = rad(q.lng() - p.lng());
+      const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(p.lat())) * Math.cos(rad(q.lat())) * Math.sin(dLng / 2) ** 2;
+      return 2 * 6371008.8 * Math.asin(Math.min(1, Math.sqrt(h)));
+    };
+    // the great-circle midpoint, so the label sits on the geodesic line
+    const mid = (p, q) => {
+      const f1 = rad(p.lat()), l1 = rad(p.lng()), f2 = rad(q.lat()), dl = rad(q.lng() - p.lng());
+      const bx = Math.cos(f2) * Math.cos(dl), by = Math.cos(f2) * Math.sin(dl);
+      const f3 = Math.atan2(Math.sin(f1) + Math.sin(f2), Math.sqrt((Math.cos(f1) + bx) ** 2 + by ** 2));
+      const l3 = l1 + Math.atan2(by, Math.cos(f1) + bx);
+      return new g.LatLng((f3 * 180) / Math.PI, (l3 * 180) / Math.PI);
+    };
+    const imperial = () => {
+      const t = document.querySelector('.cur-kit-scale .cur-scale-text');
+      return !!t && /\b(mi|ft)\b/.test(t.textContent);
+    };
+    const fmt = (m) => {
+      const n = (v, d) => v.toLocaleString(undefined, { maximumFractionDigits: d, minimumFractionDigits: d });
+      if (imperial()) {
+        const mi = m / 1609.344;
+        return mi < 0.1 ? `${n(m * 3.28084, 0)} ft` : `${n(mi, mi < 10 ? 2 : mi < 100 ? 1 : 0)} mi`;
+      }
+      return m < 1000 ? `${n(m, 0)} m` : `${n(m / 1000, m < 10000 ? 2 : m < 100000 ? 1 : 0)} km`;
+    };
+    const dot = () => ({ path: g.SymbolPath.CIRCLE, scale: 5, fillColor: accent(), fillOpacity: 1, strokeColor: '#ffffff', strokeWeight: 2 });
+    const solid = new g.Polyline({ geodesic: true, clickable: false, strokeWeight: 3, zIndex: 1000000 });
+    const dashed = new g.Polyline({ geodesic: true, clickable: false, strokeOpacity: 0, zIndex: 1000000 });
+    const paint = () => {
+      const c = accent();
+      solid.setOptions({ strokeColor: c, icons: [{ icon: dot(), offset: '0%' }, { icon: dot(), offset: '100%' }] });
+      dashed.setOptions({ icons: [{ icon: { path: 'M 0,-1 0,1', strokeOpacity: 1, strokeColor: c, scale: 3 }, offset: '0', repeat: '12px' }, { icon: dot(), offset: '0%' }] });
+    };
+    class Label extends g.OverlayView {
+      constructor() { super(); this.div = document.createElement('div'); this.div.className = 'cur-measure-label'; this.pos = null; }
+      onAdd() { this.getPanes().floatPane.appendChild(this.div); }
+      draw() {
+        const proj = this.getProjection();
+        const p = this.pos && proj && proj.fromLatLngToDivPixel(this.pos);
+        if (!p) return;
+        this.div.style.left = `${p.x}px`;
+        this.div.style.top = `${p.y}px`;
+      }
+      onRemove() { this.div.remove(); }
+      show(pos, text) { this.pos = pos; this.div.textContent = text; this.draw(); }
+    }
+    const label = new Label();
+    const hint = (t) => { if (pill) pill.querySelector('.cur-mp-hint').textContent = t; };
+    const update = (b) => {
+      const d = dist(a, b);
+      label.show(mid(a, b), d > 0 ? fmt(d) : '');
+    };
+    const onClick = (e) => {
+      if (!e.latLng) return;
+      if (!a || done) {
+        a = e.latLng;
+        done = false;
+        solid.setMap(null);
+        dashed.setPath([a, a]);
+        dashed.setMap(map);
+        label.show(a, '');
+        hint('Click the second point');
+        return;
+      }
+      done = true;
+      dashed.setMap(null);
+      solid.setPath([a, e.latLng]);
+      solid.setMap(map);
+      update(e.latLng);
+      hint('Click a point to start again');
+    };
+    const onMove = (e) => {
+      if (!a || done || !e.latLng) return;
+      dashed.setPath([a, e.latLng]);
+      update(e.latLng);
+    };
+    // two quick clicks reach Google as a double click: take it as the second point
+    const onDbl = (e) => { if (a && !done) onClick(e); };
+    const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); stop(); } };
+    const stop = () => {
+      if (!on) return;
+      on = false;
+      listeners.splice(0).forEach((l) => l.remove());
+      document.removeEventListener('keydown', onKey, true);
+      solid.setMap(null);
+      dashed.setMap(null);
+      label.setMap(null);
+      if (pill) { pill.remove(); pill = null; }
+      map.setOptions({ draggableCursor: null, disableDoubleClickZoom: dblZoom });
+      const bar = button.closest('.gmnoprint[role="menubar"]');
+      if (bar) bar.removeAttribute('cur-measuring');
+      button.setAttribute('aria-pressed', 'false');
+      button.title = 'Measure distance';
+    };
+    const start = () => {
+      if (on) return;
+      // a drawing tool would add vertices on the same clicks: go back to the hand first (before
+      // turning on, so the palette's own listener does not take this click as leaving the measure)
+      const bar = map.getDiv().querySelector('.gmnoprint[role="menubar"]');
+      const hand = bar && bar.querySelector('button, [role="menuitemradio"]');
+      const active = bar && bar.querySelector('[aria-checked="true"]');
+      if (hand && active && active !== hand) hand.click();
+      on = true;
+      a = null;
+      done = false;
+      paint();
+      if (bar) bar.setAttribute('cur-measuring', '');
+      label.setMap(map);
+      listeners.push(g.event.addListener(map, 'click', onClick), g.event.addListener(map, 'mousemove', onMove), g.event.addListener(map, 'dblclick', onDbl));
+      dblZoom = !!map.get('disableDoubleClickZoom');
+      map.setOptions({ disableDoubleClickZoom: true });
+      document.addEventListener('keydown', onKey, true);
+      map.setOptions({ draggableCursor: 'crosshair' });
+      pill = document.createElement('div');
+      pill.className = 'cur-measure-pill';
+      pill.setAttribute('role', 'status');
+      pill.innerHTML = '<span class="cur-mp-dot"></span><span class="cur-mp-title">Measure</span><span class="cur-mp-hint">Click a point</span>'
+        + '<span class="cur-mp-sep" aria-hidden="true"></span><button type="button" aria-label="Stop measuring" title="Stop measuring (Esc)"></button>';
+      pill.querySelector('button').addEventListener('click', (e) => { e.stopPropagation(); stop(); });
+      ['mousedown', 'dblclick', 'click'].forEach((t) => pill.addEventListener(t, (e) => e.stopPropagation()));
+      map.getDiv().appendChild(pill);
+      button.setAttribute('aria-pressed', 'true');
+      button.title = 'Stop measuring (Esc)';
+    };
+    button.addEventListener('click', (e) => { e.stopPropagation(); if (on) stop(); else start(); });
+    // the ruler lives in GEE's drawing palette, which GEE creates (and may re-create) after the map
+    const barsSeen = new WeakSet();
+    const slot = document.createElement('div');
+    slot.className = 'cur-measure-slot';
+    slot.appendChild(button);
+    const place = () => {
+      const bar = map.getDiv().querySelector('.gmnoprint[role="menubar"]');
+      if (!bar) return;
+      if (slot.parentElement !== bar) bar.appendChild(slot);
+      if (!barsSeen.has(bar)) {
+        barsSeen.add(bar);
+        // picking a drawing tool (or the hand) ends the measure
+        bar.addEventListener('click', (e) => { if (on && !slot.contains(e.target)) stop(); }, true);
+      }
+    };
+    place();
+    setInterval(place, 500);
+  };
   const setupMapKit = (map) => {
     const g = window.google.maps;
     const P = g.ControlPosition;
@@ -3075,6 +3270,13 @@
     const slot = document.createElement('div');
     slot.className = 'cur-kit-scale-slot';
     slot.appendChild(scale);
+    const ruler = document.createElement('button');
+    ruler.type = 'button';
+    ruler.className = 'cur-kit-ruler';
+    ruler.title = 'Measure distance';
+    ruler.setAttribute('aria-label', 'Measure distance');
+    ruler.setAttribute('aria-pressed', 'false');
+    setupMeasure(map, g, ruler);
     wrap.append(info, slot);
     g.event.addListener(map, 'idle', () => setTimeout(() => syncMapFooter(map), 0));
     setInterval(() => syncMapFooter(map), 1500);
