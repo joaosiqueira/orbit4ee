@@ -90,6 +90,7 @@
     sparkles: `<path d='M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z'/><path d='M20 3v4'/><path d='M22 5h-4'/>`,
     'scan-search': `<path d='M3 7V5a2 2 0 0 1 2-2h2'/><path d='M17 3h2a2 2 0 0 1 2 2v2'/><path d='M21 17v2a2 2 0 0 1-2 2h-2'/><path d='M7 21H5a2 2 0 0 1-2-2v-2'/><circle cx='12' cy='12' r='3'/><path d='m16 16-1.9-1.9'/>`,
     terminal: `<path d='m4 17 6-6-6-6'/><path d='M12 19h8'/>`,
+    'life-buoy': `<circle cx='12' cy='12' r='10'/><path d='m4.93 4.93 4.24 4.24'/><path d='m14.83 9.17 4.24-4.24'/><path d='m14.83 14.83 4.24 4.24'/><path d='m9.17 14.83-4.24 4.24'/><circle cx='12' cy='12' r='4'/>`,
     'list-checks': `<path d='m3 17 2 2 4-4'/><path d='m3 7 2 2 4-4'/><path d='M13 6h8'/><path d='M13 12h8'/><path d='M13 18h8'/>`,
     'messages-square': `<path d='M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z'/><path d='M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1'/>`,
     circle: `<circle cx='12' cy='12' r='9'/>`,
@@ -1272,6 +1273,45 @@
   .inspect-panel > .zippy > .header .label, .inspect-panel > .zippy > .header .message { text-transform: none; letter-spacing: 0; }
   .inspect-view > .zippy > .header > .label { font: 600 13px/1.6 var(--cur-font-ui) !important; color: var(--cur-fg-strong) !important; }
   .inspect-panel > .zippy { border-bottom: 1px solid var(--cur-border); padding: 4px 0; }
+  /* Console and Tasks toolbars (syncPanelBars): a 36px bar at the top of the panel, ghost buttons */
+  .cur-panel-bar {
+    position: sticky; top: 0; z-index: 3; height: 36px; box-sizing: border-box; padding: 0 8px;
+    display: flex; align-items: center; gap: 2px; background: var(--cur-bg); border-bottom: 1px solid var(--cur-border);
+  }
+  .cur-panel-bar .cur-pb-sp { flex: 1; }
+  .cur-panel-bar a, .cur-panel-bar button {
+    all: unset; box-sizing: border-box; height: 24px; padding: 0 6px; border-radius: 4px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    font: 500 12px/16px var(--cur-font-ui); color: var(--cur-fg-muted);
+  }
+  .cur-panel-bar a::before, .cur-panel-bar button::before {
+    content: ''; flex: none; width: 14px; height: 14px; background: currentColor;
+    -webkit-mask: var(--i) center / 14px 14px no-repeat; mask: var(--i) center / 14px 14px no-repeat;
+  }
+  .cur-panel-bar button.cur-pb-icon { width: 24px; padding: 0; justify-content: center; }
+  .cur-panel-bar a:hover, .cur-panel-bar button:hover { background: var(--cur-bg-hover); color: var(--cur-fg); }
+  .cur-panel-bar a:focus-visible, .cur-panel-bar button:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: -2px; }
+  /* the Console's welcome, while nothing is printed (cur-empty: ee-console has no element children;
+     :has() cannot nest, so the flag is an attribute, kept by syncPanelBars' observer) */
+  .cur-welcome {
+    display: none; flex-direction: column; align-items: center; text-align: center; padding: 40px 24px;
+    font: 400 12px/18px var(--cur-font-ui); color: var(--cur-fg-muted);
+  }
+  ee-tab:has(> ee-console[cur-empty]) > .cur-welcome { display: flex; }
+  .cur-welcome .cur-wl-mark {
+    width: 40px; height: 40px; margin-bottom: 12px;
+    background: url("/images/GoogleEarthEngine_v2.png") -8.38px -12.3px / 423.94px 69.06px no-repeat;
+  }
+  .cur-welcome .cur-wl-title { font: 600 14px/20px var(--cur-font-ui); color: var(--cur-fg); margin-bottom: 4px; }
+  .cur-welcome code {
+    font: 400 12px var(--cur-font-code); color: var(--cur-syn-function, var(--cur-accent));
+    background: var(--cur-bg-hover); padding: 1px 5px; border-radius: 4px;
+  }
+  .cur-welcome .cur-wl-keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 16px; font-size: 11px; line-height: 18px; }
+  .cur-welcome kbd {
+    display: inline-block; height: 18px; padding: 0 5px; margin-right: 2px; box-sizing: border-box; border-radius: 4px;
+    font: 400 11px/16px var(--cur-font-code); color: var(--cur-fg); background: var(--cur-bg-elev); border: 1px solid var(--cur-border);
+  }
   /* empty Inspector (only GEE's "Click on the map..." text): icon tile + that text as the title */
   .inspect-panel:not(:has(*)) {
     display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100%; box-sizing: border-box;
@@ -2772,20 +2812,13 @@
   /* console */
   /* the host's loose text is the "Use print(...)" hint: UI font; printed output keeps its own mono rules */
   :host(ee-console) { font: 400 13px/1.6 var(--cur-font-ui) !important; color: var(--cur-fg-muted); }
-  /* empty console (cur-empty set by syncEmptyStates): icon tile, "Nothing printed yet", then GEE's hint.
-     The tile is GEE's <hr>, the icon a pseudo of .console-entries, both placed over the top padding. */
-  :host(ee-console[cur-empty]) {
-    display: block; position: relative; padding: 84px 24px 24px !important; text-align: center; font: 400 12px/18px var(--cur-font-ui) !important;
-  }
-  :host(ee-console[cur-empty])::before { content: 'Nothing printed yet'; display: block; margin-bottom: 4px; font: 500 13px/18px var(--cur-font-ui); color: var(--cur-fg); }
-  :host(ee-console[cur-empty]) hr {
-    position: absolute; top: 32px; left: 50%; width: 40px; height: 40px; margin: 0 0 0 -20px; box-sizing: border-box;
-    border: 0 !important; border-radius: 10px; background: var(--cur-bg-elev);
-  }
-  :host(ee-console[cur-empty]) .console-entries::before {
-    content: ''; position: absolute; top: 42px; left: 50%; width: 20px; height: 20px; margin-left: -10px;
-    background: var(--cur-fg-muted); ${maskCss('terminal', '20px')}
-  }
+  /* GEE's intro (the "Use print(...)" line, its <hr> and the welcome note) gives way to Orbit's
+     toolbar and welcome (light DOM, before ee-console): syncPanelBars moves the loose text into a
+     hidden span */
+  :host(ee-console) .intro-message, :host(ee-console) > hr { display: none !important; }
+  :host(ee-console[cur-empty]) { padding: 0 !important; }
+  /* Tasks: GEE's "Search or cancel multiple tasks in the Task Manager…" sentence becomes the toolbar */
+  :host(ee-task-pane) .header, :host(ee-task-pane) .header + hr.divider { display: none !important; }
   :host(ee-console) code {
     font: 400 12px var(--cur-font-code) !important; color: var(--cur-syn-function, var(--cur-accent)) !important;
     background: var(--cur-bg-hover); padding: 1px 5px; border-radius: 4px;
@@ -6192,6 +6225,87 @@
     document.body.appendChild(panel);
     return panel;
   };
+  // ----- Console and Tasks toolbars, and the Console's welcome -----
+  // GEE's help sentences become a 36px bar of ghost buttons at the top of each panel (light DOM,
+  // before ee-console / ee-task-pane in their ee-tab, sticky). The Console's welcome shows while
+  // nothing is printed; GEE's own intro is hidden (SHADOW_CSS and the hidden span below).
+  const IS_MAC = /Mac/i.test(navigator.platform || navigator.userAgent);
+  const barLink = (icon, label, href, title) => {
+    const a = document.createElement('a');
+    a.href = href;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = label;
+    a.title = title || `${label} (opens in a new tab)`;
+    a.style.setProperty('--i', `var(--cur-icon-${icon})`);
+    return a;
+  };
+  const panelBar = (label) => {
+    const bar = document.createElement('div');
+    bar.className = 'cur-panel-bar';
+    bar.setAttribute('role', 'toolbar');
+    bar.setAttribute('aria-label', label);
+    return bar;
+  };
+  const syncPanelBars = () => {
+    for (const con of document.querySelectorAll('ee-console')) {
+      const tab = con.parentElement;
+      // GEE's "Use print(...) to write to this console." is loose text in the shadow root: tuck it away
+      const sr = con.shadowRoot;
+      if (sr && !sr.querySelector('.cur-intro-orig')) {
+        const box = document.createElement('span');
+        box.className = 'cur-intro-orig';
+        box.hidden = true;
+        const loose = [...sr.childNodes].filter((n) => (n.nodeType === 3 && n.textContent.trim()) || (n.nodeType === 1 && n.tagName === 'CODE'));
+        if (loose.length) { sr.insertBefore(box, loose[0]); loose.forEach((n) => box.appendChild(n)); }
+      }
+      if (!tab || tab.querySelector(':scope > .cur-panel-bar')) continue;
+      new MutationObserver(() => con.toggleAttribute('cur-empty', !con.children.length)).observe(con, { childList: true });
+      con.toggleAttribute('cur-empty', !con.children.length);
+      const bar = panelBar('Console');
+      const clear = document.createElement('button');
+      clear.type = 'button';
+      clear.className = 'cur-pb-icon';
+      clear.title = 'Clear console';
+      clear.setAttribute('aria-label', 'Clear console');
+      clear.style.setProperty('--i', 'var(--cur-icon-trash)');
+      clear.addEventListener('click', () => { if (typeof con.clear === 'function') con.clear(); });
+      const sp = document.createElement('span');
+      sp.className = 'cur-pb-sp';
+      bar.append(
+        barLink('life-buoy', 'Help', 'https://developers.google.com/earth-engine/help'),
+        barLink('book-open', 'Guides', 'https://developers.google.com/earth-engine/guides'),
+        barLink('braces', 'API reference', 'https://developers.google.com/earth-engine/apidocs'),
+        sp, clear);
+      const run = IS_MAC ? '<kbd>⌘</kbd><kbd>↵</kbd>' : '<kbd>Ctrl</kbd><kbd>Enter</kbd>';
+      const keep = IS_MAC ? '<kbd>⇧</kbd><kbd>⌘</kbd><kbd>↵</kbd>' : '<kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>Enter</kbd>';
+      const wl = document.createElement('div');
+      wl.className = 'cur-welcome';
+      wl.innerHTML = '<span class="cur-wl-mark" role="img" aria-label="Earth Engine"></span>'
+        + '<div class="cur-wl-title">Welcome to Earth Engine</div>'
+        + '<div>Run a script to see its output here. Use <code>print(…)</code> to write to this console.</div>'
+        + `<div class="cur-wl-keys"><span>${run} Run</span><span>${keep} Run and keep layers</span></div>`;
+      tab.insertBefore(bar, con);
+      tab.insertBefore(wl, con);
+    }
+    for (const tp of document.querySelectorAll('ee-task-pane')) {
+      const tab = tp.parentElement;
+      if (!tab || tab.querySelector(':scope > .cur-panel-bar')) continue;
+      // the links come from GEE's own sentence (the Cloud Console one names the project)
+      const links = tp.shadowRoot ? [...tp.shadowRoot.querySelectorAll('.header ee-link')] : [];
+      if (!links.length) continue;
+      const href = (re, fallback) => {
+        const l = links.find((x) => re.test(x.textContent));
+        try { return l ? new URL(l.getAttribute('href'), location.href).href : fallback; } catch (_) { return fallback; }
+      };
+      const bar = panelBar('Tasks');
+      bar.append(
+        barLink('list-checks', 'Task Manager', href(/Task Manager/i, 'https://code.earthengine.google.com/tasks'), 'Search or cancel tasks in the Task Manager (opens in a new tab)'),
+        barLink('cloud', 'Cloud Console', href(/Cloud Console/i, 'https://console.cloud.google.com/earth-engine/tasks'), 'Tasks page in the Cloud Console (opens in a new tab)'));
+      tab.insertBefore(bar, tp);
+    }
+  };
+
   const renderGeoPanel = () => {
     const panel = geoPanel();
     if (panel.hidden) return;
@@ -6356,10 +6470,8 @@
         }
       };
       const syncEmptyStates = () => {
-        for (const con of document.querySelectorAll('ee-console')) {
-          const intro = con.shadowRoot && con.shadowRoot.querySelector('.intro-message');
-          con.toggleAttribute('cur-empty', !con.children.length && !intro);
-        }
+        for (const con of document.querySelectorAll('ee-console')) con.toggleAttribute('cur-empty', !con.children.length);
+        syncPanelBars();
         syncRunning();
         syncSideHeads();
         syncSearchKinds();
