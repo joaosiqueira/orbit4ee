@@ -55,6 +55,13 @@ Selecting a drawing tool makes GEE create an (empty) geometry import in the scri
 
 All colours derive from the `--cur-*` variables in `PALETTE`. Change colours there rather than hard-coding them in rules.
 
+The theme follows the Orbit design system (tokens, components and an audit of the code). Rules that keep it consistent:
+- White text sits on `--cur-accent-strong` (hover `--cur-accent-strong-hover`) or `--cur-danger-strong`, never on `--cur-accent`, which fails contrast under white. `--cur-accent` stays for icons, links, focus and tinted grounds (`--cur-accent-soft`).
+- Text people read uses `--cur-fg-muted` or lighter. `--cur-fg-subtle` is only for disabled states and decoration.
+- Fields and dialogs use `--cur-field-bg`, `--cur-field-border`, `--cur-field-border-hover` and `--cur-dialog-bg`, not literal greys. Hover fills use `--cur-bg-hover`.
+- Scales: radius 4, 6, 8, 10, 12 or pill; font sizes 11, 12, 13 and 14 (10 only in count badges); control heights 24, 28, 36 and 38; panel and card headers 36px; overlines 11px/600 with .06em tracking; white overlays .04, .08 and .12.
+- Descriptions (for example a geometry's "Polygon, 6 vertices") are interface text in `--cur-font-ui`; only printed values and pixel data use `--cur-font-code`.
+
 ## Gotchas learned from the live DOM
 
 - Never set `font-family` on a bare `:host` in `SHADOW_CSS`. Icon components (`mwc-icon`, `iron-icon`) get their ligature font from `:host`, so icons would render as text (for example "error_outline").
