@@ -380,6 +380,8 @@
      centred over the rail (14px + 10px = 24px, the rail's centre). The dark wordmark would
      vanish on a dark bar, so the name is set as plain text instead. */
   #head { padding-left: 14px !important; padding-right: 8px !important; }
+  /* 40px bar, as on the board (GEE's is 61px); GEE sizes #main from the space left below it */
+  #head { height: 40px !important; padding-top: 0 !important; padding-bottom: 0 !important; box-sizing: border-box; }
   #head #logo {
     flex: none; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0; margin: 0 !important;
     width: auto !important; box-sizing: border-box; background: none;
@@ -939,6 +941,15 @@
   .inspect-panel > .zippy > .header .label, .inspect-panel > .zippy > .header .message { text-transform: none; letter-spacing: 0; }
   .inspect-view > .zippy > .header > .label { font: 600 13px/1.6 var(--cur-font-ui) !important; color: var(--cur-fg-strong) !important; }
   .inspect-panel > .zippy { border-bottom: 1px solid var(--cur-border); padding: 4px 0; }
+  /* empty Inspector (only GEE's "Click on the map..." text): icon tile + that text as the title */
+  .inspect-panel:not(:has(*)) {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100%; box-sizing: border-box;
+    padding: 24px !important; text-align: center; font: 500 13px/18px var(--cur-font-ui) !important; color: var(--cur-fg);
+  }
+  .inspect-panel:not(:has(*))::before { content: ''; order: -2; flex: none; width: 40px; height: 40px; border-radius: 10px; background: var(--cur-bg-elev); }
+  .inspect-panel:not(:has(*))::after {
+    content: ''; order: -1; flex: none; width: 20px; height: 20px; margin: -30px 0 22px; background: var(--cur-fg-muted); ${maskCss('scan-search', '20px')}
+  }
   .inspect-panel > .message, .inspect-panel > .empty { color: var(--cur-fg-muted); font: 400 12px/16px var(--cur-font-ui) !important; padding: 24px 14px; text-align: center; }
   .inspect-view > .zippy > .header > .message { font: 400 12px/1.6 var(--cur-font-code) !important; color: var(--cur-fg-muted) !important; }
   .inspect-panel .explorer .label { color: var(--cur-syn-property) !important; }
@@ -1131,6 +1142,15 @@
   .ui-chart .chart-table-header { background: var(--cur-bg-elev) !important; border-color: var(--cur-border) !important; }
   .ui-chart.loading::before, .ui-thumbnail.loading::before { color: var(--cur-fg-muted) !important; }
   .ui-chart.loaded .pop-out-icon { filter: invert(.85); }
+  /* a chart printed to the Console is a card: hairline border, radius 8, page ground */
+  ee-console-log > .ui-chart {
+    border: 1px solid var(--cur-border) !important; border-radius: 8px;
+    padding: 10px 12px 8px; box-sizing: border-box; overflow: hidden; position: relative;
+  }
+  html body ee-console-log > .ui-chart.ui-widget, html body ee-console-log > .ui-chart.ui-widget[style] { background: var(--cur-bg) !important; }
+  ee-console-log > .ui-chart .pop-out-icon { position: absolute; top: 8px; right: 8px; z-index: 1; }
+  ee-console-log > .ui-chart svg rect[fill="#ffffff"], ee-console-log > .ui-chart svg rect[fill="white"] { fill: transparent; }
+  ee-console-log > .ui-chart svg text[font-weight="bold"] { font-size: 12px; font-weight: 600; }
   .ui-split-panel.wipe > .goog-splitpane > .goog-splitpane-handle { box-shadow: none !important; background: var(--cur-accent) !important; }
 
   /* date slider */
@@ -1503,20 +1523,35 @@
   .visualization-popup .modal-dialog-title-close::before { content: ''; width: 16px; height: 16px; background: currentColor; ${maskCss('x', '16px')} }
   .visualization-popup .modal-dialog-title-close:hover { background: var(--cur-bg-hover) !important; color: var(--cur-fg-strong); }
   .visualization-popup .modal-dialog-content { padding: 16px !important; }
+  /* the board's form: a 96px label column and a control column, one row per setting */
   .visualization-popup .ee-visualizer {
-    width: 320px !important; background: transparent !important;
-    display: grid; grid-template-columns: 1fr 1.5fr; gap: 14px 16px; align-items: start;
+    width: 488px !important; background: transparent !important;
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start;
   }
-  .visualization-popup .ee-visualizer > fieldset { min-width: 0; }
-  .visualization-popup .ee-visualizer > .vis-bands, .visualization-popup .ee-visualizer > .vis-range { grid-column: 1 / -1; }
-  .visualization-popup fieldset {
-    border: 0 !important; margin: 0 !important; padding: 0 !important; display: flex; flex-direction: column; gap: 8px;
+  .visualization-popup .ee-visualizer > fieldset, .visualization-popup .ee-visualizer > fieldset[class] { min-width: 0; grid-column: 1 / -1; width: auto !important; height: auto !important; }
+  /* fieldsets are grids; a floated legend is an ordinary box, so it is a grid item like the rest */
+  .visualization-popup fieldset, .visualization-popup .ee-visualizer > fieldset[class] {
+    border: 0 !important; margin: 0 !important; padding: 0 !important;
+    display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: center;
   }
   .visualization-popup legend {
-    padding: 0 !important; margin: 0 0 8px !important; float: left; width: 100%;
-    font: 600 11px/14px var(--cur-font-ui) !important; text-transform: uppercase; letter-spacing: .06em; color: var(--cur-fg-muted) !important;
+    padding: 0 !important; margin: 0 !important; float: left; width: auto; grid-column: 1; grid-row: 1;
+    font: 600 11px/28px var(--cur-font-ui) !important; text-transform: uppercase; letter-spacing: .06em; color: var(--cur-fg-muted) !important;
   }
-  .visualization-popup fieldset > div { clear: both; }
+  .visualization-popup fieldset > div { clear: both; grid-column: 2; min-width: 0; }
+  /* segmented groups sit in the control column; their labels are drawn by the fieldset */
+  .visualization-popup .radio-legend > legend { grid-column: 2; grid-row: 1; }
+  .visualization-popup .radio-legend > div { grid-row: 2; }
+  .visualization-popup .radio-legend::before, .visualization-popup .radio-legend::after {
+    grid-column: 1; font: 600 11px/28px var(--cur-font-ui); text-transform: uppercase; letter-spacing: .06em; color: var(--cur-fg-muted);
+  }
+  .visualization-popup .radio-legend::before { content: ''; grid-row: 1; }
+  .visualization-popup .radio-legend::after { grid-row: 2; }
+  .visualization-popup .vis-bands::before { content: 'Layers'; }
+  .visualization-popup .vis-bands::after { content: 'Bands'; }
+  .visualization-popup .vis-bands:has(> legend > .jfk-radiobutton:first-child.jfk-radiobutton-checked)::after { content: 'Band'; }
+  .visualization-popup .vis-gamma-palette::after { content: 'Palette'; }
+  .visualization-popup .vis-gamma-palette:has(> .vis-gamma-slider:not([style*="display: none"]))::after { content: 'Gamma'; }
   /* radio groups in a legend: segmented control */
   .visualization-popup .radio-legend > legend {
     display: flex; align-items: stretch; gap: 2px; padding: 2px !important; border-radius: 6px; box-sizing: border-box;
@@ -1570,6 +1605,11 @@
   /* opacity / gamma sliders */
   .visualization-popup .ee-labeled-slider {
     position: relative; width: calc(100% - 44px) !important; height: 28px !important; margin: 0 !important; vertical-align: top;
+    clip-path: inset(-12px -48px -12px 0); /* clips the accent fill at the track's start, leaves the value label */
+  }
+  /* accent fill from the track's start up to the thumb, drawn by the thumb so it follows the drag */
+  .visualization-popup .goog-slider-thumb::before {
+    content: ''; position: absolute; right: 100%; top: 5px; width: 600px; height: 2px; background: var(--cur-accent); pointer-events: none;
   }
   .visualization-popup .goog-slider-scale {
     top: 13px !important; height: 2px !important; border: 0 !important; border-radius: 2px; background: var(--cur-border-strong) !important;
@@ -1871,7 +1911,8 @@
   }
   :host(ee-button) paper-button.action:hover, :host(ee-button) paper-button.menu:hover { background: var(--cur-accent-strong-hover) !important; filter: none; }
   :host(ee-button) paper-button:hover { filter: brightness(1.12); }
-  /* ee-dialog confirmations (class names on ee-dialog / ee-button are guesses: verify live) */
+  /* ee-dialog confirmations ("Delete import", "Unsaved changes"): paper-dialog > .paper-dialog-title (h2),
+     paper-dialog-scrollable (the light-DOM message), .buttons (ee-button.cancel-button, ee-button.ok-button) */
   :host(ee-dialog) {
     --paper-dialog-background-color: var(--cur-dialog-bg); --paper-dialog-color: var(--cur-fg);
     --ee-dialog-background-color: var(--cur-dialog-bg);
@@ -1886,9 +1927,32 @@
     background: transparent !important; color: var(--cur-fg) !important; border: 1px solid var(--cur-field-border) !important;
   }
   :host(ee-button.cancel-button) paper-button:hover, :host(ee-button.secondary) paper-button:hover { background: var(--cur-bg-hover) !important; border-color: var(--cur-field-border-hover) !important; filter: none; }
-  :host(ee-button.danger) paper-button, :host(ee-button.destructive) paper-button {
+  :host(ee-dialog) paper-dialog { padding: 0 !important; margin: 0; overflow: hidden; }
+  :host(ee-dialog) .paper-dialog-title {
+    display: flex; align-items: center; box-sizing: border-box; height: 48px; margin: 0 !important; padding: 0 16px !important;
+    border-bottom: 1px solid var(--cur-border);
+  }
+  :host(ee-dialog) .paper-dialog-title h2 { margin: 0 !important; padding: 0 !important; }
+  :host(ee-dialog) paper-dialog-scrollable { margin: 0 !important; padding: 16px !important; font: 400 13px/20px var(--cur-font-ui); color: var(--cur-fg); }
+  :host(ee-dialog) .buttons {
+    display: flex; justify-content: flex-end; align-items: center; gap: 8px; box-sizing: border-box; height: 52px;
+    margin: 0 !important; padding: 0 16px !important; border-top: 1px solid var(--cur-border);
+  }
+  :host(ee-dialog) .buttons ee-button { margin: 0 !important; padding: 0 !important; }
+  :host(ee-button.ok-button) paper-button, :host(ee-button.cancel-button) paper-button {
+    height: 28px !important; min-width: 0 !important; margin: 0 !important; padding: 0 12px !important; box-sizing: border-box;
+    border-radius: 6px !important; font: 500 13px/18px var(--cur-font-ui) !important; text-transform: none !important; letter-spacing: 0 !important;
+  }
+  /* destructive confirmations (ok-button marked cur-danger by syncEmptyStates from the dialog title) */
+  :host(ee-button[cur-danger]) paper-button, :host(ee-button[cur-danger]) paper-button.action {
     background: var(--cur-danger-strong) !important; color: #fff !important; border: 1px solid var(--cur-danger-strong) !important;
   }
+  :host(ee-button[cur-danger]) paper-button:hover { filter: brightness(1.1); }
+  /* GEE's captions are lowercase "cancel" / "ok" (it uppercased them); the danger OK reads "Delete" */
+  :host(ee-button.cancel-button) paper-button { text-transform: capitalize !important; }
+  :host(ee-button.ok-button) paper-button { text-transform: uppercase !important; }
+  :host(ee-button[cur-danger]) paper-button { font-size: 0 !important; }
+  :host(ee-button[cur-danger]) paper-button::after { content: 'Delete'; font: 500 13px/18px var(--cur-font-ui); text-transform: none; }
   :host(mwc-menu-surface) .mdc-menu-surface { border: 1px solid var(--cur-border-strong); border-radius: var(--cur-radius) !important; box-shadow: var(--cur-shadow) !important; }
 
   /* zippy (tree headers, console objects) */
@@ -1922,9 +1986,48 @@
   :host(ee-node-summary) .highlight { background: rgba(229,192,123,.25) !important; color: var(--cur-fg-strong) !important; }
   :host(ee-node-summary) table, :host(ee-node-summary) td, :host(ee-node-summary) th { border-color: var(--cur-border) !important; }
 
+  /* method summary popup (ee-docs-popup > paper-dialog): the board's summary card. Signature in mono
+     with the function colour, description 12/16 UI, sections as overlines, argument names in mono. */
+  :host(ee-docs-popup) paper-dialog {
+    background: var(--cur-bg) !important; border: 1px solid var(--cur-border-strong); border-radius: 8px !important;
+    box-shadow: var(--cur-shadow) !important; color: var(--cur-fg) !important; padding: 4px 0 !important;
+  }
+  :host(ee-node-summary[popup]) .docs-method-header {
+    background: transparent !important; color: var(--cur-syn-function) !important; font-size: 12px !important;
+    line-height: 18px !important; padding: 8px 12px 0 !important; border-radius: 0 !important;
+  }
+  :host(ee-docs-popup) paper-dialog-scrollable { font: 400 12px/16px var(--cur-font-ui); color: var(--cur-fg); }
+  :host(ee-docs-popup) h3 {
+    font: 600 11px/14px var(--cur-font-ui) !important; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--cur-fg-muted) !important; margin: 14px 0 6px !important;
+  }
+  /* "Returns: Image" is an h3 with no list after it: a muted line, not an overline */
+  :host(ee-docs-popup) h3.empty-header {
+    font: 400 12px/16px var(--cur-font-ui) !important; letter-spacing: 0; text-transform: none; color: var(--cur-fg-muted) !important; margin: 12px 0 0 !important;
+  }
+  :host(ee-docs-popup) dl { margin: 0 !important; }
+  :host(ee-docs-popup) dt { font: 400 12px/16px var(--cur-font-code) !important; color: var(--cur-syn-property) !important; margin-top: 6px; }
+  :host(ee-docs-popup) dd { margin: 2px 0 0 !important; font: 400 12px/16px var(--cur-font-ui); color: var(--cur-fg-muted); }
+  :host(ee-docs-popup) marked-element p { margin: 0 !important; font: inherit !important; color: inherit; }
+  :host(ee-docs-popup) .buttons { padding: 8px 12px 4px !important; margin: 0 !important; }
+
   /* console */
   /* the host's loose text is the "Use print(...)" hint: UI font; printed output keeps its own mono rules */
   :host(ee-console) { font: 400 13px/1.6 var(--cur-font-ui) !important; color: var(--cur-fg-muted); }
+  /* empty console (cur-empty set by syncEmptyStates): icon tile, "Nothing printed yet", then GEE's hint.
+     The tile is GEE's <hr>, the icon a pseudo of .console-entries, both placed over the top padding. */
+  :host(ee-console[cur-empty]) {
+    display: block; position: relative; padding: 84px 24px 24px !important; text-align: center; font: 400 12px/18px var(--cur-font-ui) !important;
+  }
+  :host(ee-console[cur-empty])::before { content: 'Nothing printed yet'; display: block; margin-bottom: 4px; font: 500 13px/18px var(--cur-font-ui); color: var(--cur-fg); }
+  :host(ee-console[cur-empty]) hr {
+    position: absolute; top: 32px; left: 50%; width: 40px; height: 40px; margin: 0 0 0 -20px; box-sizing: border-box;
+    border: 0 !important; border-radius: 10px; background: var(--cur-bg-elev);
+  }
+  :host(ee-console[cur-empty]) .console-entries::before {
+    content: ''; position: absolute; top: 42px; left: 50%; width: 20px; height: 20px; margin-left: -10px;
+    background: var(--cur-fg-muted); ${maskCss('terminal', '20px')}
+  }
   :host(ee-console) code {
     font: 400 12px var(--cur-font-code) !important; color: var(--cur-syn-function, var(--cur-accent)) !important;
     background: var(--cur-bg-hover); padding: 1px 5px; border-radius: 4px;
@@ -2023,6 +2126,10 @@
   }
   :host(ee-task-pane) .task button.run-button:hover, :host(ee-remote-task-list) .task button.run-button:hover { filter: brightness(1.12); }
   :host(ee-task-pane) .task button.cancel-button:hover, :host(ee-remote-task-list) .task button.cancel-button:hover { background: var(--cur-bg-hover) !important; }
+  /* GEE's own state image (.indicator: spinner gif, check...) duplicates the state icon drawn before the name */
+  :host(ee-task-pane) .task.legacy .indicator, :host(ee-remote-task-list) .task.legacy .indicator {
+    visibility: hidden; width: 0 !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; overflow: hidden;
+  }
   /* the unsubmitted task's RUN is an ee-button.run-button (paper-button.action in its shadow root) */
   :host(ee-task-pane) ee-button.run-button { margin: 0 !important; }
   :host(ee-button.run-button) paper-button {
@@ -2631,7 +2738,10 @@
     const name = pane && setSizeNameOf(pane);
     const Size = pane && sizeCtorOf(pane);
     if (!name || !Size) return false;
-    pane[name](new Size(outerEl.parentElement.clientWidth, parseFloat(outerEl.style.height) || outerEl.clientHeight));
+    // #main fills the window below the title bar; GEE's own height assumed its 61px bar
+    const top = outerEl.parentElement.getBoundingClientRect().top;
+    const height = Math.max(200, Math.round(window.innerHeight - top)) || parseFloat(outerEl.style.height) || outerEl.clientHeight;
+    pane[name](new Size(outerEl.parentElement.clientWidth, height));
     // the outer pane sizes its children's elements but not their own layout: do the inner panes too
     const code = outerEl.querySelector(':scope > div > .goog-splitpane');
     const nested = code && code.querySelector(':scope > .goog-splitpane-first-container > .goog-splitpane');
@@ -2669,7 +2779,9 @@
     pane[name] = function (size, ...rest) {
       const main = outerEl.parentElement;
       if (size && main && main.clientWidth && document.documentElement.classList.contains('cur-rail')) {
-        size = new size.constructor(main.clientWidth, size.height);
+        // and the height left below the 40px title bar (GEE computes it for its own 61px one)
+        const height = Math.round(window.innerHeight - main.getBoundingClientRect().top);
+        size = new size.constructor(main.clientWidth, height > 200 ? height : size.height);
       }
       return original.call(this, size, ...rest);
     };
@@ -2882,10 +2994,13 @@
   };
 
   // Run shows "Running" while GEE's Console tab is marked "processing" (a script is evaluating).
-  const syncRunning = (panelBtns) => {
+  // Running: the Console tab is processing (it is in the background), or a printed value is still
+  // loading (.explorer.loading in an ee-console-log): GEE marks the open Console tab with neither.
+  const syncRunning = (panelBtns = panels.panel ? tabButtons(panels.panel) : []) => {
     const run = document.getElementById('cur-run');
     if (!run) return;
-    const running = panelBtns.some((b) => /console/i.test(tabLabel(b)) && b.classList.contains('processing'));
+    const running = panelBtns.some((b) => /console/i.test(tabLabel(b)) && b.classList.contains('processing'))
+      || !!document.querySelector('ee-console > ee-console-log > .loading');
     if (running === run.hasAttribute('data-running')) return;
     run.toggleAttribute('data-running', running);
     run.setAttribute('aria-label', running ? 'Running' : 'Run');
@@ -3608,11 +3723,35 @@
       for (const tp of [panels.side, panels.panel]) {
         new MutationObserver(() => updateRail()).observe(tp.shadowRoot, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
       }
-      window.addEventListener('resize', () => { setHead(); setTimeout(updateRail, 100); });
+      // a real resize: GEE resizes #main for its own 61px bar, so fit it again to the 40px one
+      window.addEventListener('resize', (e) => { setHead(); setTimeout(updateRail, 100); if (e.isTrusted) setTimeout(resizeAll, 120); });
+      resizeAll();
       document.addEventListener('dblclick', () => setTimeout(updateRail, 60), true);
       document.addEventListener('mouseup', () => setTimeout(updateRail, 60), true);
       initTabs();
       initToolbar();
+      // ee-console prints into its light DOM; GEE's welcome note is a p.intro-message in its shadow root
+      const syncEmptyStates = () => {
+        for (const con of document.querySelectorAll('ee-console')) {
+          const intro = con.shadowRoot && con.shadowRoot.querySelector('.intro-message');
+          con.toggleAttribute('cur-empty', !con.children.length && !intro);
+        }
+        syncRunning();
+        // "Delete import" and other destructive confirmations: their OK becomes a danger button
+        for (const dlg of document.querySelectorAll('ee-dialog')) {
+          const sr = dlg.shadowRoot;
+          const title = sr && sr.querySelector('.paper-dialog-title h2');
+          const ok = sr && sr.querySelector('ee-button.ok-button');
+          if (ok) ok.toggleAttribute('cur-danger', !!title && /^(delete|remove|discard)\b/i.test(title.textContent.trim()));
+        }
+        // GEE keeps re-sizing #main for its own 61px title bar: fit it to the 40px one
+        const sp = document.querySelector('#main > .goog-splitpane');
+        if (sp && Math.abs((parseFloat(sp.style.height) || 0) - (window.innerHeight - sp.parentElement.getBoundingClientRect().top)) > 1) {
+          if (relayout()) { const ed = aceEditor(); if (ed) ed.resize(true); }
+        }
+      };
+      syncEmptyStates();
+      setInterval(syncEmptyStates, 400);
       initSearchShortcut();
       initGeoPanel();
       setTimeout(() => refreshAccount(), 1500);

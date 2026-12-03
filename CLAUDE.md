@@ -75,6 +75,12 @@ The theme follows the Orbit design system (tokens, components and an audit of th
 - `ee-console`'s intro line ("Use print(...) to write to this console.") is made of bare text nodes in its shadow root, plus a `<code>`. Only `:host(ee-console)` can style the text, and anything set there is inherited by the printed output, so the output's own rules must set their font explicitly.
 - Closure radio buttons (`.jfk-radiobutton`) and `goog-flat-menu-button` react to mousedown/mouseup, not to `.click()` alone. Send the full sequence when you drive them from script.
 - `.map-control-list .layer .name` also carries the class `expand`; don't filter/invert `.expand`.
+- The title bar is 40px (GEE's is 61px). GEE keeps sizing `#main > .goog-splitpane` for its own bar, so the outer SplitPane's wrapped setSize and `relayout` use `innerHeight - #main.top`, and `syncEmptyStates` (400 ms) refits it if GEE resets it.
+- `ee-console` has no element children when nothing is printed; GEE's welcome note is a `p.intro-message` in its shadow root. The empty state (`ee-console[cur-empty]`) draws its tile on the shadow `<hr>`.
+- The open Console tab never gets `processing` while a script runs. Run's "Running" state also watches `ee-console > ee-console-log > .loading` (a printed value still computing).
+- `ee-dialog` confirmations: `paper-dialog > .paper-dialog-title h2`, `paper-dialog-scrollable` (message in light DOM), `.buttons > ee-button.cancel-button / ee-button.ok-button` (lowercase captions). An OK whose title starts with Delete/Remove/Discard gets `cur-danger` (red, reads "Delete").
+- The layer visualization editor's fieldsets are grids (96px label column). Their legends are floated, so they are ordinary grid items, not rendered legends; labels of the segmented rows come from the fieldset's `::before` / `::after`.
+- Docs method summaries open in `ee-docs-popup` (shadow) > `paper-dialog`; the description `<p>` are light children of `marked-element`, styled from `:host(ee-docs-popup)`.
 - GEE has a native light/dark toggle (`#toogleModeButton` in `user-box`, adds `.dark`). Third-party extensions (for example eeol) also inject dark CSS that is invisible in `document.styleSheets`. Test with them disabled.
 
 ## Testing changes
