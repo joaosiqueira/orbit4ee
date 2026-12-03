@@ -1038,6 +1038,11 @@
     border-bottom: 1px solid var(--cur-border) !important; border-top: 0 !important;
   }
   .panel > .content, .panel > .content > .jfkScrollable-inner { background: var(--cur-bg-side); color: var(--cur-fg); }
+  /* the editor fills its pane: GEE sizes .content for its default layout (in "map to the right" or "left" it got
+     the whole column's height, so the last lines sat behind the console); Ace follows (fitAce's ResizeObserver) */
+  .editor-panel { display: flex !important; flex-direction: column; height: 100%; box-sizing: border-box; }
+  .editor-panel > .content { flex: 1 1 auto; height: auto !important; min-height: 0; }
+  .editor-panel > .content > .jfkScrollable-inner { height: 100%; }
   .jfkScrollable-topShadow, .jfkScrollable-bottomShadow { background: none !important; }
 
   /* ---------- editor panel header (tab strip + toolbar) ---------- */
@@ -5620,7 +5625,18 @@
     applyEditorPrefs();
   };
   // Ace caches glyph metrics: apply once Ace exists, and again when web fonts arrive
+  // Ace measures itself only when told: resize it whenever its box changes (pane drags, layouts, the console)
+  let aceObserved = null;
+  const fitAce = () => {
+    const el = document.querySelector('.editor-panel .ace_editor');
+    if (!el || el === aceObserved || typeof ResizeObserver === 'undefined') return;
+    aceObserved = el;
+    let t = 0;
+    new ResizeObserver(() => { cancelAnimationFrame(t); t = requestAnimationFrame(() => { const ed = mainAce(); if (ed) ed.resize(); }); }).observe(el);
+  };
   const tuneAce = () => {
+    const tryFit = (n) => { fitAce(); if (!aceObserved && n > 0) setTimeout(() => tryFit(n - 1), 1000); };
+    tryFit(30);
     const tryIt = (n) => { if (!applyEditorPrefs() && n > 0) setTimeout(() => tryIt(n - 1), 1000); };
     loadEditorFont(editorPrefs().font).then(() => tryIt(0));
     tryIt(30);
