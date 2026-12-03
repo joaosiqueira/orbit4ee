@@ -88,6 +88,7 @@
     circle: `<circle cx='12' cy='12' r='9'/>`,
     x: `<path d='M18 6 6 18'/><path d='m6 6 12 12'/>`,
     plus: `<path d='M5 12h14'/><path d='M12 5v14'/>`,
+    import: `<path d='M12 3v12'/><path d='m8 11 4 4 4-4'/><path d='M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4'/>`,
     // editor toolbar
     play: `<path d='M6 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L7.5 3.64A1 1 0 0 0 6 4.5z' fill='black'/>`,
     ellipsis: `<circle cx='12' cy='12' r='1.6' fill='black'/><circle cx='19' cy='12' r='1.6' fill='black'/><circle cx='5' cy='12' r='1.6' fill='black'/>`,
@@ -626,6 +627,7 @@
     background: var(--cur-bg-side) !important; background-image: none !important;
     border-bottom: 1px solid var(--cur-border) !important;
     display: flex !important; align-items: center; gap: 12px; position: relative;
+    z-index: 30; /* the search results open over the panes below */
   }
   /* The GEE mark keeps its original colours: only the coloured mark is shown, cropped out of
      GEE's own logo image (1240x202, mark at x 29-137 / y 36-153) and scaled into a 20px box
@@ -646,8 +648,9 @@
   #head #logo::after {
     content: 'Earth Engine'; font: 500 13px/18px var(--cur-font-ui); color: var(--cur-fg); white-space: nowrap;
   }
+  /* pinned 6px from the top (not centred: the results would push a centred box up) */
   #head #search-container {
-    position: absolute !important; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    position: absolute !important; left: 50%; top: 6px; transform: translateX(-50%); height: 28px;
     width: min(480px, 38vw) !important; margin: 0 !important; float: none !important;
   }
   #head user-box { margin-left: auto !important; float: none !important; }
@@ -2231,20 +2234,74 @@
     font: 400 11px/14px var(--cur-font-code); color: var(--cur-fg-muted);
     border: 1px solid var(--cur-border-strong); border-radius: var(--cur-radius-sm); pointer-events: none;
   }
-  :host(ee-search-box) .search-field.focus::after, :host(ee-search-box) .search-field.open::after { display: none; }
-  :host(ee-search-box) .search-field.focus { border-color: var(--cur-accent) !important; }
-  :host(ee-search-box) .search-field.open { border-radius: var(--cur-radius) var(--cur-radius) 0 0 !important; }
+  :host(ee-search-box) .search-field.focus::after { display: none; }
+  :host(ee-search-box) .search-field.open::after { content: 'esc'; display: block; }
+  :host(ee-search-box) .search-field.focus { border-color: var(--cur-accent) !important; box-shadow: 0 0 0 3px var(--cur-accent-soft) !important; }
   :host(ee-search-box) .search-textbox { background: transparent !important; color: var(--cur-fg) !important; }
   :host(ee-search-box) .search-textbox::placeholder { color: var(--cur-fg-muted); }
   :host(ee-search-box) .search-icon { color: var(--cur-fg-muted); }
+  :host(ee-search-box) { display: block; position: relative; height: 28px; }
+  /* results: a command palette, a card floating 6px under the field (it must not grow the box,
+     or the centred bar would push the field out of sight) */
   :host(ee-search-box) .results-pane {
-    background: var(--cur-bg-elev) !important; border: 1px solid var(--cur-border-strong) !important; border-top: 0 !important;
-    box-shadow: var(--cur-shadow) !important; color: var(--cur-fg);
+    position: absolute !important; top: 34px; left: 0; right: 0; z-index: 100;
+    max-height: calc(100vh - 64px); overflow: auto; box-sizing: border-box; padding: 4px !important;
+    background: var(--cur-bg-elev) !important; border: 1px solid var(--cur-border-strong) !important;
+    border-radius: 10px !important; box-shadow: var(--cur-shadow) !important; color: var(--cur-fg);
   }
-  :host(ee-search-box) .search-source { border-color: var(--cur-border) !important; }
-  :host(ee-search-source) .search-heading { color: var(--cur-fg-muted) !important; }
-  :host(ee-search-source) .search-result:hover, :host(ee-search-source) .search-result.selected,
-  :host(ee-search-source) .search-result:focus { background: var(--cur-accent-soft) !important; }
+  :host(ee-search-box) ee-search-source { display: block; border: 0 !important; margin: 0 !important; padding: 0 !important; }
+  /* sections with no results (GEE fades them) are hidden; cur-empty is set by syncSearchKinds */
+  :host(ee-search-box) ee-search-source[cur-empty] { display: none !important; }
+  :host(ee-search-box) ee-search-source:not([cur-empty]) ~ ee-search-source:not([cur-empty]) { border-top: 1px solid var(--cur-border) !important; margin: 4px -4px 0 !important; padding: 4px 4px 0 !important; }
+  /* section heading: overline with the type's icon (cur-kind is set by syncSearchKinds) */
+  :host(ee-search-source) .search-heading {
+    height: 28px; display: flex !important; align-items: center; gap: 8px; padding: 0 8px !important; margin: 0 !important;
+    font: 600 11px/14px var(--cur-font-ui) !important; letter-spacing: .06em; text-transform: uppercase; color: var(--cur-fg-muted) !important;
+  }
+  :host(ee-search-source) .search-heading::before {
+    content: ''; flex: none; width: 14px; height: 14px; background: currentColor;
+    -webkit-mask: var(--cur-search-kind, var(--cur-icon-search)) center / 14px 14px no-repeat; mask: var(--cur-search-kind, var(--cur-icon-search)) center / 14px 14px no-repeat;
+  }
+  :host(ee-search-source[cur-kind="places"]) { --cur-search-kind: var(--cur-icon-map-pin); }
+  :host(ee-search-source[cur-kind="rasters"]) { --cur-search-kind: var(--cur-icon-image); }
+  :host(ee-search-source[cur-kind="tables"]) { --cur-search-kind: var(--cur-icon-table); }
+  :host(ee-search-source) .search-contents { padding: 0 !important; margin: 0 !important; }
+  /* 28px rows: matching text in 600, hover and keyboard selection in bg-hover (never an accent fill) */
+  :host(ee-search-result-entry) .search-result {
+    height: 28px; display: flex !important; align-items: center; gap: 8px; padding: 0 4px 0 8px !important; margin: 0 !important;
+    border-radius: 6px; cursor: pointer; outline: none; background: transparent !important;
+  }
+  :host(ee-search-result-entry) .search-result:hover, :host(ee-search-result-entry) .search-result:focus,
+  :host(ee-search-result-entry.selected) .search-result, :host(ee-search-result-entry) .search-result.selected { background: var(--cur-bg-hover) !important; }
+  :host(ee-search-result-entry) .search-result-primary {
+    order: 1; flex: 1; min-width: 0; display: flex !important; align-items: center; gap: 8px; padding: 0 !important;
+  }
+  :host(ee-search-result-entry) .title {
+    flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font: 400 13px/18px var(--cur-font-ui) !important; color: var(--cur-fg) !important;
+  }
+  :host(ee-search-result-entry) .title .match { font-weight: 600 !important; color: var(--cur-fg-strong) !important; }
+  /* GEE's "more »" becomes Show more */
+  :host(ee-search-result-entry) .title .highlight { font-size: 0 !important; }
+  :host(ee-search-result-entry) .title .highlight::after { content: 'Show more'; font: 500 12px/16px var(--cur-font-ui); color: var(--cur-accent); }
+  :host(ee-search-result-entry) .search-label {
+    flex: none; padding: 1px 6px; border-radius: 4px; background: var(--cur-ov-08) !important; border: 0 !important;
+    font: 400 11px/14px var(--cur-font-ui) !important; color: var(--cur-fg-muted) !important;
+  }
+  /* GEE's "import »" becomes a 24px import icon button (accent glyph on accent-soft), shown on hover */
+  :host(ee-search-result-entry) .search-result-secondary {
+    order: 2; flex: none; display: none !important; width: 24px; height: 24px; padding: 0 !important; margin: 0 !important;
+    position: relative; box-sizing: border-box; border: 0 !important; border-radius: 6px; float: none !important; line-height: 0 !important;
+    background: var(--cur-accent-soft) !important; font-size: 0 !important; color: var(--cur-accent) !important;
+  }
+  :host(ee-search-result-entry) .search-result-secondary::after {
+    /* absolute: GEE's hidden "import »" text still takes a line */
+    content: ''; position: absolute; left: 5px; top: 5px; width: 14px; height: 14px; background: currentColor;
+    -webkit-mask: var(--cur-icon-import) center / 14px 14px no-repeat; mask: var(--cur-icon-import) center / 14px 14px no-repeat;
+  }
+  :host(ee-search-result-entry) .search-result:hover .search-result-secondary,
+  :host(ee-search-result-entry) .search-result:focus-within .search-result-secondary { display: block !important; }
+  :host(ee-search-result-entry) .search-result-secondary:hover { background: color-mix(in srgb, var(--cur-accent) 22%, transparent) !important; }
 
   /* user / project box */
   :host(user-box) .user-box { background: transparent !important; }
@@ -4785,6 +4842,24 @@
       initTabs();
       initToolbar();
       // ee-console prints into its light DOM; GEE's welcome note is a p.intro-message in its shadow root
+      // title-bar search: each results section gets cur-kind (places / rasters / tables) for its icon,
+      // and cur-empty while it has no results
+      const syncSearchKinds = () => {
+        const box = document.querySelector('ee-search-box');
+        if (!box || !box.shadowRoot) return;
+        for (const src of box.shadowRoot.querySelectorAll('ee-search-source')) {
+          const h = src.shadowRoot && src.shadowRoot.querySelector('.search-heading');
+          const kind = h ? h.textContent.trim().toLowerCase() : '';
+          if (kind && src.getAttribute('cur-kind') !== kind) src.setAttribute('cur-kind', kind);
+          const sec = src.shadowRoot && src.shadowRoot.querySelector('.search-section');
+          src.toggleAttribute('cur-empty', !!sec && sec.classList.contains('empty'));
+          // the import action is an icon now: give it a name and a tooltip
+          for (const ent of src.shadowRoot ? src.shadowRoot.querySelectorAll('ee-search-result-entry') : []) {
+            const imp = ent.shadowRoot && ent.shadowRoot.querySelector('.search-result-secondary:not([cur-named])');
+            if (imp) { imp.setAttribute('cur-named', ''); imp.title = 'Import into script'; imp.setAttribute('role', 'button'); imp.setAttribute('aria-label', 'Import into script'); }
+          }
+        }
+      };
       const syncEmptyStates = () => {
         for (const con of document.querySelectorAll('ee-console')) {
           const intro = con.shadowRoot && con.shadowRoot.querySelector('.intro-message');
@@ -4792,6 +4867,7 @@
         }
         syncRunning();
         syncSideHeads();
+        syncSearchKinds();
         // Manage Apps: the header's New app is primary, Add Cloud project a ghost button
         for (const apps of document.querySelectorAll('ee-app-management-dialog')) {
           if (!apps.shadowRoot) continue;
