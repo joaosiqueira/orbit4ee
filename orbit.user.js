@@ -1680,6 +1680,12 @@
   .gm-style .cur-basemap .cur-north span { font: 600 10px/12px var(--cur-font-ui); color: var(--cur-fg-strong); }
   .gm-style .cur-basemap .cur-north::after { content: ''; width: 14px; height: 14px; background: var(--cur-fg-strong); ${maskCss('navigation-2', '14px')} }
   .gm-style .cur-basemap .cur-north.is-off { display: none; }
+  /* GEE's edit handles, painted like the measure's vertices (colour from --cur-vtx, set by paintHandles) */
+  .gm-style div.cur-vtx {
+    box-sizing: border-box !important; width: 11px !important; height: 11px !important;
+    border: 2px solid #fff !important; border-radius: 50% !important;
+    background-color: var(--cur-vtx) !important;
+  }
   /* the kit's zoom: one card, + and − (36px) with a hairline */
   .gm-style .cur-basemap .cur-kit-zoom {
     width: var(--cur-tile); box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden;
@@ -3256,9 +3262,9 @@
       return new g.LatLng(y / (3 * a), x / (3 * a));
     };
     const dot = () => ({ path: g.SymbolPath.CIRCLE, scale: 5, fillColor: accent(), fillOpacity: 1, strokeColor: '#ffffff', strokeWeight: 2 });
-    const solid = new g.Polyline({ geodesic: true, clickable: false, strokeWeight: 3, zIndex: 1000000 });
-    const dashed = new g.Polyline({ geodesic: true, clickable: false, strokeOpacity: 0, zIndex: 1000000 });
-    const area = new g.Polygon({ geodesic: true, clickable: false, strokeWeight: 0, fillOpacity: 0.14, zIndex: 999999 });
+    const solid = new g.Polyline({ orbitOwn: true, geodesic: true, clickable: false, strokeWeight: 3, zIndex: 1000000 });
+    const dashed = new g.Polyline({ orbitOwn: true, geodesic: true, clickable: false, strokeOpacity: 0, zIndex: 1000000 });
+    const area = new g.Polygon({ orbitOwn: true, geodesic: true, clickable: false, strokeWeight: 0, fillOpacity: GEOM_STYLE.fillOpacity, zIndex: 999999 });
     let vertices = [];
     const paint = () => {
       const c = accent();
@@ -3728,7 +3734,7 @@
         mini.mapTypes.set(DARK_ID, new g.StyledMapType(DARK_STYLE, { name: 'Orbit Dark' }));
         mini.mapTypes.set(LIGHT_ID, new g.StyledMapType(LIGHT_STYLE, { name: 'Orbit Light' }));
         const c = getComputedStyle(document.documentElement).getPropertyValue('--cur-accent').trim() || '#3a9ef6';
-        rect = new g.Rectangle({ map: mini, clickable: false, strokeColor: c, strokeWeight: 1.5, fillColor: c, fillOpacity: 0.12 });
+        rect = new g.Rectangle({ orbitOwn: true, map: mini, clickable: false, strokeColor: c, strokeWeight: 1.5, fillColor: c, fillOpacity: 0.12 });
         mini.addListener('click', (e) => { if (e.latLng) map.panTo(e.latLng); });
         sync();
       },
@@ -4301,6 +4307,7 @@
     views.setAttribute('aria-expanded', 'false');
     views.addEventListener('click', (e) => { e.stopPropagation(); openViewsMenu(views); });
     setupMapTools(map, g, views);
+    watchHandles(map);
     wrap.append(views, info, slot);
     // zoom: one card, + and − with a hairline between, under the north arrow at the top
     const zoom = document.createElement('div');
@@ -4427,9 +4434,51 @@
     }
   };
 
+  // One geometry style for GEE's drawn geometries and Orbit's measure: a 3px outline, a light fill
+  // and vertices filled in the layer's colour with a white ring. GEE builds its geometries as
+  // google.maps Polygon / Polyline objects and sets their style key by key (a polygon gets
+  // strokeOpacity 0, strokeWeight 1, fillOpacity .65), so those keys are rewritten in the classes'
+  // own set(). Orbit's overlays pass orbitOwn: true first in their options and are left alone.
+  const GEOM_STYLE = { strokeWeight: 3, fillOpacity: 0.16 };
+  const styleGeometries = (g) => {
+    const base = g.MVCObject.prototype.set;
+    [[g.Polygon, true], [g.Rectangle, true], [g.Circle, true], [g.Polyline, false]].forEach(([C, area]) => {
+      if (!C || Object.prototype.hasOwnProperty.call(C.prototype, 'set')) return;
+      C.prototype.set = function curGeomSet(k, v) {
+        if (k === 'orbitOwn') this.__orbitOwn = !!v;
+        else if (!this.__orbitOwn && typeof v === 'number') {
+          if (k === 'strokeWeight' && v > 0 && v < GEOM_STYLE.strokeWeight) v = GEOM_STYLE.strokeWeight;
+          else if (area && k === 'strokeOpacity' && v === 0) v = 1;
+          else if (area && k === 'fillOpacity' && v > GEOM_STYLE.fillOpacity) v = GEOM_STYLE.fillOpacity;
+        }
+        return base.call(this, k, v);
+      };
+    });
+  };
+  // Google's edit handles (9px divs with the layer colour as an inline border): CSS paints them like
+  // the measure's vertices; the colour is copied into --cur-vtx, which Google never rewrites.
+  const HANDLE_SEL = 'div[style*="width: 9px"][style*="border-radius"][style*="border-style: solid"]';
+  const paintHandles = (root) => {
+    root.querySelectorAll(HANDLE_SEL).forEach((h) => {
+      const c = h.style.borderColor;
+      if (c && h.style.getPropertyValue('--cur-vtx') !== c) h.style.setProperty('--cur-vtx', c);
+      h.classList.add('cur-vtx');
+    });
+  };
+  const watchHandles = (map) => {
+    const div = map.getDiv();
+    let queued = false;
+    new MutationObserver(() => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => { queued = false; paintHandles(div); });
+    }).observe(div, { childList: true, subtree: true });
+  };
+
   const hookMaps = (tries = 1200) => {
     const M = window.google && window.google.maps && window.google.maps.Map;
     if (!M) { if (tries > 0) setTimeout(() => hookMaps(tries - 1), 250); return; }
+    try { styleGeometries(window.google.maps); } catch (e) { console.warn('[orbit] geometry style', e); }
     if (M.__curHooked) return;
     M.__curHooked = true;
     for (let p = M.prototype; p && p !== Object.prototype; p = Object.getPrototypeOf(p)) {
