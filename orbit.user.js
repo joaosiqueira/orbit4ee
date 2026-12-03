@@ -127,6 +127,10 @@
     // workbench chrome: Run while running, account menu, ⋯ menu
     loader: `<path d='M21 12a9 9 0 1 1-6.219-8.56'/>`,
     user: `<path d='M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2'/><circle cx='12' cy='7' r='4'/>`,
+    moon: `<path d='M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z'/>`,
+    'square-stack': `<path d='M4 10c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h4c1.1 0 2 .9 2 2'/><path d='M10 16c-1.1 0-2-.9-2-2v-4c0-1.1.9-2 2-2h4c1.1 0 2 .9 2 2'/><rect width='8' height='8' x='14' y='14' rx='2'/>`,
+    'layers-plus': `<path d='m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z'/><path d='M16 17h6'/><path d='M19 14v6'/><path d='M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 .825.178'/><path d='M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l2.116-.962'/>`,
+    'map-plus': `<path d='m11 19-1.106-.552a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0l4.212 2.106a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619V12'/><path d='M15 5.764V12'/><path d='M18 15v6'/><path d='M21 18h-6'/><path d='M9 3.236v15'/>`,
     'arrow-up': `<path d='m5 12 7-7 7 7'/><path d='M12 19V5'/>`,
     'arrow-down': `<path d='M12 5v14'/><path d='m19 12-7 7-7-7'/>`,
     'arrow-up-down': `<path d='m21 16-4 4-4-4'/><path d='M17 20V4'/><path d='m3 8 4-4 4 4'/><path d='M7 4v16'/>`,
@@ -892,6 +896,13 @@
     border: 1px solid var(--cur-border-strong) !important; border-radius: var(--cur-radius) !important; box-shadow: var(--cur-shadow) !important;
   }
 
+  /* Layers card: how many scripts' layers are on the map (Run and keep layers) */
+  .cur-layers-stack {
+    display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 999px; vertical-align: middle;
+    background: var(--cur-accent-soft); color: var(--cur-fg); font: 500 11px/16px var(--cur-font-ui);
+    letter-spacing: 0; text-transform: none; white-space: nowrap;
+  }
+
   /* ---------- side panel headers (added by this script), like Cursor's explorer ----------
      36px: overline title, then 24px icon buttons that drive GEE's own (hidden) controls.
      Scripts keeps GEE's filter as a 28px field under it; Docs keeps its search the same way. */
@@ -1331,6 +1342,7 @@
   }
   .gm-style .cur-basemap button::before { content: ''; width: 18px; height: 18px; background: currentColor; ${maskCss('map', '18px')} }
   .gm-style .cur-basemap button.cur-kit-fullscreen::before { ${maskCss('maximize', '18px')} }
+  .gm-style .cur-basemap button.cur-kit-maps::before { ${maskCss('square-stack', '18px')} }
   .gm-style .cur-basemap button.cur-kit-fullscreen.is-on::before { ${maskCss('minimize', '18px')} }
   .gm-style .cur-basemap button:hover { background: var(--cur-bg-hover); color: var(--cur-fg-strong); }
   /* pressed: the base map menu is open, or full screen is on */
@@ -1340,6 +1352,62 @@
   .gm-style .cur-basemap button:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
   /* base map menu: 28px rows with the type's icon, check on the current type */
   .cur-menu.cur-basemap-menu { min-width: 220px; animation: cur-pop .14s ease-out; }
+  /* Maps list (map kit): 36px rows, name and the map's scripts, rename / close on hover */
+  .cur-menu.cur-maps-menu { width: 280px; animation: cur-pop .14s ease-out; }
+  .cur-maps-menu .cur-map-row {
+    display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 4px 0 34px; border-radius: 4px; cursor: pointer;
+    position: relative; outline: none;
+  }
+  .cur-maps-menu .cur-map-row:hover, .cur-maps-menu .cur-map-row:focus-visible { background: var(--cur-bg-hover); }
+  .cur-maps-menu .cur-map-row[aria-checked="true"]::before {
+    content: ''; position: absolute; left: 10px; top: 10px; width: 16px; height: 16px; background: var(--cur-accent); ${maskCss('check', '16px')}
+  }
+  .cur-maps-menu .cur-map-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .cur-maps-menu .cur-map-name { font: 400 13px/16px var(--cur-font-ui); color: var(--cur-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cur-maps-menu .cur-map-row[aria-checked="true"] .cur-map-name { color: var(--cur-fg-strong); }
+  .cur-maps-menu .cur-map-meta { font: 400 11px/14px var(--cur-font-ui); color: var(--cur-fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cur-maps-menu .cur-map-row button {
+    all: unset; box-sizing: border-box; flex: none; width: 24px; height: 24px; border-radius: 4px; display: none; place-items: center;
+    cursor: pointer; color: var(--cur-fg-muted);
+  }
+  .cur-maps-menu .cur-map-row:hover button, .cur-maps-menu .cur-map-row:focus-within button { display: grid; }
+  .cur-maps-menu .cur-map-row button::before { content: ''; width: 14px; height: 14px; background: currentColor; -webkit-mask: var(--i) center / 14px 14px no-repeat; mask: var(--i) center / 14px 14px no-repeat; }
+  .cur-maps-menu .cur-map-row button:hover { background: var(--cur-bg-active); color: var(--cur-fg-strong); }
+  .cur-maps-menu .cur-map-rename {
+    box-sizing: border-box; width: 100%; height: 24px; padding: 0 6px; border-radius: 4px; outline: none;
+    background: var(--cur-field-bg); border: 1px solid var(--cur-accent); color: var(--cur-fg-strong); font: 400 13px/16px var(--cur-font-ui);
+  }
+  .cur-maps-menu .cur-map-new {
+    all: unset; box-sizing: border-box; width: 100%; height: 28px; padding: 0 8px 0 34px; border-radius: 4px; position: relative;
+    display: flex; align-items: center; cursor: pointer; font: 400 13px/18px var(--cur-font-ui); color: var(--cur-fg);
+  }
+  .cur-maps-menu .cur-map-new:hover, .cur-maps-menu .cur-map-new:focus-visible { background: var(--cur-bg-hover); }
+  .cur-maps-menu .cur-map-new::before {
+    content: ''; position: absolute; left: 10px; top: 6px; width: 16px; height: 16px; background: var(--cur-fg-muted); ${maskCss('plus', '16px')}
+  }
+  /* Run prompt: add to this map / replace its layers / new map */
+  .cur-menu.cur-run-prompt { width: 320px; padding: 6px; animation: cur-pop .14s ease-out; }
+  .cur-run-prompt .cur-rp-title { margin: 0; padding: 6px 8px 4px; font: 600 13px/18px var(--cur-font-ui); color: var(--cur-fg-strong); }
+  .cur-run-prompt .cur-rp-note { margin: 0; padding: 0 8px 8px; font: 400 12px/16px var(--cur-font-ui); color: var(--cur-fg-muted); }
+  .cur-run-prompt .cur-rp-note span { color: var(--cur-fg); }
+  .cur-run-prompt .cur-rp-option {
+    all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: flex-start; gap: 10px; padding: 8px 8px 8px 34px;
+    border-radius: 6px; cursor: pointer; position: relative;
+  }
+  .cur-run-prompt .cur-rp-option::before {
+    content: ''; position: absolute; left: 10px; top: 9px; width: 16px; height: 16px; background: var(--cur-fg-muted);
+    -webkit-mask: var(--i) center / 16px 16px no-repeat; mask: var(--i) center / 16px 16px no-repeat;
+  }
+  .cur-run-prompt .cur-rp-option:hover, .cur-run-prompt .cur-rp-option:focus-visible, .cur-run-prompt .cur-rp-option:focus { background: var(--cur-bg-hover); }
+  .cur-run-prompt .cur-rp-option:focus::before { background: var(--cur-accent); }
+  .cur-run-prompt .cur-rp-text { flex: 1; display: flex; flex-direction: column; }
+  .cur-run-prompt .cur-rp-text span:first-child { font: 500 13px/18px var(--cur-font-ui); color: var(--cur-fg-strong); }
+  .cur-run-prompt .cur-rp-text span:last-child { font: 400 12px/16px var(--cur-font-ui); color: var(--cur-fg-muted); }
+  .cur-run-prompt kbd { font: 400 11px/18px var(--cur-font-code); color: var(--cur-fg-muted); }
+  .cur-run-prompt .cur-rp-foot {
+    margin: 4px 0 0; padding: 6px 8px 2px; border-top: 1px solid var(--cur-border-strong);
+    font: 400 11px/16px var(--cur-font-ui); color: var(--cur-fg-muted);
+  }
   .cur-menu.cur-basemap-menu .cur-menu-item.is-selected::after { width: 16px; height: 16px; ${maskCss('check', '16px')} }
   /* drawing, re-laid out (positions and looks only; GEE/Google keep all behaviour):
      vertical tool palette on the left, Geometry Imports right below it, and the drawing
@@ -2422,23 +2490,51 @@
   // (RIGHT_BOTTOM grows upwards), and Google's Map/Satellite control is replaced by
   // the base map menu.
   // ---------------------------------------------------------------------------
+  const DARK_ID = 'orbit-dark';
+  const BASEMAP_KEY = 'orbit.basemap';
   const BASEMAPS = [
+    { id: DARK_ID, label: 'Dark', icon: 'moon' },
     { id: 'roadmap', label: 'Map', icon: 'map' },
     { id: 'terrain', label: 'Terrain', icon: 'mountain' },
     { id: 'satellite', label: 'Satellite', icon: 'globe' },
     { id: 'hybrid', label: 'Satellite with labels', icon: 'tag' },
   ];
   const kitMaps = new WeakSet();
+  let kitMap = null; // GEE's map, for the Maps list (views)
+  // Dark: a styled base map in the theme's greys (Orbit's default; the choice is kept in orbit.basemap)
+  const DARK_STYLE = [
+    { elementType: 'geometry', stylers: [{ color: '#1b1d21' }] },
+    { elementType: 'labels.icon', stylers: [{ visibility: 'off' }] },
+    { elementType: 'labels.text.fill', stylers: [{ color: '#8b8b8b' }] },
+    { elementType: 'labels.text.stroke', stylers: [{ color: '#141414' }] },
+    { featureType: 'administrative', elementType: 'geometry.stroke', stylers: [{ color: '#3a3e46' }] },
+    { featureType: 'administrative.country', elementType: 'geometry.stroke', stylers: [{ color: '#50555e' }] },
+    { featureType: 'administrative.land_parcel', stylers: [{ visibility: 'off' }] },
+    { featureType: 'administrative.locality', elementType: 'labels.text.fill', stylers: [{ color: '#a6a6a6' }] },
+    { featureType: 'landscape.natural', elementType: 'geometry', stylers: [{ color: '#1d2024' }] },
+    { featureType: 'poi', stylers: [{ visibility: 'off' }] },
+    { featureType: 'poi.park', elementType: 'geometry', stylers: [{ visibility: 'on' }, { color: '#1a2420' }] },
+    { featureType: 'road', elementType: 'geometry.fill', stylers: [{ color: '#2a2d33' }] },
+    { featureType: 'road', elementType: 'geometry.stroke', stylers: [{ visibility: 'off' }] },
+    { featureType: 'road', elementType: 'labels.text.fill', stylers: [{ color: '#6f6f6f' }] },
+    { featureType: 'road.highway', elementType: 'geometry.fill', stylers: [{ color: '#34373e' }] },
+    { featureType: 'transit', stylers: [{ visibility: 'off' }] },
+    { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#0e1820' }] },
+    { featureType: 'water', elementType: 'labels.text.fill', stylers: [{ color: '#4b6878' }] },
+  ];
   const openBasemapMenu = (map, anchor) => {
     if (menuEl) { const was = anchor.getAttribute('aria-expanded') === 'true'; closeMenu(); if (was) return; }
     const ids = (map.get('mapTypeControlOptions') || {}).mapTypeIds || BASEMAPS.map((b) => b.id);
     const current = map.getMapTypeId();
-    const known = BASEMAPS.filter((b) => ids.includes(b.id));
+    const known = BASEMAPS.filter((b) => b.id === DARK_ID || ids.includes(b.id));
     const custom = ids.filter((id) => !BASEMAPS.some((b) => b.id === id)).map((id) => {
       const t = map.mapTypes && map.mapTypes.get(id);
       return { id, label: (t && t.name) || id };
     });
-    const row = (b) => ({ label: b.label, icon: b.icon || 'layers', selected: b.id === current, run: () => map.setMapTypeId(b.id) });
+    const row = (b) => ({ label: b.label, icon: b.icon || 'layers', selected: b.id === current, run: () => {
+      map.setMapTypeId(b.id);
+      try { localStorage.setItem(BASEMAP_KEY, b.id); } catch (_) { /* ignore */ }
+    } });
     const items = [{ header: 'Base map' }, ...known.map(row)];
     if (custom.length) items.push('-', { header: 'Custom' }, ...custom.map(row));
     menuEl = buildMenu(items);
@@ -2460,6 +2556,18 @@
   const setupMapKit = (map) => {
     const g = window.google.maps;
     const P = g.ControlPosition;
+    kitMap = map;
+    map.mapTypes.set(DARK_ID, new g.StyledMapType(DARK_STYLE, { name: 'Dark' }));
+    const wantsDark = () => {
+      let saved = null;
+      try { saved = localStorage.getItem(BASEMAP_KEY); } catch (_) { /* ignore */ }
+      return !saved || saved === DARK_ID;
+    };
+    if (wantsDark()) map.setMapTypeId(DARK_ID);
+    // GEE puts the road map back whenever it opens a script: Dark returns, unless Map was chosen
+    g.event.addListener(map, 'maptypeid_changed', () => {
+      if (map.getMapTypeId() === 'roadmap' && wantsDark()) setTimeout(() => map.setMapTypeId(DARK_ID), 0);
+    });
     const apply = () => {
       if (map.get('mapTypeControl') !== false) map.setOptions({ mapTypeControl: false });
       const z = map.get('zoomControlOptions');
@@ -2491,6 +2599,15 @@
       else map.getDiv().requestFullscreen();
     });
     wrap.appendChild(fs);
+    const maps = document.createElement('button');
+    maps.type = 'button';
+    maps.className = 'cur-kit-maps';
+    maps.title = 'Maps';
+    maps.setAttribute('aria-label', 'Maps');
+    maps.setAttribute('aria-haspopup', 'menu');
+    maps.setAttribute('aria-expanded', 'false');
+    maps.addEventListener('click', (e) => { e.stopPropagation(); openMapsMenu(maps); });
+    wrap.appendChild(maps);
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.title = 'Base map';
@@ -2554,6 +2671,7 @@
   };
   const syncGeoBadges = () => {
     syncLayersToggle();
+    syncStackChip();
     for (const ge of document.querySelectorAll('.gm-style .map-control-list.geometry-editor')) {
       let badge = ge.querySelector(':scope > .cur-geo-badge');
       if (!badge) { badge = document.createElement('span'); badge.className = 'cur-geo-badge'; ge.appendChild(badge); }
@@ -2629,8 +2747,306 @@
     }
   };
 
+  // ----- Run and keep layers -----
+  // GEE runs a script in its JS-Interpreter, parsing it with the global acorn.parse. The run itself
+  // arrives as "(function() { ///N@path\n  'use strict';\n  var exports = {};\n<imports>\n<editor text>
+  // \n  return exports;\n})()". Every run's code is kept in its map's runs. A run that keeps layers gets the
+  // earlier runs' code injected on the 'use strict' line, compacted to ONE line with escodegen: GEE maps
+  // error lines from its own copy of the code, so no line may move. The earlier code runs inside a shim
+  // that silences print, recentring (centerObject, setCenter, setZoom, setOptions) and Export.
+  const RUN_HEAD = /^\(function\(\) \{ \/\/\/-?\d+@[^\n]*\n\s*'use strict';/;
+  const KEEP_SHIM_HEAD = '(function(print,Map,Export){';
+  const KEEP_SHIM_TAIL = '})(function(){},(function(){var m={};for(var k in Map)m[k]=Map[k];'
+    + 'm.centerObject=m.setCenter=m.setZoom=m.setOptions=function(){};return m;})(),'
+    + '(function(){var e={};for(var k in Export){e[k]={};for(var j in Export[k])e[k][j]=function(){};}return e;})());';
+  // Maps: GEE has one google.maps.Map, so a "map" is virtual: a name, the runs whose layers it shows
+  // (oldest first) and its view. Showing another map re-runs that map's scripts, silently.
+  const MAPS = { list: [], active: 0, seq: 0 };
+  const newMap = (name) => {
+    MAPS.seq += 1;
+    const m = { id: MAPS.seq, name: name || `Map ${MAPS.seq}`, runs: [], view: null };
+    MAPS.list.push(m);
+    return m;
+  };
+  const activeMap = () => {
+    let m = MAPS.list.find((x) => x.id === MAPS.active);
+    if (!m) { m = MAPS.list[0] || newMap(); MAPS.active = m.id; }
+    return m;
+  };
+  // the next run that reaches GEE's parser: 'replace' (default), 'add' (keep the map's other
+  // scripts) or 'render' (show the active map's scripts only, without the editor's code)
+  let pending = { mode: 'replace', until: 0 };
+  const editorText = () => {
+    const el = document.querySelector('.editor-panel .ace_editor');
+    const ed = el && el.env && el.env.editor;
+    return ed ? ed.getValue() : null;
+  };
+  const runKey = () => {
+    const tab = typeof activeTab === 'function' ? activeTab() : null;
+    const label = scriptTitle().label;
+    return { key: tab ? tab.id : label, label };
+  };
+  const injectRuns = (code, runs, parse) => {
+    let inject;
+    try {
+      // try/catch: an earlier script's error must not stop the active one
+      const src = runs.map((r) => `try{${KEEP_SHIM_HEAD}${r.code};${KEEP_SHIM_TAIL}}catch(e){}`).join('\n');
+      inject = window.escodegen.generate(parse(src, { ecmaVersion: 5 }), { format: { compact: true } });
+    } catch (e) {
+      console.warn('[orbit] keep layers', e);
+      return code;
+    }
+    return code.replace(/'use strict';/, () => `'use strict';${inject}`);
+  };
+  const onRunCode = (code, parse) => {
+    const text = editorText();
+    if (text == null || !code.includes(text)) return code; // a module loaded by require(), not the run
+    const mode = Date.now() < pending.until ? pending.mode : 'replace';
+    pending = { mode: 'replace', until: 0 };
+    const m = activeMap();
+    if (mode === 'render') {
+      // the map's own scripts, without the editor's code (its imports stay declared, unused)
+      const bare = text ? code.replace(text, () => '') : code;
+      syncStackChip();
+      return m.runs.length ? injectRuns(bare, m.runs, parse) : bare;
+    }
+    const { key, label } = runKey();
+    const before = mode === 'add' ? m.runs.filter((r) => r.key !== key) : [];
+    m.runs = [...before, { key, label, code }];
+    syncStackChip();
+    return before.length ? injectRuns(code, before, parse) : code;
+  };
+  const hookRunCapture = () => {
+    const a = window.acorn;
+    if (!a || typeof a.parse !== 'function' || a.parse.curOrbit || !window.escodegen) return;
+    const parse = a.parse;
+    const hooked = function curRunHook(code, opts, ...rest) {
+      if (typeof code === 'string' && opts && 'sourceFile' in opts && RUN_HEAD.test(code)) {
+        try { code = onRunCode(code, parse); } catch (e) { console.warn('[orbit] run hook', e); }
+      }
+      return parse.call(this, code, opts, ...rest);
+    };
+    hooked.curOrbit = true;
+    a.parse = hooked;
+  };
+  // require() may load modules before GEE parses the script: the mode waits up to 20 s
+  const startRun = (mode) => {
+    pending = { mode, until: Date.now() + 20000 };
+    clickOrig('run-button');
+  };
+  const runKeepingLayers = () => startRun('add');
+  const saveView = (m) => {
+    if (!kitMap) return;
+    const c = kitMap.getCenter();
+    if (c) m.view = { center: c.toJSON(), zoom: kitMap.getZoom() };
+  };
+  const restoreView = (m) => {
+    if (!kitMap || !m.view) return;
+    kitMap.setCenter(m.view.center);
+    kitMap.setZoom(m.view.zoom);
+  };
+  const showMap = (id) => {
+    const cur = activeMap();
+    if (cur.id === id) return;
+    saveView(cur);
+    MAPS.active = id;
+    const m = activeMap();
+    restoreView(m);
+    if (m.runs.length) startRun('render');
+    else clickOrig('reset-button'); // an empty map: clear map, inspector and console
+    syncStackChip();
+  };
+  const scriptName = (label) => label.replace(/\.js$/i, '');
+  // Run: asks first when the map shows another script's layers (add, replace or new map)
+  const requestRun = (anchor) => {
+    const m = activeMap();
+    const { key, label } = runKey();
+    const others = m.runs.filter((r) => r.key !== key);
+    if (!others.length) { startRun('replace'); return; }
+    openRunPrompt(anchor, m, others, label);
+  };
+  const runInNewMap = (label) => {
+    saveView(activeMap());
+    const m = newMap(scriptName(label));
+    MAPS.active = m.id;
+    startRun('replace');
+  };
+  const openRunPrompt = (anchor, m, others, label) => {
+    if (menuEl) { closeMenu(); return; }
+    const box = document.createElement('div');
+    box.className = 'cur-menu cur-run-prompt';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-label', `Run ${label}`);
+    const h = document.createElement('p');
+    h.className = 'cur-rp-title';
+    h.textContent = `Run ${label}`;
+    const note = document.createElement('p');
+    note.className = 'cur-rp-note';
+    const strong = document.createElement('span');
+    strong.textContent = m.name;
+    note.append(strong, ` shows layers from ${others.map((r) => r.label).join(', ')}.`);
+    box.append(h, note);
+    const opts = [
+      { icon: 'layers-plus', title: `Add to ${m.name}`, text: 'Keep its layers and add these on top.', key: '↵', run: () => startRun('add') },
+      { icon: 'rotate-ccw', title: `Replace layers in ${m.name}`, text: 'Clear the map, then add these.', key: 'R', run: () => startRun('replace') },
+      { icon: 'map-plus', title: 'New map', text: `Open these in a new map; ${m.name} stays as it is.`, key: 'N', run: () => runInNewMap(label) },
+    ];
+    const buttons = opts.map((o) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cur-rp-option';
+      b.style.setProperty('--i', `var(--cur-icon-${o.icon})`);
+      const t = document.createElement('span');
+      t.className = 'cur-rp-text';
+      const t1 = document.createElement('span');
+      t1.textContent = o.title;
+      const t2 = document.createElement('span');
+      t2.textContent = o.text;
+      t.append(t1, t2);
+      const k = document.createElement('kbd');
+      k.textContent = o.key;
+      b.append(t, k);
+      b.addEventListener('click', (e) => { e.stopPropagation(); closeMenu(); o.run(); });
+      box.appendChild(b);
+      return b;
+    });
+    const foot = document.createElement('p');
+    foot.className = 'cur-rp-foot';
+    foot.textContent = `Shift-click Run or ${KEEP_HINT} adds without asking.`;
+    box.appendChild(foot);
+    box.addEventListener('keydown', (e) => {
+      const i = buttons.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        buttons[(i + (e.key === 'ArrowDown' ? 1 : buttons.length - 1)) % buttons.length].focus();
+      } else if (/^[rn]$/i.test(e.key) && !e.metaKey && !e.ctrlKey) {
+        e.preventDefault();
+        buttons[e.key.toLowerCase() === 'r' ? 1 : 2].click();
+      }
+    });
+    menuEl = box;
+    document.body.appendChild(box);
+    const r = anchor.getBoundingClientRect();
+    box.style.top = `${Math.round(r.bottom + 6)}px`;
+    box.style.left = `${Math.round(Math.max(8, Math.min(r.right - box.offsetWidth, window.innerWidth - box.offsetWidth - 8)))}px`;
+    buttons[0].focus();
+  };
+  // Maps button (map kit): the maps by name; pick one to show it, rename or close on hover
+  const openMapsMenu = (anchor) => {
+    if (menuEl) { const was = anchor.getAttribute('aria-expanded') === 'true'; closeMenu(); if (was) return; }
+    const cur = activeMap();
+    const box = document.createElement('div');
+    box.className = 'cur-menu cur-maps-menu';
+    box.setAttribute('role', 'menu');
+    box.setAttribute('aria-label', 'Maps');
+    const head = document.createElement('div');
+    head.className = 'cur-menu-header';
+    head.textContent = 'Maps';
+    box.appendChild(head);
+    for (const m of MAPS.list) {
+      const row = document.createElement('div');
+      row.className = 'cur-map-row';
+      row.setAttribute('role', 'menuitemradio');
+      row.setAttribute('aria-checked', String(m.id === cur.id));
+      row.tabIndex = 0;
+      const text = document.createElement('span');
+      text.className = 'cur-map-text';
+      const name = document.createElement('span');
+      name.className = 'cur-map-name';
+      name.textContent = m.name;
+      const meta = document.createElement('span');
+      meta.className = 'cur-map-meta';
+      meta.textContent = m.runs.length ? m.runs.map((r) => r.label).join(', ') : 'Empty';
+      text.append(name, meta);
+      row.appendChild(text);
+      const act = (icon, title, run) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.title = title;
+        b.setAttribute('aria-label', title);
+        b.style.setProperty('--i', `var(--cur-icon-${icon})`);
+        b.addEventListener('click', (e) => { e.stopPropagation(); run(); });
+        row.appendChild(b);
+      };
+      act('pencil', `Rename ${m.name}`, () => {
+        const input = document.createElement('input');
+        input.className = 'cur-map-rename';
+        input.value = m.name;
+        input.setAttribute('aria-label', 'Map name');
+        name.replaceWith(input);
+        input.focus();
+        input.select();
+        const done = (save) => {
+          if (save && input.value.trim()) m.name = input.value.trim();
+          closeMenu();
+          syncStackChip();
+        };
+        input.addEventListener('keydown', (e) => {
+          e.stopPropagation();
+          if (e.key === 'Enter') done(true);
+          if (e.key === 'Escape') done(false);
+        });
+        input.addEventListener('click', (e) => e.stopPropagation());
+        input.addEventListener('blur', () => done(true));
+      });
+      if (MAPS.list.length > 1) {
+        act('trash', `Close ${m.name}`, () => {
+          const wasActive = m.id === activeMap().id;
+          MAPS.list = MAPS.list.filter((x) => x !== m);
+          closeMenu();
+          if (wasActive) { MAPS.active = 0; showMapForce(activeMap()); } else syncStackChip();
+        });
+      }
+      const pick = () => { closeMenu(); showMap(m.id); };
+      row.addEventListener('click', pick);
+      row.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+      box.appendChild(row);
+    }
+    const sep = document.createElement('div');
+    sep.className = 'cur-menu-sep';
+    box.appendChild(sep);
+    const add = document.createElement('button');
+    add.type = 'button';
+    add.className = 'cur-menu-item cur-map-new';
+    add.textContent = 'New map';
+    add.addEventListener('click', (e) => { e.stopPropagation(); closeMenu(); const m = newMap(); showMap(m.id); });
+    box.appendChild(add);
+    menuEl = box;
+    document.body.appendChild(box);
+    const r = anchor.getBoundingClientRect();
+    box.style.right = `${Math.round(window.innerWidth - r.left + 8)}px`;
+    box.style.bottom = `${Math.max(6, Math.round(window.innerHeight - r.bottom))}px`;
+    anchor.setAttribute('aria-expanded', 'true');
+  };
+  // after closing the active map: show whichever map is now active
+  const showMapForce = (m) => {
+    restoreView(m);
+    if (m.runs.length) startRun('render');
+    else clickOrig('reset-button');
+    syncStackChip();
+  };
+  // Layers card: the map's name while there are several maps, else "2 scripts" while layers of
+  // more than one script are on the map
+  const syncStackChip = () => {
+    const m = activeMap();
+    const n = m.runs.length;
+    const text = MAPS.list.length > 1 ? m.name : (n > 1 ? `${n} scripts` : '');
+    for (const title of document.querySelectorAll('.gm-style .map-control-list.layer-list .title')) {
+      let chip = title.querySelector(':scope > .cur-layers-stack');
+      if (!text) { if (chip) chip.remove(); continue; }
+      if (!chip) {
+        chip = document.createElement('span');
+        chip.className = 'cur-layers-stack';
+        title.insertBefore(chip, title.querySelector(':scope > .cur-layers-toggle'));
+      }
+      if (chip.textContent !== text) chip.textContent = text;
+      chip.title = n ? `${m.name}: ${m.runs.map((r) => r.label).join(', ')}` : `${m.name} is empty`;
+    }
+  };
+
   const start = () => {
     hookMaps();
+    setInterval(hookRunCapture, 1000);
     setInterval(syncGeoBadges, 400);
     adopt(document, pageSheet);
     sweep(document);
@@ -3480,7 +3896,13 @@
     activeId = t.id;
     const ed = aceEditor();
     if (ed && t.text != null && (t.dirty || t.kind === 'new') && ed.getValue() !== t.text) ed.setValue(t.text, -1);
+    redrawMapAfterSwitch();
     return true;
+  };
+  // GEE clears the map when it opens a script; the map on show belongs to the Maps list, not to the
+  // tab, so its scripts are drawn again (silently)
+  const redrawMapAfterSwitch = () => {
+    if (activeMap().runs.length) setTimeout(() => startRun('render'), 600);
   };
 
   const activate = (id) => withBusy(async () => {
@@ -3493,7 +3915,7 @@
   const newTab = () => withBusy(async () => {
     stashActive();
     const t = { id: newId(), kind: 'new', names: null, label: NEW_LABEL, dirty: false, text: '' };
-    if (await clearScript()) { tabs.push(t); activeId = t.id; }
+    if (await clearScript()) { tabs.push(t); activeId = t.id; redrawMapAfterSwitch(); }
   });
 
   const closeTab = async (id) => {
@@ -3648,11 +4070,13 @@
     const btn = sm && sm.shadowRoot && sm.shadowRoot.querySelector('.settings-menu-button');
     if (btn) btn.click();
   };
+  const KEEP_HINT = /Mac/i.test(navigator.platform || navigator.userAgent) ? '⇧⌘↵' : 'Ctrl+Shift+Enter';
   const MENU = () => [
     { label: 'Save', icon: 'save', hint: shortcutOf('save-button'), run: () => clickOrig('save-button'), disabled: () => origDisabled('save-button') },
     { label: 'Save as…', run: () => pickFrom('save-button', /^Save as/i) },
     { label: 'Save with a description…', run: () => pickFrom('save-button', /^Save with a description/i) },
     '-',
+    { label: 'Run and keep layers', icon: 'layers', hint: KEEP_HINT, run: runKeepingLayers },
     { label: 'Run with profiler', icon: 'play', run: () => pickFrom('run-button', /^Run with profiler/i) },
     { label: 'Get link', icon: 'link', sub: [
       { label: 'Get link (shareable snapshot)', run: () => clickOrig('link-button') },
@@ -3751,10 +4175,19 @@
     const run = document.createElement('button');
     run.type = 'button';
     run.id = 'cur-run';
-    run.title = (origButton('run-button') || {}).title || 'Run script';
+    run.title = `${(origButton('run-button') || {}).title || 'Run script'}\nShift-click or ${KEEP_HINT}: run and keep the map's layers`;
     run.setAttribute('aria-label', 'Run');
     run.innerHTML = '<span class="cur-run-label">Running</span>';
-    run.addEventListener('click', () => clickOrig('run-button'));
+    run.addEventListener('click', (e) => { e.stopPropagation(); if (e.shiftKey) runKeepingLayers(); else requestRun(run); });
+    // Ctrl/⌘+Enter runs through requestRun (it may ask first); with Shift it adds to the map
+    // without asking. GEE binds Ctrl+Enter itself, so the capture phase takes it first.
+    window.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || e.altKey || !(e.ctrlKey || e.metaKey)) return;
+      if (menuEl && menuEl.classList.contains('cur-run-prompt')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.shiftKey) runKeepingLayers(); else requestRun(run);
+    }, true);
     const more = document.createElement('button');
     more.type = 'button';
     more.id = 'cur-more';
@@ -3767,7 +4200,7 @@
     header.appendChild(bar);
     document.documentElement.classList.add('cur-toolbar');
     document.addEventListener('mousedown', (e) => {
-      if (menuEl && !menuEl.contains(e.target) && !(e.target.closest && e.target.closest('#cur-more, .cur-rail-account, .cur-rail-orbit, .cur-basemap button, .cur-side-head button'))) closeMenu();
+      if (menuEl && !menuEl.contains(e.target) && !(e.target.closest && e.target.closest('#cur-more, #cur-run, .cur-rail-account, .cur-rail-orbit, .cur-basemap button, .cur-side-head button'))) closeMenu();
     }, true);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); }, true);
     window.addEventListener('resize', closeMenu);
