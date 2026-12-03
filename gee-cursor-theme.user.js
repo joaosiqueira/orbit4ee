@@ -1501,6 +1501,112 @@
   }
   .visualization-popup .modal-dialog-buttons button:first-child { margin-right: auto !important; }
 
+  /* "Configure geometry import" dialog: same look as the layer visualization editor.
+     The Closure HSV picker keeps its sizes (its handles are positioned from them by JS);
+     only its surfaces and handles are restyled. */
+  .modal-dialog.geometry-record-config-dialog {
+    width: auto !important; padding: 0 !important; border-radius: 12px !important;
+    background: rgba(28, 28, 28, .96) !important; backdrop-filter: blur(14px) saturate(1.2);
+    border: 1px solid rgba(255, 255, 255, .09) !important; box-shadow: 0 16px 40px rgba(0, 0, 0, .5) !important;
+    font-family: var(--cur-font-ui) !important;
+  }
+  .geometry-record-config-dialog .modal-dialog-title {
+    display: flex; align-items: center; height: auto !important; padding: 14px 12px 4px 18px !important; cursor: move;
+    font: 600 14px var(--cur-font-ui) !important; color: var(--cur-fg-strong) !important; letter-spacing: -.01em;
+  }
+  .modal-dialog.geometry-record-config-dialog .modal-dialog-title { height: auto !important; margin: 0 !important; }
+  .geometry-record-config-dialog .modal-dialog-title-text { flex: 1; }
+  .geometry-record-config-dialog .modal-dialog-title-close {
+    position: static !important; width: 26px !important; height: 26px !important; border-radius: 6px; cursor: pointer;
+    filter: none !important; background: none !important; display: grid; place-items: center; color: var(--cur-fg-muted);
+  }
+  .modal-dialog.geometry-record-config-dialog .modal-dialog-title-close {
+    width: 26px !important; height: 26px !important; padding: 0 !important; margin: 0 !important; box-sizing: border-box; flex: none;
+  }
+  .geometry-record-config-dialog .modal-dialog-title-close::after { display: none !important; }
+  .geometry-record-config-dialog .modal-dialog-title-close::before { content: ''; width: 15px; height: 15px; background: currentColor; ${maskCss('x', '15px')} }
+  .geometry-record-config-dialog .modal-dialog-title-close:hover { background: var(--cur-bg-hover) !important; color: var(--cur-fg-strong); }
+  .geometry-record-config-dialog .modal-dialog-content { padding: 10px 18px 6px !important; }
+  .geometry-record-config-dialog .geometry-record-config {
+    display: grid; grid-template-columns: 220px 182px; grid-template-rows: auto auto 1fr; gap: 14px 22px; align-items: start;
+  }
+  .geometry-record-config-dialog section { margin: 0 !important; padding: 0 !important; float: none !important; width: auto !important; min-width: 0; }
+  .geometry-record-config-dialog section.name { grid-column: 1; grid-row: 1; }
+  .geometry-record-config-dialog section.format { grid-column: 1; grid-row: 2; }
+  .geometry-record-config-dialog section.properties { grid-column: 1; grid-row: 3; }
+  .geometry-record-config-dialog section.color { grid-column: 2; grid-row: 1 / span 3; }
+  .geometry-record-config-dialog .form-header {
+    display: block; margin: 0 0 7px !important; padding: 0 !important;
+    font: 500 11px var(--cur-font-ui) !important; text-transform: uppercase; letter-spacing: .05em; color: var(--cur-fg-muted) !important;
+  }
+  .geometry-record-config-dialog section.name input, .geometry-record-config-dialog .goog-hsv-palette-sm-input {
+    box-sizing: border-box; height: 30px !important; width: 100% !important; margin: 0 !important; padding: 0 10px !important;
+    background: #161616 !important; border: 1px solid #3a3a3a !important; border-radius: 7px !important; box-shadow: none !important; outline: none;
+    font: 400 13px var(--cur-font-ui) !important; color: var(--cur-fg-strong) !important;
+  }
+  .geometry-record-config-dialog .goog-hsv-palette-sm-input { width: 90px !important; padding: 0 8px !important; font: 400 12.5px var(--cur-font-code) !important; }
+  .geometry-record-config-dialog section.name input:hover, .geometry-record-config-dialog .goog-hsv-palette-sm-input:hover { border-color: #4a4a4a !important; }
+  .geometry-record-config-dialog section.name input:focus, .geometry-record-config-dialog .goog-hsv-palette-sm-input:focus {
+    border-color: var(--cur-accent) !important; box-shadow: 0 0 0 3px var(--cur-accent-soft) !important;
+  }
+  .geometry-record-config-dialog .goog-flat-menu-button {
+    position: relative; box-sizing: border-box; height: 30px !important; width: 100% !important; margin: 0 !important; padding: 0 28px 0 10px !important;
+    display: flex !important; align-items: center; border-radius: 7px !important; text-align: left !important;
+    background: #262626 !important; border: 1px solid #3a3a3a !important; box-shadow: none !important;
+  }
+  .geometry-record-config-dialog .goog-flat-menu-button:hover { background: #2e2e2e !important; border-color: #4a4a4a !important; }
+  .geometry-record-config-dialog .goog-flat-menu-button-open { border-color: var(--cur-accent) !important; }
+  .geometry-record-config-dialog .goog-flat-menu-button-caption {
+    position: static !important; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+    font: 400 13px var(--cur-font-ui) !important; color: var(--cur-fg-strong) !important; text-align: left !important;
+  }
+  .geometry-record-config-dialog .goog-flat-menu-button-dropdown {
+    position: absolute !important; right: 8px !important; top: 50% !important; left: auto !important; margin-top: -7px !important;
+    width: 14px !important; height: 14px !important; border: 0 !important; background: var(--cur-fg-muted) !important; ${maskCss('chevron-down', '14px')}
+  }
+  .geometry-record-config-dialog .property-list-container { color: var(--cur-fg-subtle); font: 400 12.5px var(--cur-font-ui); }
+  /* HSV picker */
+  .geometry-record-config-dialog .goog-hsv-palette-sm { position: relative; width: 182px !important; height: 185px !important; margin: -10px 0 0 -10px; }
+  .geometry-record-config-dialog .goog-hsv-palette-sm-swatch {
+    border: 0 !important; border-radius: 7px !important; box-sizing: border-box; height: 30px !important;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14);
+  }
+  .geometry-record-config-dialog .goog-hsv-palette-sm-hs-backdrop, .geometry-record-config-dialog .goog-hsv-palette-sm-hs-image {
+    border: 0 !important; border-radius: 8px !important;
+  }
+  .geometry-record-config-dialog .goog-hsv-palette-sm-hs-backdrop { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
+  .geometry-record-config-dialog .goog-hsv-palette-sm-v-image { border: 0 !important; border-radius: 6px !important; }
+  .geometry-record-config-dialog .goog-hsv-palette-sm-hs-handle {
+    background: none !important; box-sizing: border-box; border: 2px solid #fff; border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .45), 0 1px 4px rgba(0, 0, 0, .5); cursor: grab;
+  }
+  .geometry-record-config-dialog .goog-hsv-palette-sm-v-handle { background: none !important; cursor: grab; }
+  .geometry-record-config-dialog .goog-hsv-palette-sm-v-handle::before {
+    content: ''; position: absolute; left: 4px; right: 4px; top: 3px; height: 5px; border-radius: 3px;
+    background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .45), 0 1px 3px rgba(0, 0, 0, .5);
+  }
+  /* footer: delete on the left, Cancel / OK on the right */
+  .geometry-record-config-dialog .modal-dialog-buttons {
+    display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 14px 18px !important; margin-top: 8px;
+    float: none !important; width: auto !important; clear: both; border-top: 1px solid var(--cur-border); background: transparent !important;
+  }
+  .geometry-record-config-dialog .modal-dialog-buttons button {
+    height: 30px !important; margin: 0 !important; padding: 0 16px !important; min-width: 0 !important;
+    font: 500 13px var(--cur-font-ui) !important; border-radius: 7px !important;
+  }
+  .geometry-record-config-dialog .modal-dialog-buttons button[name="ok"] { order: 3; }
+  .geometry-record-config-dialog .modal-dialog-buttons button[name="cancel"] { order: 2; }
+  .geometry-record-config-dialog .modal-dialog-buttons .jfk-button {
+    order: 1; margin: 0 auto 0 0 !important; width: 30px !important; height: 30px !important; min-width: 0 !important; padding: 0 !important;
+    display: grid; place-items: center; border-radius: 7px !important; background: transparent !important; border: 1px solid #3a3a3a !important;
+    color: var(--cur-fg-muted); cursor: pointer;
+  }
+  .geometry-record-config-dialog .modal-dialog-buttons .jfk-button img { display: none !important; }
+  .geometry-record-config-dialog .modal-dialog-buttons .jfk-button::before { content: ''; width: 15px; height: 15px; background: currentColor; ${maskCss('trash', '15px')} }
+  .geometry-record-config-dialog .modal-dialog-buttons .jfk-button:hover {
+    color: var(--cur-error); border-color: color-mix(in srgb, var(--cur-error) 50%, transparent) !important; background: var(--cur-error-soft) !important;
+  }
+
   /* colour picker opened from a palette swatch: GEE gives it z-index 15, below the dialog (20) */
   .jfk-bubble.ee-colorpicker {
     z-index: 40 !important; border-radius: 10px !important; padding: 12px !important;
