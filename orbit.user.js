@@ -206,85 +206,86 @@
   // ---------------------------------------------------------------------------
   // Palette (Cursor Dark–inspired)
   // ---------------------------------------------------------------------------
-  // Orbit Light: bone surfaces in warm greys (never pure white). Only the values change;
+  // Orbit Light: neutral Apple-like greys, cool and never yellow (#f5f5f7 chrome, a #fbfbfd editor,
+  // white menus and cards on soft shadows), with a burnt-orange accent. Only the values change;
   // html[cur-theme="light"] overrides PALETTE and the grey scales of GEE_VARS.
   const PALETTE_LIGHT = `
-    --cur-bg:            #f4f1ea;
-    --cur-bg-side:       #ece8df;
-    --cur-bg-elev:       #faf8f3;
-    --cur-bg-hover:      #e4dfd4;
-    --cur-bg-active:     #dad4c7;
-    --cur-border:        #ddd8cd;
-    --cur-border-strong: #cdc6b8;
-    --cur-fg:            #2e2b26;
-    --cur-fg-strong:     #1a1815;
-    --cur-fg-muted:      #6a655b;
-    --cur-fg-subtle:     #a39d90;
-    --cur-accent:        #a84d14;  /* burnt orange: 5.6:1 under white, 5.0:1 on the editor */
+    --cur-bg:            #fbfbfd;
+    --cur-bg-side:       #f5f5f7;
+    --cur-bg-elev:       #ffffff;
+    --cur-bg-hover:      #ebebef;
+    --cur-bg-active:     #e3e3e8;
+    --cur-border:        #e5e5ea;
+    --cur-border-strong: #d2d2d7;
+    --cur-fg:            #1d1d1f;
+    --cur-fg-strong:     #0b0b0c;
+    --cur-fg-muted:      #68686d;
+    --cur-fg-subtle:     #aeaeb2;
+    --cur-accent:        #a84d14;  /* burnt orange: 5.6:1 under white, 5.4:1 on the editor */
     --cur-accent-hover:  #933f0c;
     --cur-accent-strong: #a84d14;
     --cur-accent-strong-hover: #933f0c;
     --cur-danger-strong: #c0322e;
-    --cur-accent-soft:   rgba(168, 77, 20, .12);
-    --cur-selection:     rgba(168, 77, 20, .16);
+    --cur-accent-soft:   rgba(168, 77, 20, .10);
+    --cur-selection:     rgba(168, 77, 20, .14);
     --cur-error:         #c0322e;
-    --cur-error-soft:    rgba(192, 50, 46, .08);
+    --cur-error-soft:    rgba(192, 50, 46, .07);
     --cur-warning:       #8f6400;
     --cur-warning-soft:  rgba(143, 100, 0, .08);
     --cur-success:       #0f7d68;
-    --cur-dialog-bg:     rgba(250, 248, 243, .97);
-    --cur-field-bg:      #faf8f3;
-    --cur-field-border:  #d3ccbf;
-    --cur-field-border-hover: #bdb5a6;
-    --cur-ov-04:         rgba(60, 48, 28, .04);
-    --cur-ov-06:         rgba(60, 48, 28, .06);
-    --cur-ov-08:         rgba(60, 48, 28, .08);
-    --cur-ov-12:         rgba(60, 48, 28, .12);
-    --cur-ov-18:         rgba(60, 48, 28, .18);
-    --cur-hairline:      rgba(60, 48, 28, .12);
-    --cur-bracket:       #b3ac9f;
-    --cur-active-line:   #ebe7de;
-    --cur-indent:        #e2ddd2;
-    --cur-indent-active: #c4bdaf;
-    --cur-invisible:     #cfc8ba;
-    --cur-tree-guide:    #e2ddd2;
-    --cur-tree-guide-hover: #cdc6b8;
+    --cur-dialog-bg:     rgba(255, 255, 255, .92);
+    --cur-field-bg:      #ffffff;
+    --cur-field-border:  #d2d2d7;
+    --cur-field-border-hover: #b8b8bf;
+    --cur-ov-04:         rgba(0, 0, 0, .035);
+    --cur-ov-06:         rgba(0, 0, 0, .05);
+    --cur-ov-08:         rgba(0, 0, 0, .07);
+    --cur-ov-12:         rgba(0, 0, 0, .10);
+    --cur-ov-18:         rgba(0, 0, 0, .16);
+    --cur-hairline:      rgba(0, 0, 0, .10);
+    --cur-bracket:       #c7c7cc;
+    --cur-active-line:   #f2f2f5;
+    --cur-indent:        #ececf0;
+    --cur-indent-active: #c7c7cc;
+    --cur-invisible:     #d1d1d6;
+    --cur-tree-guide:    #e8e8ed;
+    --cur-tree-guide-hover: #d2d2d7;
     --cur-js-icon:       #9a8f12;
     --cur-syn-param:     #8a5a00;
-    --cur-scrim:         .22;
-    --cur-thumb:         #faf8f3;
-    --cur-tooltip-bg:    #2e2b26;
-    --cur-shadow:        0 8px 24px rgba(60, 48, 28, .16);
-    --cur-shadow-lg:     0 24px 64px rgba(60, 48, 28, .20);
-    --cur-shadow-panel:  0 10px 30px rgba(60, 48, 28, .14);
-    --cur-scrollbar:     rgba(60, 48, 28, .22);
-    --cur-scrollbar-hover: rgba(60, 48, 28, .38);
+    --cur-thumb:         #ffffff;
+    --cur-tooltip-bg:    #1d1d1f;
+    --cur-scrim:         .2;
+    --cur-shadow:        0 8px 24px rgba(0, 0, 0, .12), 0 0 0 .5px rgba(0, 0, 0, .06);
+    --cur-shadow-lg:     0 24px 64px rgba(0, 0, 0, .18);
+    --cur-shadow-panel:  0 10px 30px rgba(0, 0, 0, .10);
+    --cur-scrollbar:     rgba(0, 0, 0, .2);
+    --cur-scrollbar-hover: rgba(0, 0, 0, .35);
 
-    --google-material-grey-50:  #efebe3;
-    --google-material-grey-100: #e8e3d9;
-    --google-material-grey-200: #e4dfd4;
-    --google-material-grey-300: #dad4c7;
-    --google-material-grey-500: #a39d90;
-    --google-material-grey-600: #6a655b;
-    --google-material-grey-700: #575248;
-    --google-material-grey-800: #403c35;
-    --google-material-grey-900: #2e2b26;
-    --google-grey-100: #e8e3d9;
-    --google-grey-300: #dad4c7;
-    --google-grey-500: #a39d90;
-    --google-grey-700: #575248;
-    --google-grey-800: #403c35;
-    --google-grey-900: #2e2b26;
-    --paper-grey-50:  #efebe3;
-    --paper-grey-100: #e8e3d9;
-    --paper-grey-200: #e4dfd4;
-    --paper-grey-300: #dad4c7;
-    --paper-grey-400: #cdc6b8;
-    --paper-grey-500: #a39d90;
-    --paper-grey-600: #6a655b;
-    --paper-grey-700: #575248;
-    --paper-grey-800: #403c35;
-    --paper-grey-900: #2e2b26;
+    --google-material-grey-50:  #f5f5f7;
+    --google-material-grey-100: #ebebef;
+    --google-material-grey-200: #e3e3e8;
+    --google-material-grey-300: #d2d2d7;
+    --google-material-grey-500: #aeaeb2;
+    --google-material-grey-600: #68686d;
+    --google-material-grey-700: #48484a;
+    --google-material-grey-800: #3a3a3c;
+    --google-material-grey-900: #1d1d1f;
+    --google-grey-100: #ebebef;
+    --google-grey-300: #d2d2d7;
+    --google-grey-500: #aeaeb2;
+    --google-grey-700: #48484a;
+    --google-grey-800: #3a3a3c;
+    --google-grey-900: #1d1d1f;
+    --paper-grey-50:  #f5f5f7;
+    --paper-grey-100: #ebebef;
+    --paper-grey-200: #e3e3e8;
+    --paper-grey-300: #d2d2d7;
+    --paper-grey-400: #c7c7cc;
+    --paper-grey-500: #aeaeb2;
+    --paper-grey-600: #68686d;
+    --paper-grey-700: #48484a;
+    --paper-grey-800: #3a3a3c;
+    --paper-grey-900: #1d1d1f;
     --google-material-green-100: rgba(15, 125, 104, .12);
     --google-green-100: rgba(15, 125, 104, .08);
     --google-material-yellow-100: rgba(143, 100, 0, .14);
@@ -559,8 +560,8 @@
     dracula:  { label: 'Dracula',     colors: ['#ff79c6', '#f1fa8c', '#bd93f9', '#7785b0', '#50fa7b', '#8be9fd', '#bd93f9', '#ffb86c', '#f8f8f2', '#f8f8f2'] },
     monokai:  { label: 'Monokai',     colors: ['#f9327a', '#e6db74', '#ae81ff', '#8c8770', '#a6e22e', '#66d9ef', '#ae81ff', '#fd971f', '#f8f8f2', '#f8f8f2'] },
     nord:     { label: 'Nord',        colors: ['#81a1c1', '#a3be8c', '#b48ead', '#7a86a0', '#88c0d0', '#8fbcbb', '#81a1c1', '#d08770', '#d8dee9', '#eceff4'] },
-    // Orbit Light schemes (for bone surfaces)
-    orbitlight: { light: true, label: 'Orbit Light',     colors: ['#0e7466', '#ad3479', '#955b00', '#6a655b', '#1c68b9', '#8a3f99', '#0d7372', '#5b55c2', '#2e2b26', '#5c574e'] },
+    // light schemes (Orbit Light and Orbit Classic)
+    orbitlight: { light: true, label: 'Orbit Light',     colors: ['#0e7466', '#ad3479', '#955b00', '#68686d', '#1c68b9', '#8a3f99', '#0d7372', '#5b55c2', '#1d1d1f', '#5a5a5f'] },
     githublight: { light: true, label: 'GitHub Light',   colors: ['#c8212d', '#0a3069', '#0550ae', '#616972', '#7a45dd', '#953800', '#0550ae', '#116329', '#1f2328', '#1f2328'] },
     onelight:   { light: true, label: 'One Light',       colors: ['#a626a4', '#397338', '#8b5f01', '#67686d', '#175bef', '#895e01', '#016f9e', '#c62b1d', '#383a42', '#383a42'] },
     solarized:  { light: true, label: 'Solarized Light', colors: ['#5f6e00', '#1e726c', '#be2a72', '#5b6a6c', '#1d6ca2', '#826200', '#b44214', '#585ebc', '#566b72', '#586b72'] },
@@ -601,7 +602,7 @@
 
   const PAGE_CSS = `
   :root, html { ${PALETTE} ${GEE_VARS} ${ICON_VARS} color-scheme: dark; }
-  html:is([cur-theme="light"], [cur-theme="classic"]) { ${PALETTE_LIGHT} --cur-icon-search-muted: ${svgIcon(ICONS.search).replace(/'black'/g, "'%236a655b'")}; color-scheme: light; }
+  html:is([cur-theme="light"], [cur-theme="classic"]) { ${PALETTE_LIGHT} --cur-icon-search-muted: ${svgIcon(ICONS.search).replace(/'black'/g, "'%2368686d'")}; color-scheme: light; }
   html[cur-theme="classic"] { ${PALETTE_CLASSIC} --cur-icon-search-muted: ${svgIcon(ICONS.search).replace(/'black'/g, "'%23666666'")}; }
   ${IRON_ICON_CSS}
   ${CHEVRON_CSS}
@@ -1525,7 +1526,7 @@
   .map-manager > div { background-color: var(--cur-bg) !important; }
   /* ---------- controls floating on the map: dark glass cards, Lucide icons ---------- */
   html[cur-theme="light"] .ui-root {
-    --cur-glass: rgba(250, 248, 243, .94); --cur-kit-bg: rgba(250, 248, 243, .97); --cur-glass-shadow: 0 2px 8px rgba(60, 48, 28, .16);
+    --cur-glass: rgba(255, 255, 255, .80); --cur-kit-bg: rgba(255, 255, 255, .88); --cur-glass-shadow: 0 2px 10px rgba(0, 0, 0, .12), 0 0 0 .5px rgba(0, 0, 0, .06);
   }
   html[cur-theme="classic"] .ui-root {
     --cur-glass: rgba(255, 255, 255, .96); --cur-kit-bg: rgba(255, 255, 255, .98); --cur-glass-shadow: 0 1px 4px rgba(0, 0, 0, .2);
@@ -2765,26 +2766,26 @@
     { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#0e1820' }] },
     { featureType: 'water', elementType: 'labels.text.fill', stylers: [{ color: '#4b6878' }] },
   ];
-  // Light: the same map in Orbit Light's bone greys (Orbit Light's default)
+  // Orbit Light: the map in the theme's neutral greys, Apple-Maps-like (Orbit Light's default)
   const LIGHT_STYLE = [
-    { elementType: 'geometry', stylers: [{ color: '#ece8df' }] },
+    { elementType: 'geometry', stylers: [{ color: '#f2f2f4' }] },
     { elementType: 'labels.icon', stylers: [{ visibility: 'off' }] },
-    { elementType: 'labels.text.fill', stylers: [{ color: '#6a655b' }] },
-    { elementType: 'labels.text.stroke', stylers: [{ color: '#f4f1ea' }] },
-    { featureType: 'administrative', elementType: 'geometry.stroke', stylers: [{ color: '#cdc6b8' }] },
-    { featureType: 'administrative.country', elementType: 'geometry.stroke', stylers: [{ color: '#a39d90' }] },
+    { elementType: 'labels.text.fill', stylers: [{ color: '#68686d' }] },
+    { elementType: 'labels.text.stroke', stylers: [{ color: '#fbfbfd' }] },
+    { featureType: 'administrative', elementType: 'geometry.stroke', stylers: [{ color: '#d1d1d6' }] },
+    { featureType: 'administrative.country', elementType: 'geometry.stroke', stylers: [{ color: '#aeaeb2' }] },
     { featureType: 'administrative.land_parcel', stylers: [{ visibility: 'off' }] },
-    { featureType: 'administrative.locality', elementType: 'labels.text.fill', stylers: [{ color: '#403c35' }] },
-    { featureType: 'landscape.natural', elementType: 'geometry', stylers: [{ color: '#e7e2d6' }] },
+    { featureType: 'administrative.locality', elementType: 'labels.text.fill', stylers: [{ color: '#3a3a3c' }] },
+    { featureType: 'landscape.natural', elementType: 'geometry', stylers: [{ color: '#eeeff1' }] },
     { featureType: 'poi', stylers: [{ visibility: 'off' }] },
-    { featureType: 'poi.park', elementType: 'geometry', stylers: [{ visibility: 'on' }, { color: '#dfe2d0' }] },
-    { featureType: 'road', elementType: 'geometry.fill', stylers: [{ color: '#faf8f3' }] },
+    { featureType: 'poi.park', elementType: 'geometry', stylers: [{ visibility: 'on' }, { color: '#dcebd6' }] },
+    { featureType: 'road', elementType: 'geometry.fill', stylers: [{ color: '#ffffff' }] },
     { featureType: 'road', elementType: 'geometry.stroke', stylers: [{ visibility: 'off' }] },
-    { featureType: 'road', elementType: 'labels.text.fill', stylers: [{ color: '#8a8478' }] },
-    { featureType: 'road.highway', elementType: 'geometry.fill', stylers: [{ color: '#f0d9c2' }] },
+    { featureType: 'road', elementType: 'labels.text.fill', stylers: [{ color: '#8e8e93' }] },
+    { featureType: 'road.highway', elementType: 'geometry.fill', stylers: [{ color: '#f8dcc4' }] },
     { featureType: 'transit', stylers: [{ visibility: 'off' }] },
-    { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#c5cfcc' }] },
-    { featureType: 'water', elementType: 'labels.text.fill', stylers: [{ color: '#5f7270' }] },
+    { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#c6dcec' }] },
+    { featureType: 'water', elementType: 'labels.text.fill', stylers: [{ color: '#5b7a92' }] },
   ];
   const openBasemapMenu = (map, anchor) => {
     if (menuEl) { const was = anchor.getAttribute('aria-expanded') === 'true'; closeMenu(); if (was) return; }
