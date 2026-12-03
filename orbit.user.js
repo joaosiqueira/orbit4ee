@@ -1168,18 +1168,19 @@
   .map-control-list .layer .summary { color: var(--cur-success) !important; }
   .map-control-list .layer.error { background: var(--cur-error-soft) !important; }
   .map-control-list .layer .name { color: var(--cur-fg); }
-  /* layer checkboxes: GEE shows/hides a sprite <img> inside the box; draw a modern box instead */
+  /* layer checkboxes: GEE shows/hides a sprite <img> inside the box; draw a modern box instead
+     (16px, checked = accent-strong under a white check, unchecked = a field-border outline) */
   .map-control-list .map-control-checkbox-outer-wrapper {
-    width: 14px !important; height: 14px !important; box-sizing: border-box; position: relative;
-    border: 1px solid #5a5a5a !important; border-radius: 4px !important; background: transparent !important;
+    width: 16px !important; height: 16px !important; box-sizing: border-box; position: relative;
+    border: 1px solid var(--cur-field-border) !important; border-radius: var(--cur-radius-sm) !important; background: transparent !important;
   }
   .map-control-list .map-control-checkbox-inner-wrapper { border: 0 !important; background: none !important; }
   .map-control-list .map-control-checkbox-img { opacity: 0 !important; }
   .map-control-list .map-control-checkbox-outer-wrapper:has(img:not([style*="display: none"]):not([style*="display:none"])) {
-    background: var(--cur-accent) !important; border-color: var(--cur-accent) !important;
+    background: var(--cur-accent-strong) !important; border-color: var(--cur-accent-strong) !important;
   }
   .map-control-list .map-control-checkbox-outer-wrapper:has(img:not([style*="display: none"]):not([style*="display:none"]))::after {
-    content: ''; position: absolute; inset: 0; background: #fff; ${maskCss('check', '11px')}
+    content: ''; position: absolute; inset: -1px; background: var(--cur-fg-strong); ${maskCss('check', '12px')}
   }
   .map-control-list .edit-button, .map-control-list .pin-checkbox-icon { filter: invert(.8); }
   .map-control-list .create-button { color: var(--cur-accent) !important; }
@@ -1190,24 +1191,21 @@
   .ui-root {
     --cur-glass: rgba(24, 24, 24, .95);
     --cur-glass-border: rgba(255, 255, 255, .09);
-    --cur-glass-shadow: 0 6px 20px rgba(0, 0, 0, .35);
+    --cur-glass-shadow: 0 2px 8px rgba(0, 0, 0, .35);
     --cur-kit-bg: rgba(26, 26, 26, .97);
     /* one grid for every map control: 38px tiles, 10px from the map edges */
     --cur-tile: 38px;
   }
-  /* Google places the zoom for its own (narrower) size: widen it and shift it onto the 10px edge */
+  /* zoom +/-: one card with a hairline. Google places the zoom for its own (narrower) size:
+     widen it and shift it onto the 10px edge */
   .gm-style .gm-bundled-control .gmnoprint > div {
-    width: var(--cur-tile) !important; height: auto !important; border-radius: 10px !important; box-sizing: border-box;
+    width: var(--cur-tile) !important; height: auto !important; box-sizing: border-box; overflow: hidden;
+    background: var(--cur-kit-bg) !important; backdrop-filter: blur(12px) saturate(1.2);
+    border: 1px solid var(--cur-glass-border); border-radius: 10px !important; box-shadow: var(--cur-glass-shadow) !important;
   }
   .gm-style .gm-bundled-control > .gmnoprint { transform: translate(-13px, -33px); }
   .gm-style .gm-bundled-control button.gm-control-active { width: 36px !important; height: 36px !important; }
-  /* zoom +/- */
-  .gm-style .gm-bundled-control .gmnoprint > div {
-    background: var(--cur-kit-bg) !important; backdrop-filter: blur(12px) saturate(1.2);
-    border: 1px solid var(--cur-glass-border); border-radius: 8px !important; box-shadow: var(--cur-glass-shadow) !important;
-    overflow: hidden;
-  }
-  .gm-style .gm-bundled-control .gmnoprint > div > div { background: var(--cur-glass-border) !important; margin: 0 6px !important; }
+  .gm-style .gm-bundled-control .gmnoprint > div > div { background: var(--cur-border-strong) !important; margin: 0 8px !important; }
   .gm-style button.gm-control-active, .gm-style .gm-fullscreen-control {
     background: transparent !important; color: var(--cur-fg) !important; box-shadow: none !important; place-items: center;
   }
@@ -1215,33 +1213,72 @@
   .gm-style button.gm-control-active:not([style*="display: none"]) { display: grid !important; }
   .gm-style button.gm-control-active > img { display: none !important; }
   .gm-style button.gm-control-active::before {
-    content: ''; width: 16px; height: 16px; background: currentColor; ${maskCss('plus', '16px')}
+    content: ''; width: 18px; height: 18px; background: currentColor; ${maskCss('plus', '18px')}
   }
-  .gm-style .gm-bundled-control button.gm-control-active:last-of-type::before { ${maskCss('minus', '16px')} }
-  .gm-style button.gm-control-active:hover { background: rgba(255, 255, 255, .08) !important; color: var(--cur-fg-strong) !important; }
-  /* fullscreen */
+  .gm-style .gm-bundled-control button.gm-control-active:last-of-type::before { ${maskCss('minus', '18px')} }
+  .gm-style button.gm-control-active:hover { background: var(--cur-bg-hover) !important; color: var(--cur-fg-strong) !important; }
+  /* Google's own full screen (switched off by the map kit; styled in case it shows) */
   .gm-style .gm-fullscreen-control {
     background: var(--cur-kit-bg) !important; backdrop-filter: blur(12px) saturate(1.2);
-    border: 1px solid var(--cur-glass-border) !important; border-radius: 8px !important; box-shadow: var(--cur-glass-shadow) !important;
+    border: 1px solid var(--cur-glass-border) !important; border-radius: 10px !important; box-shadow: var(--cur-glass-shadow) !important;
   }
-  .gm-style button.gm-fullscreen-control::before { ${maskCss('maximize', '15px')} width: 15px; height: 15px; }
+  .gm-style button.gm-fullscreen-control::before { ${maskCss('maximize', '18px')} }
   .gm-style .gm-fullscreen-control:hover { background: var(--cur-bg-hover) !important; }
-  /* map kit, bottom right (placed through the Maps API by initMapKit): base map, full screen, zoom */
+  /* map kit, bottom right (placed through the Maps API by setupMapKit): base map, full screen, zoom */
   .gm-style .cur-basemap { margin: 0 10px 10px 0; display: flex; flex-direction: column; gap: 8px; }
   .gm-style .cur-basemap button {
     all: unset; box-sizing: border-box; width: var(--cur-tile); height: var(--cur-tile); display: grid; place-items: center; cursor: pointer;
     border-radius: 10px; background: var(--cur-kit-bg); border: 1px solid var(--cur-glass-border);
     box-shadow: var(--cur-glass-shadow); color: var(--cur-fg); transition: background .12s, color .12s;
   }
-  .gm-style .cur-basemap button::before { content: ''; width: 16px; height: 16px; background: currentColor; ${maskCss('map', '16px')} }
-  .gm-style .cur-basemap button.cur-kit-fullscreen::before { ${maskCss('maximize', '15px')} }
-  .gm-style .cur-basemap button.cur-kit-fullscreen.is-on::before { ${maskCss('minimize', '15px')} }
-  .gm-style .cur-basemap button:hover, .gm-style .cur-basemap button[aria-expanded="true"] { background: var(--cur-bg-hover); color: var(--cur-fg-strong); }
-  .cur-menu.cur-basemap-menu { min-width: 220px; animation: cur-pop .14s ease-out; }
+  .gm-style .cur-basemap button::before { content: ''; width: 18px; height: 18px; background: currentColor; ${maskCss('map', '18px')} }
+  .gm-style .cur-basemap button.cur-kit-fullscreen::before { ${maskCss('maximize', '18px')} }
+  .gm-style .cur-basemap button.cur-kit-fullscreen.is-on::before { ${maskCss('minimize', '18px')} }
+  .gm-style .cur-basemap button:hover { background: var(--cur-bg-hover); color: var(--cur-fg-strong); }
+  /* pressed: the base map menu is open, or full screen is on */
+  .gm-style .cur-basemap button[aria-expanded="true"], .gm-style .cur-basemap button.cur-kit-fullscreen.is-on {
+    background: var(--cur-bg-active); color: var(--cur-fg-strong);
+  }
+  .gm-style .cur-basemap button:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
+  /* base map menu: 36px rows with a thumbnail, check on the current type */
+  .cur-menu.cur-basemap-menu { min-width: 240px; animation: cur-pop .14s ease-out; }
+  .cur-menu.cur-basemap-menu .cur-menu-item { height: 36px; padding: 0 8px; gap: 10px; }
+  .cur-menu.cur-basemap-menu .cur-menu-item.is-selected::after { width: 16px; height: 16px; ${maskCss('check', '16px')} }
+  /* thumbnails are small drawings of each map type (gradients, no images); the default is a custom type */
+  .cur-bm-thumb {
+    flex: none; width: 36px; height: 24px; border-radius: var(--cur-radius-sm); background-color: #202124; background-repeat: no-repeat;
+    background-image: linear-gradient(170deg, transparent 47%, #8b8b8b 47%, #8b8b8b 52%, transparent 52%);
+  }
+  .cur-bm-thumb[data-type="roadmap"] {
+    background-color: #2f3437;
+    background-image: linear-gradient(164deg, transparent 46%, #6b7177 46%, #6b7177 53%, transparent 53%);
+  }
+  .cur-bm-thumb[data-type="terrain"] {
+    background-color: #3b4636;
+    background-image:
+      linear-gradient(to bottom right, transparent 50%, #56624a 50%), linear-gradient(to bottom left, transparent 50%, #56624a 50%),
+      linear-gradient(to bottom right, transparent 50%, #56624a 50%), linear-gradient(to bottom left, transparent 50%, #56624a 50%);
+    background-size: 10px 12px, 8px 12px, 9px 14px, 10px 14px;
+    background-position: 2px 8px, 12px 8px, 15px 6px, 24px 6px;
+  }
+  .cur-bm-thumb[data-type="satellite"] {
+    background-color: #2c3d2f;
+    background-image:
+      linear-gradient(172deg, transparent 64%, #1f3a47 64%, #1f3a47 78%, transparent 78%),
+      linear-gradient(105deg, #46553a 38%, transparent 38%);
+  }
+  .cur-bm-thumb[data-type="hybrid"] {
+    background-color: #2c3d2f;
+    background-image:
+      linear-gradient(rgba(214, 214, 221, .8), rgba(214, 214, 221, .8)),
+      linear-gradient(105deg, #46553a 38%, transparent 38%);
+    background-size: 20px 5px, auto; background-position: 8px 9px, 0 0;
+  }
   /* drawing, re-laid out (positions and looks only; GEE/Google keep all behaviour):
      vertical tool palette on the left, Geometry Imports right below it, and the drawing
      status as a pill at the top centre of the map */
-  .gm-style .map-control-list.geometry-editor { left: 0 !important; top: 178px !important; }
+  /* below the palette, which is 160px tall (5 tools x 30px + 8px padding + 2px border) */
+  .gm-style .map-control-list.geometry-editor { left: 0 !important; top: 167px !important; }
   .gm-style .drawingmanager-message { left: 50% !important; top: 0 !important; transform: translateX(-50%); }
   /* Geometry Imports collapses to an icon (badge added by syncGeoBadges) and expands on hover */
   .gm-style .map-control-list.geometry-editor:not(:hover) {
@@ -1249,21 +1286,17 @@
   }
   .gm-style .map-control-list.geometry-editor:not(:hover) > .inner { visibility: hidden; }
   .gm-style .map-control-list.geometry-editor:hover .cur-geo-badge { display: none; }
+  /* a kit tile; the icon takes the type and the colour of the geometry being edited (idle: muted shapes) */
   .cur-geo-badge {
     --c: var(--cur-fg-muted);
     position: absolute; left: 0; top: 0; width: 38px; height: 38px; box-sizing: border-box; display: grid; place-items: center;
     border-radius: 10px; background: var(--cur-kit-bg); border: 1px solid var(--cur-glass-border);
-    box-shadow: var(--cur-glass-shadow); pointer-events: none; transition: background .2s, border-color .2s;
+    box-shadow: var(--cur-glass-shadow); pointer-events: none;
   }
   .cur-geo-badge::before {
     content: ''; width: 18px; height: 18px; background: var(--c);
     -webkit-mask: var(--cur-geo-icon, var(--cur-icon-shapes)) center / 18px 18px no-repeat;
     mask: var(--cur-geo-icon, var(--cur-icon-shapes)) center / 18px 18px no-repeat;
-  }
-  .cur-geo-badge.is-active {
-    background: color-mix(in srgb, var(--c) 20%, rgba(26, 26, 26, .97));
-    border-color: color-mix(in srgb, var(--c) 60%, transparent);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 18%, transparent), var(--cur-glass-shadow);
   }
   .cur-geo-badge[data-type="point"] { --cur-geo-icon: var(--cur-icon-map-pin); }
   .cur-geo-badge[data-type="line"] { --cur-geo-icon: var(--cur-icon-spline); }
@@ -1271,19 +1304,15 @@
   .cur-geo-badge[data-type="rectangle"] { --cur-geo-icon: var(--cur-icon-square); }
   /* drawing tools: hand, point, line, polygon, rectangle */
   .ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw):not([style*="display: none"]) {
-    display: flex !important; flex-direction: column; gap: 2px; padding: 3px; border-radius: 10px;
-    background: var(--cur-glass); backdrop-filter: blur(12px) saturate(1.2);
+    display: flex !important; flex-direction: column; align-items: center; width: 38px; padding: 4px 0; box-sizing: border-box;
+    border-radius: 10px; background: var(--cur-glass); backdrop-filter: blur(12px) saturate(1.2);
     border: 1px solid var(--cur-glass-border); box-shadow: var(--cur-glass-shadow);
   }
   .ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw) > div { float: none !important; }
   .ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw) button {
     width: 30px !important; height: 30px !important; padding: 0 !important; border-radius: 6px !important;
-    background: transparent !important; box-shadow: none !important; color: var(--cur-fg-muted) !important;
+    background: transparent !important; box-shadow: none !important; color: var(--cur-fg) !important;
     display: grid !important; place-items: center; transition: background .12s, color .12s;
-  }
-  /* a hairline between "hand" (pan) and the shape tools */
-  .ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw) > div:first-child {
-    padding-bottom: 3px; margin-bottom: 1px; border-bottom: 1px solid var(--cur-glass-border);
   }
   .ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw) button > span { display: none !important; }
   .ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw) button::before {
@@ -1291,121 +1320,154 @@
   }
   ${['hand', 'map-pin', 'spline', 'pentagon', 'square'].map((icon, i) =>
     `.ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw) > div:nth-child(${i + 1}) button::before { ${maskCss(icon, '16px')} }`).join('\n  ')}
-  .ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw) button:hover { color: var(--cur-fg-strong) !important; background: rgba(255, 255, 255, .08) !important; }
+  .ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw) button:hover { color: var(--cur-fg-strong) !important; background: var(--cur-bg-hover) !important; }
+  /* one active tool at a time (pan included): accent icon on the soft accent ground */
   .ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw) button[aria-checked="true"] {
     color: var(--cur-accent) !important; background: var(--cur-accent-soft) !important; box-shadow: none !important;
   }
-  .ui-root .gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw) > div:first-child button[aria-checked="true"] {
-    background: rgba(255, 255, 255, .12) !important; box-shadow: none !important;
+  /* GEE "Layers" and "Geometry Imports" cards: 240px glass, 36px header (icon + overline), 36px rows */
+  .map-control-list.layer-list, .map-control-list.geometry-editor {
+    background: transparent !important; box-shadow: none !important; border: 0 !important;
+    width: 240px !important; min-width: 0 !important;
+    max-width: none !important; /* GEE collapses Geometry Imports to 110px, which cuts its title */
   }
-  /* GEE "Layers" panel */
-  .map-control-list.layer-list {
-    background: transparent !important; box-shadow: none !important; border: 0 !important; margin-right: 10px !important;
-    width: 240px !important; max-width: none !important; min-width: 0 !important;
-  }
-  .map-control-list.layer-list .title { height: 36px !important; line-height: 36px !important; box-sizing: border-box; }
-  .map-control-list.layer-list > .inner {
+  .map-control-list.layer-list { margin-right: 10px !important; }
+  .map-control-list.layer-list > .inner, .map-control-list.geometry-editor > .inner {
     background: var(--cur-glass) !important; backdrop-filter: blur(12px) saturate(1.2);
     border: 1px solid var(--cur-glass-border); border-radius: 10px; box-shadow: var(--cur-glass-shadow) !important; overflow: hidden;
   }
-  .map-control-list.layer-list .title, .map-control-list.layer-list .layers-list { background: transparent !important; }
-  .map-control-list.layer-list .title { font: 500 13px var(--cur-font-ui) !important; color: var(--cur-fg-strong) !important; }
-  .map-control-list.layer-list.expanded .title, .map-control-list.layer-list:hover .title { background: rgba(255, 255, 255, .08) !important; }
-  .map-control-list.layer-list .tile-monitor { border-radius: 6px; }
-  .map-control-list.layer-list .layer { font: 400 13px var(--cur-font-ui); border-radius: 6px; padding-right: 12px !important; box-sizing: border-box; }
-  /* GEE leaves the name at line-height: normal in a 24px flex row, so the text sat above the checkbox */
-  .map-control-list.layer-list .layer .name { line-height: 24px !important; height: 24px; }
-  .map-control-list.layer-list .layer:hover { background: rgba(255, 255, 255, .08) !important; }
-  .map-control-list .opacity-slider .goog-slider-scale { height: 3px !important; border: 0 !important; border-radius: 4px; background: var(--cur-field-border-hover) !important; }
-  .map-control-list .opacity-slider .goog-slider-thumb {
-    width: 10px !important; height: 10px !important; border-radius: 50% !important; background: #fff !important;
-    box-shadow: 0 0 0 2px rgba(34, 141, 242, .4) !important;
-    top: 6.5px !important; /* centred on the 3px track, which GEE puts at top: 10px */
-  }
-  /* GEE "Geometry Imports" panel (shows up while drawing) */
-  .map-control-list.geometry-editor {
-    background: transparent !important; box-shadow: none !important; border: 0 !important; width: 240px !important; min-width: 0;
-    max-width: none !important; /* GEE collapses it to 110px, which cuts "Geometry Imports" */
-  }
-  .map-control-list.geometry-editor > .inner {
-    background: var(--cur-kit-bg) !important; backdrop-filter: blur(12px) saturate(1.2);
-    border: 1px solid var(--cur-glass-border); border-radius: 10px; box-shadow: var(--cur-glass-shadow) !important; overflow: hidden;
-  }
+  .map-control-list.layer-list .title, .map-control-list.layer-list .layers-list,
   .map-control-list.geometry-editor .title, .map-control-list.geometry-editor .layers-list { background: transparent !important; }
-  .map-control-list.geometry-editor .title {
-    height: 36px !important; line-height: 36px !important; box-sizing: border-box;
-    font: 500 13px var(--cur-font-ui) !important; color: var(--cur-fg-strong) !important;
-    border-color: var(--cur-glass-border) !important; white-space: nowrap;
+  .map-control-list.layer-list .title, .map-control-list.geometry-editor .title {
+    height: 36px !important; box-sizing: border-box; padding: 0 11px 0 12px !important; text-align: left !important; white-space: nowrap;
+    font: 600 11px/35px var(--cur-font-ui) !important; letter-spacing: .06em; text-transform: uppercase; color: var(--cur-fg-muted) !important;
+    border: 0 !important; border-bottom: 1px solid var(--cur-border) !important;
   }
-  .map-control-list.geometry-editor:hover .title { background: rgba(255, 255, 255, .08) !important; }
-  .map-control-list.geometry-editor .layers-list { overflow-x: hidden !important; padding: 3px 0; }
-  .map-control-list.geometry-editor .layer { font: 500 13px var(--cur-font-ui); border-radius: 6px; margin: 0 4px; box-sizing: border-box; width: calc(100% - 8px) !important; }
-  .map-control-list.geometry-editor .layer:hover { background: rgba(255, 255, 255, .08) !important; }
-  .map-control-list.geometry-editor .layer.selected { background: var(--cur-accent-soft) !important; }
-  .map-control-list.geometry-editor .layer .name { color: var(--cur-fg-strong) !important; }
-  .map-control-list.geometry-editor .layer .summary {
-    color: var(--cur-fg-muted) !important; font: 400 12px var(--cur-font-ui); margin-left: 6px;
+  .map-control-list.layer-list .title::before, .map-control-list.geometry-editor .title::before {
+    content: ''; display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -3px;
+    background: var(--cur-fg-muted); ${maskCss('layers', '14px')}
   }
-  .map-control-list.geometry-editor .layer { display: flex; align-items: center; gap: 8px; }
-  .map-control-list.geometry-editor .layer .map-control-checkbox { order: 0; }
+  .map-control-list.geometry-editor .title::before { ${maskCss('shapes', '14px')} }
+  /* the Layers card opens on hover (or pinned open): the chevron follows it */
+  .map-control-list.layer-list .title::after {
+    content: ''; float: right; width: 14px; height: 14px; margin-top: 10px;
+    background: var(--cur-fg-muted); ${maskCss('chevron', '14px')} transition: transform .12s ease;
+  }
+  .map-control-list.layer-list.expanded .title::after, .map-control-list.layer-list:hover .title::after { transform: rotate(90deg); }
+  .map-control-list.layer-list:not(.expanded):not(:hover) .title { border-bottom-color: transparent !important; }
+  .map-control-list.layer-list .tile-monitor { border-radius: 6px; }
+  .map-control-list.layer-list .layers-list { padding: 2px 0; }
+  .map-control-list.layer-list .layer {
+    height: 36px !important; align-items: center; font: 400 13px var(--cur-font-ui); padding-right: 12px !important; box-sizing: border-box;
+  }
+  /* GEE leaves the name at line-height: normal in a flex row, so the text sat above the checkbox */
+  .map-control-list.layer-list .layer .name { line-height: 24px !important; height: 24px; }
+  /* a hidden layer (unchecked box) reads muted */
+  .map-control-list.layer-list .layer:has(.map-control-checkbox-img):not(:has(.map-control-checkbox-img:not([style*="display: none"]):not([style*="display:none"]))) .name {
+    color: var(--cur-fg-muted) !important;
+  }
+  .map-control-list.layer-list .layer:hover, .map-control-list.geometry-editor .layer:hover { background: var(--cur-bg-hover) !important; }
+  /* opacity: 56px, 2px track, accent fill up to a 12px white thumb. The fill is drawn by the thumb
+     (a bar to its left, clipped to the slider's width), so it follows the drag with no script. */
+  .map-control-list .opacity-slider { width: 56px !important; flex: none; clip-path: inset(-12px 0); }
+  .map-control-list .opacity-slider .goog-slider-scale {
+    height: 2px !important; border: 0 !important; border-radius: 2px; background: var(--cur-border-strong) !important;
+  }
+  .map-control-list .opacity-slider .goog-slider-thumb {
+    width: 12px !important; height: 12px !important; border: 0 !important; border-radius: 50% !important;
+    background: var(--cur-fg-strong) !important; box-shadow: 0 1px 3px rgba(0, 0, 0, .5) !important;
+    top: 5px !important; /* centred on the 2px track, which GEE puts at top: 10px */
+  }
+  .map-control-list .opacity-slider .goog-slider-thumb::before {
+    content: ''; position: absolute; right: 100%; top: 5px; width: 56px; height: 2px; border-radius: 2px; background: var(--cur-accent);
+  }
+  /* GEE "Geometry Imports" list (the open card): dot, name, description, lock, edit */
+  .map-control-list.geometry-editor .layers-list { overflow-x: hidden !important; padding: 4px 0; }
+  .map-control-list.geometry-editor .layer {
+    display: flex; align-items: center; gap: 8px; height: 36px !important; box-sizing: border-box;
+    margin: 0 4px; padding: 0 6px 0 10px !important; width: calc(100% - 8px) !important;
+    border-radius: 6px; font: 500 13px/18px var(--cur-font-ui);
+  }
+  .map-control-list.geometry-editor .layer.selected, .map-control-list.geometry-editor .layer.selected:hover { background: var(--cur-accent-soft) !important; }
+  /* visibility is toggled from the Geometries panel (eye); the box stays in the DOM for it */
+  .map-control-list.geometry-editor .layer .map-control-checkbox { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
   .map-control-list.geometry-editor .layer .swatch { order: 1; }
   .map-control-list.geometry-editor .layer .description {
-    order: 2; flex: 1; min-width: 0; display: flex; align-items: baseline; line-height: 28px !important; margin: 0 !important; padding: 0 !important;
+    order: 2; flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; line-height: 18px !important; margin: 0 !important; padding: 0 !important;
   }
-  .map-control-list.geometry-editor .layer .edit-button { order: 3; }
-  .map-control-list.geometry-editor .layer .lock-button { order: 4; }
+  .map-control-list.geometry-editor .layer .lock-button { order: 3; }
+  .map-control-list.geometry-editor .layer .edit-button { order: 4; }
+  .map-control-list.geometry-editor .layer .name { color: var(--cur-fg-strong) !important; flex: none; }
+  .map-control-list.geometry-editor .layer .summary {
+    flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    color: var(--cur-fg-muted) !important; font: 400 12px/16px var(--cur-font-ui);
+  }
   .map-control-list.geometry-editor .swatch {
-    width: 10px !important; height: 10px !important; border-radius: 50% !important; border: 0 !important; margin: 0 !important;
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, .12); flex: none;
-  }
-  .map-control-list.geometry-editor .layer .edit-button, .map-control-list.geometry-editor .layer .lock-button:not(.locked) {
-    opacity: 0 !important; transition: opacity .12s;
-  }
-  .map-control-list.geometry-editor .layer:hover .edit-button, .map-control-list.geometry-editor .layer:hover .lock-button {
-    opacity: .8 !important;
+    width: 10px !important; height: 10px !important; border-radius: 50% !important; border: 0 !important; margin: 0 !important; flex: none;
   }
   .map-control-list.geometry-editor .edit-button, .map-control-list.geometry-editor .lock-button {
-    filter: none !important; background-image: none !important; background-color: var(--cur-fg-muted) !important; opacity: .8;
+    flex: none; width: 24px !important; height: 24px !important; margin: 0 !important; cursor: pointer;
+    filter: none !important; background-image: none !important; background-color: var(--cur-fg-muted) !important; opacity: 1 !important;
   }
-  .map-control-list.geometry-editor .edit-button { ${maskCss('settings', '14px')} }
+  .map-control-list.geometry-editor .edit-button { ${maskCss('pencil', '14px')} }
   .map-control-list.geometry-editor .lock-button { ${maskCss('lock-open', '14px')} }
-  .map-control-list.geometry-editor .lock-button.locked { ${maskCss('lock', '14px')} }
-  .map-control-list.geometry-editor .edit-button:hover, .map-control-list.geometry-editor .lock-button:hover {
-    background-color: var(--cur-fg-strong) !important; opacity: 1;
+  .map-control-list.geometry-editor .lock-button.locked { ${maskCss('lock', '14px')} background-color: var(--cur-warning) !important; }
+  .map-control-list.geometry-editor .edit-button:hover, .map-control-list.geometry-editor .lock-button:not(.locked):hover {
+    background-color: var(--cur-fg-strong) !important;
   }
+  /* footer: GEE's "+ new layer" text is replaced by an icon and a label */
   .map-control-list.geometry-editor .create-button {
-    font: 500 13px var(--cur-font-ui) !important; color: var(--cur-accent) !important;
-    border-top: 1px solid var(--cur-glass-border) !important; background: transparent !important;
+    height: 36px !important; box-sizing: border-box; padding: 0 12px !important; text-align: left !important;
+    font-size: 0 !important; line-height: 35px !important; color: var(--cur-accent) !important; white-space: nowrap;
+    border: 0 !important; border-top: 1px solid var(--cur-border) !important; background: transparent !important;
   }
-  .map-control-list.geometry-editor .create-button:hover { background: var(--cur-accent-soft) !important; }
-  /* drawing hint bar ("Point drawing." + Exit / Delete / lock) */
+  .map-control-list.geometry-editor .create-button::before {
+    content: ''; display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: middle;
+    background: currentColor; ${maskCss('plus', '14px')}
+  }
+  .map-control-list.geometry-editor .create-button::after { content: 'New layer'; font: 500 13px/18px var(--cur-font-ui); vertical-align: middle; }
+  .map-control-list.geometry-editor .create-button:hover { background: var(--cur-bg-hover) !important; }
+  /* drawing status ("Polygon drawing." + Exit / Delete / lock): a 38px pill.
+     --c (the geometry's colour) and the .cur-draw-meta text come from syncGeoBadges. */
   .gm-style .drawingmanager-message {
     background: var(--cur-glass) !important; backdrop-filter: blur(12px) saturate(1.2);
     border: 1px solid var(--cur-glass-border) !important; border-radius: 10px !important; box-shadow: var(--cur-glass-shadow) !important;
-    color: var(--cur-fg) !important; font: 500 13px/24px var(--cur-font-ui) !important; white-space: nowrap;
-    padding: 4px 4px 4px 28px !important; height: auto !important; margin-top: 10px !important;
+    color: var(--cur-fg-strong) !important; font: 500 13px/26px var(--cur-font-ui) !important; white-space: nowrap;
+    padding: 5px 5px 5px 32px !important; height: auto !important; margin-top: 10px !important;
   }
-  /* live dot */
+  /* live dot with a soft ring */
   .gm-style .drawingmanager-message::before {
-    content: ''; position: absolute; left: 12px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%;
-    background: var(--cur-accent); box-shadow: 0 0 0 0 rgba(34, 141, 242, .6); animation: cur-live 1.8s ease-out infinite;
+    content: ''; position: absolute; left: 14px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%;
+    background: var(--c, var(--cur-accent)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c, var(--cur-accent)) 20%, transparent);
   }
-  @keyframes cur-live { 70% { box-shadow: 0 0 0 7px rgba(34, 141, 242, 0); } 100% { box-shadow: 0 0 0 0 rgba(34, 141, 242, 0); } }
   .gm-style .drawingmanager-message u { text-decoration-color: rgba(255, 255, 255, .35); text-underline-offset: 2px; }
-  .gm-style .drawingmanager-message .buttons { margin-left: 12px; }
-  .gm-style .drawingmanager-message .jfk-button {
-    height: 24px !important; line-height: 24px !important; min-width: 0 !important; margin: 0 0 0 4px !important; padding: 0 12px !important;
-    border-radius: 6px !important; border: 1px solid rgba(255, 255, 255, .08) !important; background: rgba(255, 255, 255, .08) !important;
-    color: var(--cur-fg-strong) !important; font: 500 12px/22px var(--cur-font-ui) !important; box-shadow: none !important;
+  .gm-style .drawingmanager-message .cur-draw-meta { margin-left: 10px; font: 400 12px/26px var(--cur-font-ui); color: var(--cur-fg-muted); }
+  .gm-style .drawingmanager-message .cur-draw-meta:empty { display: none; }
+  /* buttons after a hairline: lock (icon), then the others, Exit (primary) last */
+  .gm-style .drawingmanager-message .buttons { position: relative; margin-left: 10px; padding-left: 11px; vertical-align: top; }
+  .gm-style .drawingmanager-message .buttons:not([style*="display: none"]) { display: inline-flex !important; align-items: center; gap: 4px; }
+  .gm-style .drawingmanager-message .buttons::before {
+    content: ''; position: absolute; left: 0; top: 50%; width: 1px; height: 18px; margin-top: -9px; background: var(--cur-border-strong);
   }
-  .gm-style .drawingmanager-message .jfk-button:hover { background: rgba(255, 255, 255, .12) !important; }
-  .gm-style .drawingmanager-message .jfk-button:first-child { background: var(--cur-accent-strong) !important; border-color: transparent !important; color: #fff !important; }
+  .gm-style .drawingmanager-message .jfk-button {
+    height: 26px !important; box-sizing: border-box; min-width: 0 !important; margin: 0 !important; padding: 0 12px !important;
+    border-radius: 6px !important; border: 1px solid var(--cur-field-border) !important; background: transparent !important;
+    color: var(--cur-fg) !important; font: 500 12px/24px var(--cur-font-ui) !important; box-shadow: none !important;
+  }
+  .gm-style .drawingmanager-message .jfk-button:hover { background: var(--cur-bg-hover) !important; }
+  .gm-style .drawingmanager-message .jfk-button:first-child {
+    order: 9; background: var(--cur-accent-strong) !important; border-color: transparent !important; color: var(--cur-fg-strong) !important;
+  }
   .gm-style .drawingmanager-message .jfk-button:first-child:hover { background: var(--cur-accent-strong-hover) !important; }
   .gm-style .drawingmanager-message .jfk-button u { text-decoration-color: rgba(255, 255, 255, .5); }
-  .gm-style .drawingmanager-message .lock-button { width: 26px !important; padding: 0 !important; position: relative; }
+  .gm-style .drawingmanager-message .buttons .lock-button {
+    order: -1; width: 26px !important; height: 26px !important; padding: 0 !important; position: relative;
+    border-color: transparent !important; background: transparent !important;
+  }
+  .gm-style .drawingmanager-message .buttons .lock-button:hover { background: var(--cur-bg-hover) !important; }
   .gm-style .drawingmanager-message .lock-button img { opacity: 0 !important; }
   .gm-style .drawingmanager-message .lock-button::after {
-    content: ''; position: absolute; inset: 0; background: var(--cur-fg); ${maskCss('lock-open', '14px')}
+    content: ''; position: absolute; inset: 0; background: var(--cur-fg-muted); ${maskCss('lock-open', '14px')}
   }
   .gm-style .drawingmanager-message .lock-button.locked::after { ${maskCss('lock', '14px')} background: var(--cur-warning); }
 
@@ -2084,13 +2146,26 @@
     const known = BASEMAPS.filter((b) => ids.includes(b.id));
     const custom = ids.filter((id) => !BASEMAPS.some((b) => b.id === id)).map((id) => {
       const t = map.mapTypes && map.mapTypes.get(id);
-      return { id, label: (t && t.name) || id, icon: 'palette' };
+      return { id, label: (t && t.name) || id };
     });
-    const items = [{ header: 'Base map' }, ...[...known, ...custom].map((b) => ({
-      label: b.label, icon: b.icon, selected: b.id === current, run: () => map.setMapTypeId(b.id),
-    }))];
+    const row = (b) => ({ label: b.label, selected: b.id === current, run: () => map.setMapTypeId(b.id) });
+    const items = [{ header: 'Base map' }, ...known.map(row)];
+    if (custom.length) items.push('-', { header: 'Custom' }, ...custom.map(row));
     menuEl = buildMenu(items);
     menuEl.classList.add('cur-basemap-menu');
+    menuEl.setAttribute('aria-label', 'Base map');
+    // each row leads with a thumbnail of its map type (drawn in CSS; custom types share one)
+    const types = [...known, ...custom];
+    menuEl.querySelectorAll('.cur-menu-item').forEach((el, i) => {
+      if (!types[i]) return;
+      const th = document.createElement('span');
+      th.className = 'cur-bm-thumb';
+      th.dataset.type = known.includes(types[i]) ? types[i].id : 'custom';
+      th.setAttribute('aria-hidden', 'true');
+      el.insertBefore(th, el.firstChild);
+      el.setAttribute('role', 'menuitemradio');
+      el.setAttribute('aria-checked', types[i].id === current ? 'true' : 'false');
+    });
     document.body.appendChild(menuEl);
     const r = anchor.getBoundingClientRect();
     menuEl.style.right = `${Math.round(window.innerWidth - r.left + 8)}px`;
@@ -2148,12 +2223,15 @@
   // ("var geometry: MultiPoint, …"). Polls (cheap DOM reads); never touches GEE's nodes
   // except for appending the badge.
   const GEO_TOOLS = [null, 'point', 'line', 'polygon', 'rectangle'];
-  const geoTypeOf = (name) => {
+  const geoEntryText = (name) => {
     const entry = [...document.querySelectorAll('.env-entry')].find((e) => {
       const l = e.querySelector('.env-entry-label');
       return l && l.textContent.trim() === name;
     });
-    const t = entry ? (entry.querySelector('.zippy > .header') || entry).textContent : '';
+    return entry ? (entry.querySelector('.zippy > .header') || entry).textContent : '';
+  };
+  const geoTypeOf = (name) => {
+    const t = geoEntryText(name);
     if (/Point/i.test(t)) return 'point';
     if (/Line|Ring/i.test(t)) return 'line';
     if (/Polygon|Rectangle/i.test(t)) return 'polygon';
@@ -2181,6 +2259,34 @@
       badge.classList.toggle('is-active', !!layer);
       if (type) badge.dataset.type = type; else delete badge.dataset.type;
       if (color) badge.style.setProperty('--c', color); else badge.style.removeProperty('--c');
+    }
+    syncDrawStatus();
+  };
+  // Drawing status pill: the dot takes the colour of the geometry being edited, and a muted
+  // "name, N vertices" follows GEE's own text (a span added before GEE's buttons).
+  const syncDrawStatus = () => {
+    for (const msg of document.querySelectorAll('.gm-style .drawingmanager-message')) {
+      const buttons = msg.querySelector('.buttons');
+      if (!buttons) continue;
+      const root = msg.closest('.gm-style');
+      const layer = root && root.querySelector('.map-control-list.geometry-editor .layer.selected');
+      const sw = layer && layer.querySelector('.swatch');
+      const nameEl = layer && layer.querySelector('.name');
+      const name = nameEl ? nameEl.textContent.trim() : '';
+      const color = sw ? sw.style.backgroundColor : '';
+      const n = name ? /(\d+)\s+vert/i.exec(geoEntryText(name)) : null;
+      const meta = name ? (n ? `${name}, ${n[1]} ${n[1] === '1' ? 'vertex' : 'vertices'}` : name) : '';
+      let span = msg.querySelector('.cur-draw-meta');
+      if (!span || span.nextSibling !== buttons) {
+        if (span) span.remove();
+        span = document.createElement('span');
+        span.className = 'cur-draw-meta';
+        buttons.parentNode.insertBefore(span, buttons);
+      }
+      if (span.textContent !== meta) span.textContent = meta;
+      if (msg.style.getPropertyValue('--c') !== color) {
+        if (color) msg.style.setProperty('--c', color); else msg.style.removeProperty('--c');
+      }
     }
   };
 
