@@ -93,6 +93,7 @@
     'brush-cleaning': `<path d='m16 22-1-4'/><path d='M19 13.99a1 1 0 0 0 1-1V12a2 2 0 0 0-2-2h-3a1 1 0 0 1-1-1V4a2 2 0 0 0-4 0v5a1 1 0 0 1-1 1H6a2 2 0 0 0-2 2v.99a1 1 0 0 0 1 1'/><path d='M5 14h14l1.973 6.767A1 1 0 0 1 20 22H4a1 1 0 0 1-.973-1.233z'/><path d='m8 22 1-4'/>`,
     type: `<polyline points='4 7 4 4 20 4 20 7'/><line x1='9' x2='15' y1='20' y2='20'/><line x1='12' x2='12' y1='4' y2='20'/>`,
     sheet: `<rect width='18' height='18' x='3' y='3' rx='2' ry='2'/><line x1='3' x2='21' y1='9' y2='9'/><line x1='3' x2='21' y1='15' y2='15'/><line x1='9' x2='9' y1='9' y2='21'/><line x1='15' x2='15' y1='9' y2='21'/>`,
+    'chevrons-up-down': `<path d='m7 15 5 5 5-5'/><path d='m7 9 5-5 5 5'/>`,
     'list-tree': `<path d='M21 12h-8'/><path d='M21 6H8'/><path d='M21 18h-8'/><path d='M3 6v4c0 1.1.9 2 2 2h3'/><path d='M3 10v6c0 1.1.9 2 2 2h3'/>`,
     'life-buoy': `<circle cx='12' cy='12' r='10'/><path d='m4.93 4.93 4.24 4.24'/><path d='m14.83 9.17 4.24-4.24'/><path d='m14.83 14.83 4.24 4.24'/><path d='m9.17 14.83-4.24 4.24'/><circle cx='12' cy='12' r='4'/>`,
     'list-checks': `<path d='m3 17 2 2 4-4'/><path d='m3 7 2 2 4-4'/><path d='M13 6h8'/><path d='M13 12h8'/><path d='M13 18h8'/>`,
@@ -2029,7 +2030,8 @@
      vertical tool palette on the left, Geometry Imports right below it, and the drawing
      status as a pill at the top centre of the map */
   /* below Orbit's palette, which is 79px tall (2 groups x 30px, a 9px separator, 8px padding, 2px border) */
-  .gm-style .map-control-list.geometry-editor { left: 0 !important; top: 86px !important; }
+  /* the geometry kit (palette + Geometry Imports) sits at the top right and Layers at the top left */
+  .gm-style .map-control-list.geometry-editor { left: auto !important; right: 10px !important; top: 86px !important; }
   .gm-style .drawingmanager-message { left: 50% !important; top: 0 !important; transform: translateX(-50%); }
   /* Geometry Imports collapses to an icon (badge added by syncGeoBadges) and expands on hover */
   .gm-style .map-control-list.geometry-editor:not(:hover) {
@@ -2081,7 +2083,7 @@
   /* Orbit's palette: two grouped buttons (draw: hand and GEE's drawing tools; measure: distance and
      area). A click opens the group to the right as a flyout card; the button shows the picked icon */
   .ui-root .cur-palette {
-    position: absolute; left: 10px; top: 10px; z-index: 2; width: 38px; padding: 4px 0; box-sizing: border-box;
+    position: absolute; right: 10px; top: 10px; z-index: 2; width: 38px; padding: 4px 0; box-sizing: border-box;
     display: flex; flex-direction: column; align-items: center;
     border-radius: 10px; background: var(--cur-glass); backdrop-filter: blur(12px) saturate(1.2);
     border: 1px solid var(--cur-glass-border); box-shadow: var(--cur-glass-shadow);
@@ -2106,7 +2108,7 @@
   .cur-palette .cur-pal-main[aria-expanded="true"]:not([data-on]):not([aria-pressed="true"]) { background: var(--cur-bg-active); }
   .cur-palette .cur-pal-sep { width: 22px; height: 1px; margin: 4px 0; background: var(--cur-border-strong); }
   .cur-palette .cur-pal-fly {
-    display: none; position: absolute; left: 41px; top: -5px; height: 38px; padding: 0 4px; box-sizing: border-box; align-items: center;
+    display: none; position: absolute; right: 41px; top: -5px; height: 38px; padding: 0 4px; box-sizing: border-box; align-items: center;
     border-radius: 10px; background: var(--cur-kit-bg); backdrop-filter: blur(12px) saturate(1.2);
     border: 1px solid var(--cur-glass-border); box-shadow: var(--cur-glass-shadow); animation: cur-pop .14s ease-out;
   }
@@ -2118,7 +2120,7 @@
     width: 240px !important; min-width: 0 !important;
     max-width: none !important; /* GEE collapses Geometry Imports to 110px, which cuts its title */
   }
-  .map-control-list.layer-list { margin-right: 10px !important; }
+  .map-control-list.layer-list { right: auto !important; left: 0 !important; margin-left: 10px !important; margin-right: 0 !important; }
   .map-control-list.layer-list > .inner, .map-control-list.geometry-editor > .inner {
     background: var(--cur-glass) !important; backdrop-filter: blur(12px) saturate(1.2);
     border: 1px solid var(--cur-glass-border); border-radius: 10px; box-shadow: var(--cur-glass-shadow) !important; overflow: hidden;
@@ -2155,6 +2157,76 @@
   .map-control-list.layer-list.cur-collapsed .title { border-bottom-color: transparent !important; }
   /* GEE's tile-loading canvas sits at the header's top right: move it left of the chevron */
   .map-control-list.layer-list .tile-monitor { border-radius: 6px; left: auto !important; right: 38px !important; top: 4px !important; }
+  .map-control-list.layer-list:has(.cur-legends-all:not([hidden])) .tile-monitor { right: 64px !important; }
+  /* Layer legends (setupLegends, board page 24): a 16px disclosure chevron before each row's checkbox
+     opens the layer's style under the row; the card grows to 280px while a legend is open */
+  .map-control-list.layer-list.cur-legends-open { width: 280px !important; }
+  .map-control-list.layer-list { transition: width .15s ease; }
+  .map-control-list.layer-list .layers-list { max-height: 60vh; overflow-y: auto !important; }
+  .map-control-list.layer-list .cur-legends-all {
+    all: unset; box-sizing: border-box; flex: none; margin-left: auto; width: 24px; height: 24px; border-radius: 6px;
+    display: grid; place-items: center; cursor: pointer; color: var(--cur-fg-muted);
+  }
+  .map-control-list.layer-list .cur-legends-all[hidden] { display: none; }
+  .map-control-list.layer-list .cur-legends-all:not([hidden]) + .cur-layers-toggle { margin-left: 2px; }
+  .map-control-list.layer-list .cur-legends-all::before { content: ''; width: 14px; height: 14px; background: currentColor; ${maskCss('chevrons-up-down', '14px')} }
+  .map-control-list.layer-list .cur-legends-all:hover { background: var(--cur-bg-hover); color: var(--cur-fg-strong); }
+  .map-control-list.layer-list :is(.cur-legends-all, .cur-legend-toggle):focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
+  .map-control-list.layer-list .layer > .cur-legend-toggle {
+    all: unset; box-sizing: border-box; flex: none; width: 16px; height: 16px; margin-right: 6px; border-radius: 4px;
+    display: grid; place-items: center; cursor: pointer; color: var(--cur-fg-muted);
+  }
+  .map-control-list.layer-list .layer > .cur-legend-toggle::before {
+    content: ''; width: 14px; height: 14px; background: currentColor; ${maskCss('chevron', '14px')} transition: transform .12s ease;
+  }
+  .map-control-list.layer-list .layer > .cur-legend-toggle[aria-expanded="true"]::before { transform: rotate(90deg); }
+  .map-control-list.layer-list .layer > .cur-legend-toggle:hover { background: var(--cur-bg-active); color: var(--cur-fg-strong); }
+  .map-control-list.layer-list .layers-list > * { flex-shrink: 0 !important; }
+  .map-control-list.layer-list .cur-legend {
+    align-self: stretch; width: 100%; min-width: 0; box-sizing: border-box; padding: 0 12px 8px 62px; font: 400 12px/16px var(--cur-font-ui); color: var(--cur-fg); cursor: default;
+  }
+  .map-control-list.layer-list .cur-legend:not(:last-child) { border-bottom: 1px solid var(--cur-border); margin-bottom: 2px; }
+  .cur-legend .cur-lg-band, .cur-legend .cur-lg-note { font: 400 11px/14px var(--cur-font-ui); color: var(--cur-fg-muted); margin: 2px 0 4px; }
+  .cur-legend .cur-lg-note { display: flex; align-items: center; gap: 6px; margin: 4px 0 2px; }
+  .cur-legend .cur-lg-note.has-info::before { content: ''; flex: none; width: 12px; height: 12px; background: currentColor; ${maskCss('info', '12px')} }
+  .cur-legend .cur-lg-bar { height: 8px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--cur-glass-border); }
+  .cur-legend .cur-lg-ends { display: flex; justify-content: space-between; margin-top: 3px; font: 400 11px/14px var(--cur-font-code); color: var(--cur-fg-muted); }
+  .cur-legend .cur-lg-row { display: flex; align-items: center; gap: 8px; height: 22px; min-width: 0; }
+  .cur-legend .cur-lg-class { margin: 0 -4px; padding: 0 4px; border-radius: 4px; }
+  .cur-legend .cur-lg-class:hover { background: var(--cur-bg-hover); }
+  .cur-legend .cur-lg-sw { flex: none; width: 12px; height: 12px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--cur-glass-border); }
+  .cur-legend .cur-lg-rgb .cur-lg-sw { width: 10px; height: 10px; }
+  .cur-legend .cur-lg-sw.is-r { background: #e5484d; }
+  .cur-legend .cur-lg-sw.is-g { background: #30a46c; }
+  .cur-legend .cur-lg-sw.is-b { background: #3e63dd; }
+  .cur-legend .cur-lg-vsw { flex: none; }
+  .cur-legend .cur-lg-val { flex: none; min-width: 24px; text-align: right; font: 400 11px/16px var(--cur-font-code); color: var(--cur-fg-muted); }
+  .cur-legend .cur-lg-class.is-plain .cur-lg-val { text-align: left; font-size: 12px; color: var(--cur-fg); }
+  .cur-legend .cur-lg-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cur-legend .cur-lg-bandname { flex: 1; font: 400 12px/16px var(--cur-font-code); color: var(--cur-fg); }
+  .cur-legend .cur-lg-count { flex: none; margin-left: auto; font: 400 11px/16px var(--cur-font-code); color: var(--cur-fg-muted); }
+  .cur-legend .cur-lg-more {
+    all: unset; box-sizing: border-box; height: 24px; display: inline-flex; align-items: center; cursor: pointer;
+    font: 500 12px/16px var(--cur-font-ui); color: var(--cur-accent); border-radius: 4px; padding: 0 4px; margin-left: -4px;
+  }
+  .cur-legend .cur-lg-more:hover { background: var(--cur-bg-hover); }
+  .cur-legend .cur-lg-switch {
+    all: unset; box-sizing: border-box; height: 24px; display: flex; align-items: center; gap: 8px; cursor: pointer;
+    font: 400 12px/16px var(--cur-font-ui); color: var(--cur-fg-muted);
+  }
+  .cur-legend .cur-lg-switch i { position: relative; flex: none; width: 24px; height: 14px; border-radius: 999px; background: var(--cur-border-strong); transition: background .12s; }
+  .cur-legend .cur-lg-switch i::after {
+    content: ''; position: absolute; left: 2px; top: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--cur-thumb); transition: transform .12s;
+  }
+  .cur-legend .cur-lg-switch[aria-checked="true"] i { background: var(--cur-accent-strong); }
+  .cur-legend .cur-lg-switch[aria-checked="true"] i::after { transform: translateX(10px); }
+  .cur-legend .cur-lg-pick {
+    all: unset; box-sizing: border-box; height: 20px; display: inline-flex; align-items: center; gap: 2px; padding: 0 4px; margin-left: -2px;
+    border-radius: 4px; cursor: pointer; font: 400 11px/14px var(--cur-font-ui); color: var(--cur-fg);
+  }
+  .cur-legend .cur-lg-pick::after { content: ''; width: 12px; height: 12px; background: currentColor; ${maskCss('chevron-down', '12px')} }
+  .cur-legend .cur-lg-pick:hover, .cur-legend .cur-lg-pick[aria-expanded="true"] { background: var(--cur-bg-hover); }
+  .cur-legend :is(.cur-lg-more, .cur-lg-switch, .cur-lg-pick):focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
   .map-control-list.layer-list .layers-list { padding: 2px 0; }
   /* GEE caps rows at max-height: 24px while the card is hovered or expanded, which made it shrink on hover */
   .map-control-list.layer-list .layer {
@@ -4191,7 +4263,17 @@
         const u = String(this.__curUrl || '');
         if (/earthengine\.googleapis\.com\/.*\/maps(\?|$)/.test(u) && typeof body === 'string') {
           const j = JSON.parse(body);
-          if (j && j.expression) LAYER_REQS.push({ expression: j.expression });
+          if (j && j.expression) {
+            const entry = { expression: j.expression };
+            LAYER_REQS.push(entry);
+            // the map name the API returns ties the request to its overlay (reqForRow)
+            this.addEventListener('load', () => {
+              try {
+                const r = typeof this.response === 'object' && this.response ? this.response : JSON.parse(this.responseText);
+                if (r && r.name) entry.mapName = mapKey(r.name);
+              } catch (_) { /* not JSON */ }
+            });
+          }
         }
       } catch (_) { /* not a map request */ }
       return send.call(this, body);
@@ -4204,7 +4286,7 @@
       const vals = req.expression.values || {};
       const top = vals[req.expression.result];
       const fn = top && top.functionInvocationValue && top.functionInvocationValue.functionName;
-      if (!/^(Collection\.draw|FeatureCollection\.style)$/.test(fn || '') || !window.ee || !ee.Deserializer) return null;
+      if (!/^(Collection\.draw|(Feature)?Collection\.style)$/.test(fn || '') || !window.ee || !ee.Deserializer) return null;
       const img = ee.Deserializer.decodeCloudApi(req.expression);
       if (img && img.args && img.args.collection) req.fc = ee.FeatureCollection(img.args.collection);
     } catch (e) { console.warn('[orbit] layer labels', e); }
@@ -4249,7 +4331,7 @@
       const rows = layerRows();
       const items = [];
       rows.forEach((row, i) => {
-        const req = LAYER_REQS[i];
+        const req = reqForRow(rows, i);
         const nameEl = row.querySelector('.name');
         const name = nameEl ? nameEl.textContent.trim() : '';
         const isFc = !!layerCollection(req);
@@ -4264,9 +4346,9 @@
           btn.addEventListener('mousedown', (e) => e.stopPropagation());
           btn.addEventListener('click', (e) => {
             e.stopPropagation();
-            const idx = layerRows().indexOf(btn.parentElement);
+            const all = layerRows();
             const n = btn.parentElement.querySelector('.name');
-            openLabelMenu(btn, n ? n.textContent.trim() : '', LAYER_REQS[idx]);
+            openLabelMenu(btn, n ? n.textContent.trim() : '', reqForRow(all, all.indexOf(btn.parentElement)));
           });
           const slider = row.querySelector('.opacity-slider');
           if (slider) slider.before(btn); else row.appendChild(btn);
@@ -4300,6 +4382,414 @@
     return sync;
   };
 
+  // Layer legends (board page 24 "Layers · styles"): a disclosure chevron on each Layers row opens the
+  // layer's style under it, read from its map request: Image.visualize (bands, min, max, gamma, palette),
+  // Collection.draw (color) or FeatureCollection.style (color, fillColor, width, lineType, pointShape,
+  // pointSize, styleProperty). A row finds its request through its overlay, which holds the map name the
+  // API returned (GEE's overlays are in add order, the rows newest first). What needs the server (band
+  // names, *_class_* properties, feature count and geometry types, styles by property, classes in view)
+  // is fetched with evaluate when a legend first opens.
+  const mapKey = (s) => { const m = /projects\/[^/]+\/maps\/[0-9a-f]+(?:-[0-9a-f]+)?/.exec(String(s || '')); return m ? m[0] : null; };
+  const ovMapName = new WeakMap();
+  const overlayMapName = (ov) => {
+    if (!ov || typeof ov !== 'object') return null;
+    if (ovMapName.has(ov)) return ovMapName.get(ov);
+    let found = null;
+    const seen = new Set();
+    const walk = (o, d) => {
+      if (found || !o || typeof o !== 'object' || seen.has(o) || d > 2 || o instanceof Node) return;
+      seen.add(o);
+      for (const k of Object.keys(o)) {
+        let v;
+        try { v = o[k]; } catch (_) { continue; }
+        if (typeof v === 'string') { const m = mapKey(v); if (m) { found = m; return; } } else walk(v, d + 1);
+        if (found) return;
+      }
+    };
+    walk(ov, 0);
+    if (found) ovMapName.set(ov, found);
+    return found;
+  };
+  const reqForRow = (rows, i) => {
+    const ovs = kitMap ? kitMap.overlayMapTypes.getArray().filter(Boolean) : [];
+    if (ovs.length === rows.length) {
+      const name = overlayMapName(ovs[ovs.length - 1 - i]);
+      if (name) {
+        for (let k = LAYER_REQS.length - 1; k >= 0; k--) if (LAYER_REQS[k].mapName === name) return LAYER_REQS[k];
+      }
+    }
+    return LAYER_REQS.length === rows.length ? LAYER_REQS[rows.length - 1 - i] : null;
+  };
+  const lgList = (v) => (v == null ? null : Array.isArray(v) ? v : typeof v === 'string' ? v.split(/\s*,\s*/).filter(Boolean) : typeof v === 'number' ? [v] : null);
+  const lgColor = (c) => { const s = String(c == null ? '' : c).trim(); return /^[0-9a-f]{3}(?:[0-9a-f]{3})?(?:[0-9a-f]{2})?$/i.test(s) ? `#${s}` : s; };
+  const lgEsc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const lgNum = (v) => (typeof v === 'number' ? String(+v.toPrecision(6)) : String(v));
+  const lgInt = (v) => typeof v === 'number' && Number.isInteger(v);
+  const legendModel = (req) => {
+    if (!req) return null;
+    if (req.model !== undefined) return req.model;
+    if (!window.ee || !ee.Deserializer) return null; // try again later
+    req.model = null;
+    try {
+      const vals = req.expression.values || {};
+      const top = vals[req.expression.result];
+      const fn = (top && top.functionInvocationValue && top.functionInvocationValue.functionName) || '';
+      const obj = ee.Deserializer.decodeCloudApi(req.expression);
+      const da = (obj && obj.args) || {};
+      // style arguments as plain values, read from the expression (decoded ones are ee.Number, ee.String…)
+      const plain = (n) => {
+        if (!n || typeof n !== 'object') return undefined;
+        if ('constantValue' in n) return n.constantValue;
+        if (n.valueReference != null) return plain(vals[n.valueReference]);
+        if (n.arrayValue) return (n.arrayValue.values || []).map(plain);
+        return undefined;
+      };
+      const ta = (top && top.functionInvocationValue && top.functionInvocationValue.arguments) || {};
+      const a = { ...da };
+      Object.keys(ta).forEach((k) => { const v = plain(ta[k]); if (v !== undefined) a[k] = v; });
+      if (fn === 'Image.visualize') {
+        req.model = {
+          kind: 'image', image: ee.Image(a.image), bands: lgList(a.bands), min: lgList(a.min), max: lgList(a.max),
+          gamma: lgList(a.gamma), palette: (lgList(a.palette) || []).map(lgColor),
+        };
+        if (!req.model.palette.length) req.model.palette = null;
+      } else if (/^(Collection\.draw|(Feature)?Collection\.style)$/.test(fn)) {
+        const st = fn !== 'Collection.draw';
+        req.model = {
+          kind: 'vector', fc: ee.FeatureCollection(a.collection), color: lgColor(a.color || '000000'),
+          fill: st && a.fillColor ? lgColor(a.fillColor) : null, width: st ? a.width : a.strokeWidth,
+          lineType: st ? a.lineType : null, pointShape: st ? a.pointShape : null, pointSize: st ? a.pointSize : a.pointRadius,
+          styleProperty: st ? a.styleProperty : null, styled: st,
+        };
+      } else {
+        req.model = { kind: 'raw', image: ee.Image(obj) };
+      }
+    } catch (e) { console.warn('[orbit] legend', e); }
+    return req.model;
+  };
+  const GEOM_KIND = { Point: 'point', MultiPoint: 'point', LineString: 'line', MultiLineString: 'line', LinearRing: 'line', Polygon: 'polygon', MultiPolygon: 'polygon' };
+  const NAME_KEYS = /^(name|nome|label|rotulo|rótulo|class|classe|title|titulo|title_en|.*_name|.*_nome|name_.*|nm_.*)$/i;
+  const fetchLegendData = async (m) => {
+    if (m.kind !== 'vector') {
+      const img = m.image;
+      const d = await evaluate(ee.Dictionary({ b: img.bandNames(), p: img.toDictionary(img.propertyNames().filter(ee.Filter.stringContains('item', '_class_'))) }));
+      return { bands: d.b || [], props: d.p || {} };
+    }
+    const fc = m.fc;
+    const typed = fc.limit(5000).map((f) => f.set('__curT', ee.Algorithms.If(f.geometry(), f.geometry().type(), 'None')));
+    const d = await evaluate(ee.Dictionary({ n: fc.size(), t: typed.aggregate_histogram('__curT') }));
+    const out = { n: d.n, types: d.t || {} };
+    if (m.styleProperty) {
+      // the styles, and the properties that can name them (the first name-like one is pre-selected)
+      const sp = m.styleProperty;
+      const props = (await evaluate(fc.first().propertyNames())).filter((p) => p !== sp && !/^system:/.test(p)).sort();
+      const s = await evaluate(fc.limit(5000).map((f) => ee.Feature(null, { s: ee.Algorithms.If(f.get(sp), f.get(sp), 0) })).aggregate_array('s'));
+      const seen = new Map();
+      (s || []).forEach((st, i) => {
+        if (!st || typeof st !== 'object') return;
+        const k = JSON.stringify(st);
+        if (!seen.has(k)) seen.set(k, { style: st, first: i });
+      });
+      out.styles = [...seen.values()];
+      out.props = props;
+      out.defKey = props.find((p) => NAME_KEYS.test(p)) || null;
+      out.names = {}; // property -> values, aligned with the sample
+    }
+    return out;
+  };
+  // the values of one property for the styled sample (names for the "labels:" picker)
+  const fetchStyleNames = (m, key) => evaluate(m.fc.limit(5000).map((f) => ee.Feature(null, { n: ee.Algorithms.If(f.get(key), f.get(key), '') })).aggregate_array('n'));
+  // a vector swatch: 16px SVG in the layer's colour (dot with a white ring, a stroke, or a square with fill)
+  const vSwatch = (kind, st) => {
+    const c = lgColor(st.color || '000000');
+    const w = Math.max(1, Math.min(3, Number(st.width != null ? st.width : 2) || 2));
+    const dash = st.lineType && st.lineType !== 'solid' ? ` stroke-dasharray="${st.lineType === 'dotted' ? '1 2' : '3 2'}"` : '';
+    const fill = st.fillColor ? lgColor(st.fillColor) : c;
+    const fo = st.fillColor ? '' : ' fill-opacity=".16"';
+    let body;
+    if (kind === 'point') {
+      const sh = String(st.pointShape || 'circle');
+      if (/^triangle/.test(sh)) body = `<path d="M8 2.5 14 13H2Z" fill="${c}" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>`;
+      else if (sh === 'square') body = `<rect x="3" y="3" width="10" height="10" rx="1.5" fill="${c}" stroke="#fff" stroke-width="1.5"/>`;
+      else if (sh === 'diamond') body = `<path d="M8 2 14 8 8 14 2 8Z" fill="${c}" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>`;
+      else body = `<circle cx="8" cy="8" r="5" fill="${c}" stroke="#fff" stroke-width="2"/>`;
+    } else if (kind === 'line') {
+      body = `<path d="M2 12C5 4 9 15 14 4" fill="none" stroke="${c}" stroke-width="${Math.max(2, w)}" stroke-linecap="round"${dash}/>`;
+    } else {
+      body = `<rect x="2" y="2" width="12" height="12" rx="3" fill="${fill}"${fo} stroke="${c}" stroke-width="2"${dash}/>`;
+    }
+    return `<svg class="cur-lg-vsw" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">${body}</svg>`;
+  };
+  const KIND_LABEL = { point: ['Point', 'Points'], line: ['Line', 'Lines'], polygon: ['Polygon', 'Polygons'] };
+  const lgCount = (n) => Number(n).toLocaleString('en-US');
+  const imageClasses = (m, d) => {
+    const band = (m.bands && m.bands[0]) || (d.bands && d.bands[0]);
+    const p = d.props || {};
+    const names = lgList(p[`${band}_class_names`]);
+    const values = lgList(p[`${band}_class_values`]);
+    const cpal = lgList(p[`${band}_class_palette`]);
+    const nameOf = (v) => { if (!names) return null; const i = values ? values.indexOf(v) : -1; return i >= 0 ? names[i] : null; };
+    const min = m.min && m.min[0], max = m.max && m.max[0];
+    const pal = m.palette;
+    if (pal && lgInt(min) && lgInt(max) && max > min && pal.length === max - min + 1 && pal.length <= 64) {
+      return pal.map((c, i) => ({ v: min + i, color: c, name: nameOf(min + i) }));
+    }
+    if (pal && values && pal.length === values.length) return values.map((v, i) => ({ v, color: pal[i], name: names ? names[i] : null }));
+    if (!pal && min == null && max == null && values && cpal && cpal.length === values.length) {
+      return values.map((v, i) => ({ v, color: lgColor(cpal[i]), name: names ? names[i] : null }));
+    }
+    return null;
+  };
+  const legendHtml = (name, m, d, st) => {
+    const note = (t, info) => `<div class="cur-lg-note${info ? ' has-info' : ''}">${lgEsc(t)}</div>`;
+    if (!d || d.state === 'loading') return note('Loading…');
+    if (d.state === 'error') return note('Legend unavailable', true);
+    if (m.kind === 'vector') {
+      const groups = {};
+      Object.entries(d.types || {}).forEach(([t, n]) => { const k = GEOM_KIND[t]; if (k) groups[k] = (groups[k] || 0) + n; });
+      const kinds = ['point', 'line', 'polygon'].filter((k) => groups[k]);
+      const main = kinds.length === 1 ? kinds[0] : (kinds.length ? null : 'polygon');
+      const base = { color: m.color, fillColor: m.fill, width: m.width, lineType: m.lineType, pointShape: m.pointShape };
+      let html = '';
+      if (m.styleProperty && d.styles && d.styles.length) {
+        const list = d.styles.slice(0, 64);
+        const kind = main || kinds[kinds.length - 1] || 'polygon';
+        const key = st.labelKey;
+        const vals = key ? d.names[key] : null;
+        html += `<div class="cur-lg-note">${list.length} style${list.length === 1 ? '' : 's'} · labels:<button type="button" class="cur-lg-pick" data-act="labelby" aria-haspopup="menu">${lgEsc(key || 'None')}</button></div>`;
+        const shown = list.length > 12 && !st.more ? list.slice(0, 8) : list;
+        html += shown.map((s) => {
+          const nm = vals && vals[s.first] !== '' && vals[s.first] != null ? String(vals[s.first]) : null;
+          const text = key && !vals ? '…' : (nm || lgColor(s.style.color || m.color));
+          return `<div class="cur-lg-row">${vSwatch(kind, { ...base, ...s.style })}<span class="cur-lg-name" title="${lgEsc(text)}">${lgEsc(text)}</span></div>`;
+        }).join('');
+        if (shown.length < list.length) html += `<button type="button" class="cur-lg-more" data-act="more">+${list.length - shown.length} values</button>`;
+        return html;
+      }
+      if (main) {
+        const one = d.n === 1;
+        html += `<div class="cur-lg-row">${vSwatch(main, base)}<span class="cur-lg-name">${KIND_LABEL[main][one ? 0 : 1]}</span>${one ? '' : `<span class="cur-lg-count">${lgCount(d.n)} features</span>`}</div>`;
+      } else {
+        const exact = d.n <= 5000;
+        html += kinds.map((k) => `<div class="cur-lg-row">${vSwatch(k, base)}<span class="cur-lg-name">${KIND_LABEL[k][1]}</span>${exact ? `<span class="cur-lg-count">${lgCount(groups[k])}</span>` : ''}</div>`).join('');
+        if (!exact) html += note(`${lgCount(d.n)} features`);
+      }
+      if (m.styled) {
+        const parts = [];
+        if (m.width != null) parts.push(`width ${lgNum(m.width)}`);
+        if (m.lineType && m.lineType !== 'solid') parts.push(m.lineType);
+        if (m.fill) { const a = /^#[0-9a-f]{6}([0-9a-f]{2})$/i.exec(m.fill); parts.push(`fill ${a ? Math.round(parseInt(a[1], 16) / 2.55) : 100}%`); }
+        if (groups.point && m.pointShape && m.pointShape !== 'circle') parts.push(m.pointShape);
+        if (groups.point && m.pointSize != null) parts.push(`size ${lgNum(m.pointSize)}`);
+        if (parts.length) html += note(parts.join(' · '));
+      }
+      return html;
+    }
+    // images
+    const bands = m.bands || (d.bands || []).slice(0, m.kind === 'raw' ? (d.bands.length >= 3 ? 3 : 1) : (m.palette ? 1 : (d.bands.length >= 3 ? 3 : 1)));
+    if (m.kind === 'raw' && bands.join(',') === 'vis-red,vis-green,vis-blue') return note('Styled in the script', true);
+    const classes = imageClasses(m, d);
+    if (classes) {
+      let list = classes;
+      let html = '';
+      const many = classes.length > 12;
+      if (many) {
+        html += `<button type="button" class="cur-lg-switch" data-act="inview" role="switch" aria-checked="${st.inView}"><i></i>Only classes in view</button>`;
+      }
+      if (st.inView) {
+        if (!st.counts) html += note('Reading the view…');
+        else { list = classes.filter((c) => st.counts.has(Number(c.v))); html += note(`${list.length} of ${classes.length} classes in this view`); }
+      } else {
+        const band = bands[0];
+        if (band && !many) html += `<div class="cur-lg-band">${lgEsc(band)} · ${classes.length} classes</div>`;
+      }
+      const named = classes.some((c) => c.name);
+      const shown = list.length > 12 && !st.more ? list.slice(0, 8) : list;
+      html += shown.map((c) => `<div class="cur-lg-row cur-lg-class${named ? '' : ' is-plain'}" title="${lgEsc(c.name ? `${c.v} · ${c.name}` : c.v)}"><span class="cur-lg-sw" style="background:${lgEsc(c.color)}"></span><span class="cur-lg-val">${lgEsc(lgNum(c.v))}</span>${named ? `<span class="cur-lg-name">${lgEsc(c.name || '')}</span>` : ''}</div>`).join('');
+      if (shown.length < list.length) html += `<button type="button" class="cur-lg-more" data-act="more">+${list.length - shown.length} classes</button>`;
+      return html;
+    }
+    if (m.kind === 'raw') return note('No visualization parameters');
+    const gamma = m.gamma && m.gamma.length ? note(`gamma ${m.gamma.map(lgNum).join(', ')}`) : '';
+    if (bands.length === 3) {
+      const ch = ['r', 'g', 'b'];
+      return bands.map((b, i) => {
+        const lo = m.min ? (m.min[i] != null ? m.min[i] : m.min[0]) : null;
+        const hi = m.max ? (m.max[i] != null ? m.max[i] : m.max[0]) : null;
+        return `<div class="cur-lg-row cur-lg-rgb"><span class="cur-lg-sw is-${ch[i]}"></span><span class="cur-lg-bandname">${lgEsc(b)}</span>${lo != null || hi != null ? `<span class="cur-lg-count">${lgNum(lo != null ? lo : 0)} – ${lgNum(hi != null ? hi : 1)}</span>` : ''}</div>`;
+      }).join('') + gamma;
+    }
+    const ramp = m.palette ? (m.palette.length === 1 ? `${m.palette[0]}, ${m.palette[0]}` : m.palette.join(', ')) : '#000, #fff';
+    return `<div class="cur-lg-band">${lgEsc(bands[0] || '')}</div><div class="cur-lg-bar" style="background:linear-gradient(90deg, ${lgEsc(ramp)})"></div>`
+      + `<div class="cur-lg-ends"><span>${lgEsc(lgNum(m.min ? m.min[0] : 0))}</span><span>${lgEsc(lgNum(m.max ? m.max[0] : 1))}</span></div>${gamma}`;
+  };
+  const setupLegends = (map) => {
+    const open = new Set(); // layer names with the legend open
+    const more = new Set(); // layer names showing every class
+    const inView = new Set(); // layer names with "Only classes in view"
+    const labelKeys = new Map(); // layer name -> property naming its styles (null: None)
+    const counts = new WeakMap(); // req -> { key, set }
+    const viewKey = () => { const b = map.getBounds(); return b ? `${b.toUrlValue(4)}@${map.getZoom()}` : ''; };
+    const readView = (req, m, d) => {
+      const key = viewKey();
+      const c = counts.get(req);
+      if (c && c.key === key) return c.set;
+      if (c && c.pending === key) return null;
+      counts.set(req, { key: c ? c.key : null, set: c ? c.set : null, pending: key });
+      const b = map.getBounds();
+      const sw = b.getSouthWest(), ne = b.getNorthEast();
+      const lat = map.getCenter().lat();
+      const scale = (156543.03392 * Math.cos(lat * Math.PI / 180)) / 2 ** map.getZoom();
+      const band = (m.bands && m.bands[0]) || d.bands[0];
+      const rect = ee.Geometry.Rectangle([Math.max(-180, sw.lng()), Math.max(-85, sw.lat()), Math.min(180, ne.lng()), Math.min(85, ne.lat())], null, false);
+      evaluate(m.image.select([band]).reduceRegion({ reducer: ee.Reducer.frequencyHistogram(), geometry: rect, scale, maxPixels: 1e9, bestEffort: true, tileScale: 2 }))
+        .then((r) => {
+          const h = (r && r[band]) || {};
+          counts.set(req, { key, set: new Set(Object.keys(h).map(Number)) });
+          sync();
+        })
+        .catch((e) => { console.warn('[orbit] legend view', e); counts.set(req, { key, set: new Set() }); sync(); });
+      return c ? c.set : null;
+    };
+    let idleT = 0;
+    map.addListener('idle', () => { clearTimeout(idleT); idleT = setTimeout(() => { if (inView.size) sync(); }, 300); });
+    const ensureData = (req, m) => {
+      if (req.data) return;
+      req.data = { state: 'loading' };
+      fetchLegendData(m)
+        .then((d) => { req.data = { state: 'ok', ...d }; sync(); })
+        .catch((e) => { console.warn('[orbit] legend', e); req.data = { state: 'error' }; sync(); });
+    };
+    const openLabelByMenu = (anchor, name, req) => {
+      if (menuEl) { const was = anchor.getAttribute('aria-expanded') === 'true'; closeMenu(); if (was) return; }
+      const d = req && req.data;
+      if (!d || !d.props) return;
+      const cur = labelKeys.has(name) ? labelKeys.get(name) : d.defKey;
+      const pick = (k) => () => { labelKeys.set(name, k); sync(); };
+      menuEl = buildMenu([{ header: 'Label by' }, { label: 'None', checked: !cur, run: pick(null) },
+        ...(d.props.length ? d.props.map((p) => ({ label: p, checked: cur === p, run: pick(p) })) : [{ label: 'No properties', disabled: () => true, run: () => {} }])]);
+      menuEl.classList.add('cur-label-menu');
+      document.body.appendChild(menuEl);
+      const r = anchor.getBoundingClientRect();
+      menuEl.style.top = `${Math.round(r.bottom + 4)}px`;
+      menuEl.style.left = `${Math.round(Math.min(r.left, window.innerWidth - menuEl.offsetWidth - 6))}px`;
+      anchor.setAttribute('aria-expanded', 'true');
+    };
+    const onLegendClick = (e) => {
+      const b = e.target.closest('[data-act]');
+      if (!b) return;
+      e.stopPropagation();
+      const name = e.currentTarget.dataset.name;
+      if (b.dataset.act === 'labelby') { openLabelByMenu(b, name, e.currentTarget.__req); return; }
+      const set = b.dataset.act === 'more' ? more : inView;
+      if (set.has(name)) set.delete(name); else set.add(name);
+      sync();
+    };
+    const sync = () => {
+      const rows = layerRows();
+      let anyLegend = false, anyOpen = false, allOpen = true;
+      const names = [];
+      rows.forEach((row, i) => {
+        const req = reqForRow(rows, i);
+        const m = legendModel(req);
+        const nameEl = row.querySelector('.name');
+        const name = nameEl ? nameEl.textContent.trim() : '';
+        let tg = row.querySelector(':scope > .cur-legend-toggle');
+        const next = row.nextElementSibling;
+        let lg = next && next.classList.contains('cur-legend') ? next : null;
+        if (!m) { if (tg) tg.remove(); if (lg) lg.remove(); return; }
+        anyLegend = true;
+        names.push(name);
+        if (!tg) {
+          tg = document.createElement('button');
+          tg.type = 'button';
+          tg.className = 'cur-legend-toggle';
+          tg.addEventListener('mousedown', (e) => e.stopPropagation());
+          tg.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const n = tg.parentElement.querySelector('.name');
+            const key = n ? n.textContent.trim() : '';
+            if (open.has(key)) open.delete(key); else open.add(key);
+            sync();
+          });
+          row.prepend(tg);
+        }
+        const isOpen = open.has(name);
+        if (tg.getAttribute('aria-expanded') !== String(isOpen)) {
+          tg.setAttribute('aria-expanded', String(isOpen));
+          tg.title = isOpen ? 'Hide style' : 'Show style';
+          tg.setAttribute('aria-label', `${tg.title}: ${name}`);
+        }
+        if (!isOpen) { if (lg) lg.remove(); allOpen = false; return; }
+        anyOpen = true;
+        if (!lg) {
+          lg = document.createElement('div');
+          lg.className = 'cur-legend';
+          lg.addEventListener('mousedown', (e) => e.stopPropagation());
+          lg.addEventListener('click', onLegendClick);
+          row.after(lg);
+        }
+        lg.dataset.name = name;
+        lg.__req = req;
+        ensureData(req, m);
+        const d = req.data;
+        const st = { more: more.has(name), inView: inView.has(name), counts: null, labelKey: null };
+        if (d && d.state === 'ok' && d.styles) {
+          st.labelKey = labelKeys.has(name) ? labelKeys.get(name) : d.defKey;
+          const k = st.labelKey;
+          if (k && !(k in d.names)) {
+            d.names[k] = null;
+            fetchStyleNames(m, k).then((v) => { d.names[k] = v || []; sync(); })
+              .catch((err) => { console.warn('[orbit] legend labels', err); d.names[k] = []; sync(); });
+          }
+        }
+        if (st.inView && d && d.state === 'ok' && m.kind !== 'vector') st.counts = readView(req, m, d);
+        const html = legendHtml(name, m, d, st);
+        // keep the picker's open state when the legend is redrawn while its menu is open
+        if (lg.__html !== html && !(menuEl && lg.querySelector('.cur-lg-pick[aria-expanded="true"]'))) { lg.innerHTML = html; lg.__html = html; }
+        const pad = nameEl ? `${nameEl.offsetLeft}px` : '62px';
+        if (lg.style.paddingLeft !== pad) lg.style.paddingLeft = pad;
+      });
+      // a legend left behind (its row went away or moved) goes
+      document.querySelectorAll('.gm-style .map-control-list.layer-list .layers-list > .cur-legend').forEach((l) => {
+        const p = l.previousElementSibling;
+        const t = p && p.classList.contains('layer') && p.querySelector(':scope > .cur-legend-toggle');
+        if (!t || t.getAttribute('aria-expanded') !== 'true') l.remove();
+      });
+      for (const list of document.querySelectorAll('.gm-style .map-control-list.layer-list')) {
+        list.classList.toggle('cur-legends-open', anyOpen);
+        const title = list.querySelector('.title');
+        if (!title) continue;
+        let all = title.querySelector(':scope > .cur-legends-all');
+        if (!all) {
+          all = document.createElement('button');
+          all.type = 'button';
+          all.className = 'cur-legends-all';
+          all.addEventListener('mousedown', (e) => e.stopPropagation());
+          all.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const expand = all.dataset.expand === '1';
+            open.clear();
+            if (expand) all.__names.forEach((n) => open.add(n));
+            sync();
+          });
+          const tog = title.querySelector(':scope > .cur-layers-toggle');
+          if (tog) tog.before(all); else title.appendChild(all);
+        }
+        all.__names = names;
+        all.hidden = !anyLegend;
+        const expand = !(anyLegend && allOpen);
+        all.dataset.expand = expand ? '1' : '0';
+        const label = expand ? 'Expand all styles' : 'Collapse all styles';
+        if (all.title !== label) { all.title = label; all.setAttribute('aria-label', label); }
+      }
+    };
+    setInterval(() => { try { sync(); } catch (e) { console.warn('[orbit] legends', e); } }, 700);
+    return sync;
+  };
+
   // North arrow: decorative (the map never rotates), for screenshots; bottom left, above the overview
   const setupNorth = (map) => {
     const n = document.createElement('div');
@@ -4321,6 +4811,7 @@
     const north = setupNorth(map);
     const geoLabels = setupGeoLabels(map, g);
     const syncLayerLabels = setupLayerLabels(map, g);
+    setupLegends(map);
     const sync = () => {
       const s = mapShow();
       coords.el.classList.toggle('is-off', !s.coords);
@@ -6345,7 +6836,7 @@
     menuEl = null;
     const more = document.getElementById('cur-more');
     if (more) more.setAttribute('aria-expanded', 'false');
-    document.querySelectorAll('.cur-rail-account, .cur-rail-orbit, .cur-basemap button, .cur-side-head button').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+    document.querySelectorAll('.cur-rail-account, .cur-rail-orbit, .cur-basemap button, .cur-side-head button, .cur-layer-label, .cur-lg-pick').forEach((b) => b.setAttribute('aria-expanded', 'false'));
   };
   const buildMenu = (items) => {
     const m = document.createElement('div');
