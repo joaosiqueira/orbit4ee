@@ -26,6 +26,16 @@ The GEE editor mixes three styling worlds, and the script handles each one diffe
 
 **Editor toolbar** (`initToolbar`, `MENU`). GEE's own toolbar buttons stay in the DOM but are made invisible and inert (class `cur-gee-tools`), because the "⋯" menu drives them: buttons via `.click()`, dropdown items via `pickFrom` (opens the `goog-flat-menu-button` next to a button with mousedown/mouseup and presses the matching `goog-menuitem`; `html.cur-proxy` hides the menu meanwhile). Settings clicks the hidden gear inside `settings-menu`'s shadow root (`[cur-hidden]`), so GEE's settings dropdown still anchors at the top right.
 
+**Map controls** (PAGE_CSS "controls floating on the map"). These are CSS only; the map tiles stay untouched. Google Maps' own controls get the same treatment: a `--cur-glass` card (on `.ui-root`) with a `backdrop-filter`, their sprite `<img>`s hidden and Lucide masks drawn instead. The controls are:
+- zoom: `.gm-bundled-control`;
+- full screen: `button.gm-fullscreen-control`;
+- Map/Satellite: `.gm-style-mtc-bbw`, turned into one segmented control;
+- the drawing toolbar: `.gmnoprint[role=menubar]`. Its buttons are styled by position (`nth-child`: hand, marker, line, polygon, rectangle), and the active one has `aria-checked`.
+
+The GEE Layers panel is `.map-control-list.layer-list > .inner`. The layer visualization editor is the Closure `.modal-dialog.visualization-popup`, laid out as a 2-column grid. Its radio groups (`.radio-legend > legend`) become segmented controls; GEE fixes the legend's height inline, so the theme overrides it.
+
+**Typography of the bottom panels.** Data (printed values, pixel values, `.explorer` trees, task times) uses `--cur-font-code`. Everything else uses `--cur-font-ui`: titles, section labels, hints, errors, task names and buttons. The rules exist twice, in PAGE_CSS for the slotted light DOM (Inspector) and in SHADOW_CSS for `ee-console-log` / `ee-task-pane` / `ee-remote-task-list`, so change both.
+
 All colours derive from the `--cur-*` variables in `PALETTE`. Change colours there rather than hard-coding them in rules.
 
 ## Gotchas learned from the live DOM
@@ -36,11 +46,13 @@ All colours derive from the `--cur-*` variables in `PALETTE`. Change colours the
 - Never force `display: ... !important` on GEE/Closure widgets: GEE hides parts (gamma slider, palette, RGB band selects in the layer visualization editor, the dialog close button) with an inline `display: none`, which only `!important` can beat.
 - Popups opened from a dialog can stack below it: the palette colour picker (`.jfk-bubble.ee-colorpicker`, z-index 15) sat under the visualization dialog (z-index 20), so the theme raises it.
 - Layer checkboxes in the Layers panel show/hide a sprite `<img>` (inline `display`); the theme draws the box with `:has()` on that img.
+- `ee-console`'s intro line ("Use print(...) to write to this console.") is made of bare text nodes in its shadow root, plus a `<code>`. Only `:host(ee-console)` can style the text, and anything set there is inherited by the printed output, so the output's own rules must set their font explicitly.
+- Closure radio buttons (`.jfk-radiobutton`) and `goog-flat-menu-button` react to mousedown/mouseup, not to `.click()` alone. Send the full sequence when you drive them from script.
 - `.map-control-list .layer .name` also carries the class `expand`; don't filter/invert `.expand`.
 - GEE has a native light/dark toggle (`#toogleModeButton` in `user-box`, adds `.dark`). Third-party extensions (for example eeol) also inject dark CSS that is invisible in `document.styleSheets`. Test with them disabled.
 
 ## Testing changes
 
-No automated tests beyond the syntax check. Verify in a logged-in Code Editor tab. Re-running the script on an already-themed page only hot-swaps `PAGE_CSS`/`SHADOW_CSS` (see `window.__geeCursorTheme`), so CSS can be iterated without a reload. Open every tab (Scripts/Docs/Assets, Inspector/Console/Tasks) and run a script that prints objects, a chart and an error, and that adds a `ui.Panel` with widgets to the map.
+No automated tests beyond the syntax check. Verify in a logged-in Code Editor tab. Re-running the script on an already-themed page only hot-swaps `PAGE_CSS`/`SHADOW_CSS` (see `window.__geeCursorTheme`), so CSS can be iterated without a reload. For example, serve the file on localhost and run `(0,eval)(await fetch(url).then(r => r.text()))` in the page. JS changes (layout, rail, tabs, toolbar) need a page reload with the userscript manager's copy updated. Open every tab (Scripts/Docs/Assets, Inspector/Console/Tasks) and run a script that prints objects, a chart and an error, and that adds a `ui.Panel` with widgets to the map. Also check the map controls, open a layer's visualization editor in both modes (1 band + Palette with the colour picker, 3 bands + Gamma) and click the map to fill the Inspector. The person testing is working in their own account. Restore any editor text you replace, never click Save, and close dialogs without Apply.
 
 Bump `@version` in the userscript header when releasing; userscript managers update from `@updateURL` (raw file on `master`).
