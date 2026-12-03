@@ -2685,7 +2685,33 @@
   :host(ee-remote-task-list) .show-more {
     font: 500 12px var(--cur-font-ui) !important; letter-spacing: 0 !important; text-transform: none !important;
   }
-  :host(ee-staleness-indicator) .text { font: 500 11px var(--cur-font-code) !important; }
+  /* Unsubmitted tasks' header: "Updating…" in UI type with a small loader, then Clear and Run all as
+     24px ghost buttons (never GEE's filled RUN ALL): Clear muted, Run all with an accent play */
+  :host(ee-staleness-indicator) .text { font: 400 11px/14px var(--cur-font-ui) !important; text-transform: none !important; letter-spacing: 0 !important; }
+  :host(ee-staleness-indicator) .stale { align-items: center; gap: 6px; }
+  :host(ee-staleness-indicator) .spinner {
+    flex: none; width: 12px !important; height: 12px !important; margin: 0 !important; font-size: 0; overflow: hidden;
+    background: var(--cur-fg-muted) !important; background-image: none !important; ${maskCss('loader', '12px')} animation: cur-spin 1s linear infinite;
+  }
+  :host(ee-staleness-indicator) .spinner > * { visibility: hidden; }
+  :host(ee-task-pane) .section-header { align-items: center; gap: 4px; }
+  :host(ee-task-pane) ee-button.clear-button, :host(ee-task-pane) ee-button.run-all-button { margin: 0 !important; }
+  :host(ee-button.clear-button) paper-button, :host(ee-button.run-all-button) paper-button,
+  :host(ee-button.run-all-button) paper-button.action {
+    height: 24px !important; min-width: 0 !important; margin: 0 !important; padding: 0 8px !important; box-sizing: border-box;
+    display: inline-flex !important; align-items: center; gap: 6px; white-space: nowrap;
+    border: 0 !important; border-radius: 6px !important; background: transparent !important; box-shadow: none !important;
+    font: 500 12px/16px var(--cur-font-ui) !important; text-transform: none !important; letter-spacing: 0 !important;
+  }
+  :host(ee-button.clear-button) paper-button { color: var(--cur-fg-muted) !important; }
+  :host(ee-button.run-all-button) paper-button, :host(ee-button.run-all-button) paper-button.action { color: var(--cur-fg) !important; }
+  :host(ee-button.run-all-button) paper-button::before {
+    content: ''; flex: none; width: 14px; height: 14px; background: var(--cur-accent); ${maskCss('play', '14px')}
+  }
+  :host(ee-button.clear-button) paper-button:hover, :host(ee-button.run-all-button) paper-button:hover,
+  :host(ee-button.run-all-button) paper-button.action:hover { background: var(--cur-bg-hover) !important; color: var(--cur-fg-strong) !important; filter: none; }
+  :host(ee-button.clear-button) paper-button[disabled], :host(ee-button.run-all-button) paper-button[disabled] { color: var(--cur-fg-subtle) !important; background: transparent !important; }
+  :host(ee-button.run-all-button) paper-button[disabled]::before { background: var(--cur-fg-subtle); }
 
   /* settings */
   :host(settings-menu) .settings-menu-button { background: transparent !important; border: 1px solid transparent !important; border-radius: var(--cur-radius-sm) !important; }
