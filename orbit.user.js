@@ -101,6 +101,7 @@
     'messages-square': `<path d='M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z'/><path d='M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1'/>`,
     circle: `<circle cx='12' cy='12' r='9'/>`,
     x: `<path d='M18 6 6 18'/><path d='m6 6 12 12'/>`,
+    download: `<path d='M12 15V3'/><path d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/><path d='m7 10 5 5 5-5'/>`,
     plus: `<path d='M5 12h14'/><path d='M12 5v14'/>`,
     import: `<path d='M12 3v12'/><path d='m8 11 4 4 4-4'/><path d='M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4'/>`,
     // editor toolbar
@@ -1722,6 +1723,31 @@
   }
   .ui-chart .pop-out-icon:hover { background: var(--cur-bg-hover) !important; color: var(--cur-fg); }
   .ui-chart .pop-out-icon:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
+  /* the expanded chart (openChartModal): a modal over the workspace, never a new window */
+  .cur-chart-modal { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; }
+  .cur-chart-modal::before { content: ''; position: absolute; inset: 0; background: #000; opacity: var(--cur-scrim); }
+  .cur-cm-card {
+    position: relative; display: flex; flex-direction: column; box-sizing: border-box;
+    width: min(1200px, calc(100vw - 80px)); height: min(760px, calc(100vh - 56px));
+    background: var(--cur-dialog-bg); backdrop-filter: blur(14px) saturate(1.2);
+    border: 1px solid var(--cur-border); border-radius: 12px; box-shadow: var(--cur-shadow-lg);
+    overflow: hidden; font: 400 12px/16px var(--cur-font-ui); color: var(--cur-fg); animation: cur-pop .14s ease-out;
+  }
+  .cur-cm-head { height: 48px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 10px 0 16px; border-bottom: 1px solid var(--cur-hairline); }
+  .cur-cm-head h2 { flex: 1; min-width: 0; margin: 0; font: 600 14px/20px var(--cur-font-ui); color: var(--cur-fg-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cur-cm-over { margin-right: 4px; font: 600 11px/14px var(--cur-font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--cur-fg-muted); }
+  .cur-cm-head button {
+    all: unset; box-sizing: border-box; height: 28px; padding: 0 8px; border-radius: 6px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px; color: var(--cur-fg-muted); font: 500 12px/16px var(--cur-font-ui);
+  }
+  .cur-cm-head button::before { content: ''; width: 14px; height: 14px; flex: none; background: currentColor; ${maskCss('download', '14px')} }
+  .cur-cm-head button.cur-cm-close { width: 28px; padding: 0; justify-content: center; }
+  .cur-cm-head button.cur-cm-close::before { width: 16px; height: 16px; ${maskCss('x', '16px')} }
+  .cur-cm-head button:hover { background: var(--cur-bg-hover); color: var(--cur-fg); }
+  .cur-cm-head button:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
+  .cur-cm-sep { width: 1px; height: 16px; margin: 0 6px; background: var(--cur-hairline); }
+  .cur-cm-body { flex: 1; min-height: 0; display: flex; padding: 16px 20px 12px; }
+  .cur-cm-plot { flex: 1; min-width: 0; height: 100%; }
   /* a chart printed to the Console is a card: hairline border, radius 8, page ground */
   ee-console-log > .ui-chart {
     border: 1px solid var(--cur-border) !important; border-radius: 8px;
@@ -5947,8 +5973,8 @@
     if (pop && !pop.hasAttribute('role')) {
       pop.setAttribute('role', 'button');
       pop.setAttribute('tabindex', '0');
-      pop.setAttribute('aria-label', 'Open in a new window');
-      pop.title = 'Open in a new window';
+      pop.setAttribute('aria-label', 'Expand chart');
+      pop.title = 'Expand chart';
       pop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pop.click(); } });
     }
     const px = (v) => (typeof v === 'number' ? v + 'px' : String(v));
@@ -6047,6 +6073,8 @@
       const orig = C.prototype.draw;
       const wrapped = function (data, options, state) {
         const el = this.getContainer && this.getContainer();
+        if (el && !this.__orbitModal) el.__orbitChart = this;
+        this.__orbitType = type;
         this.__orbitArgs = [data, deepClone(options || {}), state];
         this.__orbitRender = () => {
           const [d0, o0, st] = this.__orbitArgs;
@@ -6124,6 +6152,93 @@
     }
     return n > 0;
   };
+  // ---------- the expanded chart: GEE's pop-out opens a new window; Orbit opens a modal instead
+  const chartCsv = (dt) => {
+    const q = (v) => {
+      if (v == null) return '';
+      const t = v instanceof Date ? v.toISOString() : String(v);
+      return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+    };
+    const nc = dt.getNumberOfColumns(), nr = dt.getNumberOfRows();
+    const lines = [Array.from({ length: nc }, (_, c) => q(dt.getColumnLabel(c) || dt.getColumnId(c))).join(',')];
+    for (let r = 0; r < nr; r++) lines.push(Array.from({ length: nc }, (_, c) => q(dt.getValue(r, c))).join(','));
+    return lines.join('\n');
+  };
+  const saveAs = (name, href) => {
+    const a = document.createElement('a');
+    a.href = href; a.download = name; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+    if (href.startsWith('blob:')) setTimeout(() => URL.revokeObjectURL(href), 4000);
+  };
+  const openChartModal = (src, opener) => {
+    const gv = google.visualization;
+    const C = gv[src.__orbitType];
+    if (!C || !src.__orbitArgs) return false;
+    const [data, o0, state] = src.__orbitArgs;
+    const opts = deepClone(o0);
+    const title = typeof opts.title === 'string' && opts.title.trim() ? opts.title.trim() : '';
+    delete opts.title; delete opts.width;
+    opts.height = '100%'; // fill the modal's body
+    const name = (title || src.__orbitType.replace(/Chart$/, '') + ' chart');
+    const file = name.replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') || 'chart';
+    const wrap = document.createElement('div');
+    wrap.className = 'cur-chart-modal';
+    wrap.innerHTML = `<div class="cur-cm-card" role="dialog" aria-modal="true"><div class="cur-cm-head"><h2></h2><span class="cur-cm-over">Download</span>`
+      + `<button type="button" data-f="csv">CSV</button><button type="button" data-f="svg">SVG</button><button type="button" data-f="png">PNG</button>`
+      + `<span class="cur-cm-sep"></span><button type="button" class="cur-cm-close" aria-label="Close" title="Close (Esc)"></button></div>`
+      + `<div class="cur-cm-body"><div class="cur-cm-plot"></div></div></div>`;
+    wrap.querySelector('h2').textContent = name;
+    wrap.querySelector('.cur-cm-card').setAttribute('aria-label', name);
+    document.body.appendChild(wrap);
+    const plot = wrap.querySelector('.cur-cm-plot');
+    let chart = null;
+    try {
+      chart = new C(plot);
+      chart.__orbitModal = true;
+      chart.draw(data, opts, state);
+    } catch (e) { /* leave the modal empty rather than break the page */ }
+    const close = () => {
+      document.removeEventListener('keydown', onKey, true);
+      try { if (chart && chart.__ec) chart.clearChart(); } catch (e) { /* gone */ }
+      if (chart) CHARTS.delete(chart);
+      wrap.remove();
+      if (opener && opener.isConnected) opener.focus();
+    };
+    const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } };
+    document.addEventListener('keydown', onKey, true);
+    wrap.addEventListener('mousedown', (e) => { if (e.target === wrap) close(); });
+    wrap.querySelector('.cur-cm-close').addEventListener('click', close);
+    wrap.querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click', () => {
+      const f = b.dataset.f;
+      try {
+        if (f === 'csv') {
+          saveAs(file + '.csv', URL.createObjectURL(new Blob([chartCsv(data)], { type: 'text/csv;charset=utf-8' })));
+        } else if (f === 'png') {
+          const uri = chart.__ec ? chart.__ec.getDataURL({ type: 'png', pixelRatio: 2, backgroundColor: chartTokens().bg }) : chart.getImageURI();
+          saveAs(file + '.png', uri);
+        } else {
+          let svg = chart.__ec && chart.__ec.renderToSVGString ? chart.__ec.renderToSVGString() : '';
+          if (!svg) { const el = plot.querySelector('svg'); svg = el ? new XMLSerializer().serializeToString(el) : ''; }
+          if (svg) saveAs(file + '.svg', URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })));
+        }
+      } catch (e) { /* nothing to save */ }
+    }));
+    wrap.querySelector('.cur-cm-close').focus();
+    return true;
+  };
+  // the pop-out's click is taken before GEE's own listener on the icon
+  const hookChartPopOut = () => {
+    if (hookChartPopOut.done) return;
+    hookChartPopOut.done = true;
+    document.addEventListener('click', (e) => {
+      const pop = e.target instanceof Element && e.target.closest('.ui-chart > .pop-out-icon');
+      if (!pop) return;
+      const host = [...pop.parentElement.children].find((c) => c.__orbitChart);
+      if (!host || !host.__orbitChart.__orbitArgs) return;
+      if (openChartModal(host.__orbitChart, pop)) { e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true);
+  };
+
   // the theme changed: redraw every chart on the page with the new tokens
   const redrawCharts = () => {
     for (const c of [...CHARTS]) {
@@ -6135,6 +6250,7 @@
 
   const start = () => {
     hookMaps();
+    hookChartPopOut();
     { const t = setInterval(() => { if (hookCharts()) clearInterval(t); }, 1000); }
     setInterval(hookRunCapture, 1000);
     setInterval(syncGeoBadges, 400);
