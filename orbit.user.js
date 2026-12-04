@@ -113,6 +113,7 @@
     gauge: `<path d='m12 14 4-4'/><path d='M3.34 19a10 10 0 1 1 17.32 0'/>`,
     // map controls
     minus: `<path d='M5 12h14'/>`,
+    'maximize-2': `<path d='M15 3h6v6'/><path d='M9 21H3v-6'/><path d='M21 3l-7 7'/><path d='M3 21l7-7'/>`,
     maximize: `<path d='M8 3H5a2 2 0 0 0-2 2v3'/><path d='M21 8V5a2 2 0 0 0-2-2h-3'/><path d='M3 16v3a2 2 0 0 0 2 2h3'/><path d='M16 21h3a2 2 0 0 0 2-2v-3'/>`,
     hand: `<path d='M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2'/><path d='M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2'/><path d='M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8'/><path d='M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15'/>`,
     'map-pin': `<path d='M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0'/><circle cx='12' cy='10' r='3'/>`,
@@ -1707,14 +1708,26 @@
   .ui-chart, .ui-chart .chart-table-header { color: var(--cur-fg); }
   .ui-chart .chart-table-header { background: var(--cur-bg-elev) !important; border-color: var(--cur-border) !important; }
   .ui-chart.loading::before, .ui-thumbnail.loading::before { color: var(--cur-fg-muted) !important; }
-  .ui-chart.loaded .pop-out-icon { filter: invert(.85); }
+  /* GEE's chart pop-out (a bigger chart in its own window, with exports): a 24px ghost icon button at the
+     card's top right (DS ChartNext "Open in a new window") */
+  .ui-chart { position: relative; }
+  .ui-chart .pop-out-icon {
+    position: absolute !important; top: 6px !important; right: 6px !important; left: auto !important; z-index: 2;
+    width: 24px !important; height: 24px !important; margin: 0 !important; padding: 0 !important;
+    border-radius: 6px; background: none !important; filter: none !important; opacity: 1 !important;
+    color: var(--cur-fg-muted); cursor: pointer; box-sizing: border-box;
+  }
+  .ui-chart .pop-out-icon::before {
+    content: ''; position: absolute; inset: 0; background-color: currentColor; ${maskCss('maximize-2', '14px')}
+  }
+  .ui-chart .pop-out-icon:hover { background: var(--cur-bg-hover) !important; color: var(--cur-fg); }
+  .ui-chart .pop-out-icon:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
   /* a chart printed to the Console is a card: hairline border, radius 8, page ground */
   ee-console-log > .ui-chart {
     border: 1px solid var(--cur-border) !important; border-radius: 8px;
     padding: 10px 12px 8px; box-sizing: border-box; overflow: visible; position: relative;
   }
   html body ee-console-log > .ui-chart.ui-widget, html body ee-console-log > .ui-chart.ui-widget[style] { background: var(--cur-bg) !important; }
-  ee-console-log > .ui-chart .pop-out-icon { position: absolute; top: 8px; right: 8px; z-index: 1; }
   ee-console-log > .ui-chart svg rect[fill="#ffffff"], ee-console-log > .ui-chart svg rect[fill="white"] { fill: transparent; }
   ee-console-log > .ui-chart svg text[font-weight="bold"] { font-size: 12px; font-weight: 600; }
   .ui-split-panel.wipe > .goog-splitpane > .goog-splitpane-handle { box-shadow: none !important; background: var(--cur-accent) !important; }
@@ -5790,7 +5803,7 @@
         ...(legendPos === 'right' ? { orient: 'vertical', right: 0, top: 'middle' }
           : legendPos === 'bottom' ? { left: 0, bottom: 0 }
           : legendPos === 'left' ? { orient: 'vertical', left: 0, top: 'middle' }
-          : { left: 0, top: titleH }),
+          : { left: 0, right: 32, top: titleH }),
       },
       tooltip: { confine: true, backgroundColor: t.elev, borderColor: t.hair, borderWidth: 1, padding: [8, 10],
         extraCssText: 'border-radius:8px;box-shadow:var(--cur-shadow);', textStyle: { color: t.fg } },
@@ -5928,6 +5941,15 @@
       const near = (v, n) => typeof v === 'number' && n && Math.abs(v - n) <= 2;
       if (near(o.width, card.offsetWidth)) delete o.width;
       if (near(o.height, card.offsetHeight)) delete o.height;
+    }
+    // GEE's pop-out is a bare div: make it a labelled button that the keyboard reaches
+    const pop = inCard && card.querySelector(':scope > .pop-out-icon');
+    if (pop && !pop.hasAttribute('role')) {
+      pop.setAttribute('role', 'button');
+      pop.setAttribute('tabindex', '0');
+      pop.setAttribute('aria-label', 'Open in a new window');
+      pop.title = 'Open in a new window';
+      pop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pop.click(); } });
     }
     const px = (v) => (typeof v === 'number' ? v + 'px' : String(v));
     el.style.width = o.width ? px(o.width) : '100%';
