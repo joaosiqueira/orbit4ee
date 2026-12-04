@@ -1724,7 +1724,7 @@
   .ui-chart .pop-out-icon:hover { background: var(--cur-bg-hover) !important; color: var(--cur-fg); }
   .ui-chart .pop-out-icon:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
   /* the expanded chart (openChartModal): a modal over the workspace, never a new window */
-  .cur-chart-modal { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; }
+  .cur-chart-modal { position: fixed; inset: 0; z-index: 1000100; /* above the map's overview (1000001) */ display: grid; place-items: center; }
   .cur-chart-modal::before { content: ''; position: absolute; inset: 0; background: #000; opacity: var(--cur-scrim); }
   .cur-cm-card {
     position: relative; display: flex; flex-direction: column; box-sizing: border-box;
@@ -4637,9 +4637,13 @@
     const nameOf = (v) => { if (!names) return null; const i = values ? values.indexOf(v) : -1; return i >= 0 ? names[i] : null; };
     const min = m.min && m.min[0], max = m.max && m.max[0];
     const pal = m.palette;
-    if (pal && lgInt(min) && lgInt(max) && max > min && pal.length === max - min + 1 && pal.length <= 64) {
-      return pal.map((c, i) => ({ v: min + i, color: c, name: nameOf(min + i) }));
+    const lookup = pal && lgInt(min) && lgInt(max) && max > min && pal.length === max - min + 1;
+    // a lookup palette (one colour per code, MapBiomas' 0–N for example) with the band's class values:
+    // only those classes, each in its code's colour
+    if (lookup && values && values.every((v) => lgInt(v) && v >= min && v <= max)) {
+      return values.map((v, i) => ({ v, color: pal[v - min], name: names ? names[i] : null }));
     }
+    if (lookup && pal.length <= 256) return pal.map((c, i) => ({ v: min + i, color: c, name: nameOf(min + i) }));
     if (pal && values && pal.length === values.length) return values.map((v, i) => ({ v, color: pal[i], name: names ? names[i] : null }));
     if (!pal && min == null && max == null && values && cpal && cpal.length === values.length) {
       return values.map((v, i) => ({ v, color: lgColor(cpal[i]), name: names ? names[i] : null }));
@@ -5768,6 +5772,7 @@
     if (a >= 1e9) return f(v / 1e9, 'B');
     if (a >= 1e6) return f(v / 1e6, 'M');
     if (a >= 1e4) return f(v / 1e3, 'K');
+    if (a >= 100) return String(Math.round(v));
     if (a === 0 || a >= 1) return String(+v.toFixed(2));
     return String(+v.toPrecision(2));
   };
@@ -5834,7 +5839,7 @@
       tooltip: { confine: true, backgroundColor: t.elev, borderColor: t.hair, borderWidth: 1, padding: [8, 10],
         extraCssText: 'border-radius:8px;box-shadow:var(--cur-shadow);', textStyle: { color: t.fg } },
     };
-    const grid = { left: 4, right: legendPos === 'right' ? 110 : 12, top: titleH + legendTop + 10, bottom: legendPos === 'bottom' ? 28 : 4, containLabel: true };
+    const grid = { left: 4, right: legendPos === 'right' ? 110 : 20, top: titleH + legendTop + 10, bottom: legendPos === 'bottom' ? 28 : 4, containLabel: true };
     const domName = (tab.dom.label && tab.series.length) ? tab.dom.label : '';
     const axisName = (txt, gap, vertical) => (txt ? { name: String(txt), nameLocation: 'middle', nameGap: gap,
       nameTextStyle: { color: t.muted, fontSize: 11, fontFamily: t.fontStack }, ...(vertical ? { nameRotate: 90 } : {}) } : {});
@@ -5856,10 +5861,21 @@
       const rightLegend = legendPos !== 'none' && legendPos !== 'bottom';
       const cx = rightLegend ? '36%' : '50%', cy = `calc(50% + ${titleH / 2}px)`;
       return Object.assign(base, {
-        legend: legendPos === 'none' ? { show: false } : Object.assign(base.legend, rightLegend ? { orient: 'vertical', left: 'auto', right: 0, top: 'middle' } : {}),
+        // each entry carries its share of the whole, in the code font
+        legend: legendPos === 'none' ? { show: false } : Object.assign(base.legend, rightLegend ? { orient: 'vertical', left: 'auto', right: 0, top: 'middle' } : {}, {
+          formatter: (n) => {
+            const d = data.find((x) => x.name === n);
+            const pct = d && total ? (100 * (+d.value || 0) / total) : null;
+            return pct == null ? n : `{n|${n}}{p|${pct >= 10 ? Math.round(pct) : +pct.toFixed(1)}%}`;
+          },
+          textStyle: Object.assign({}, base.legend && base.legend.textStyle, { rich: {
+            n: { color: t.muted, fontSize: 12, fontFamily: t.fontStack, padding: [0, 8, 0, 0] },
+            p: { color: t.fg, fontSize: 12, fontFamily: t.v('font-code') || 'monospace' },
+          } }),
+        }),
         tooltip: Object.assign(base.tooltip, { trigger: 'item', formatter: (p) => tipCard(p.name, [{ color: p.color, name: (tab.series[0] && tab.series[0].label) || 'Value', value: fullNum(p.value) + '  ·  ' + p.percent + '%' }]) }),
         graphic: hole > 0 ? [{ type: 'group', left: cx, top: 'middle', bounding: 'raw', children: [
-          { type: 'text', style: { text: shortNum(total), fill: t.fg, font: `600 14px ${t.fontStack}`, textAlign: 'center', textVerticalAlign: 'bottom' } },
+          { type: 'text', style: { text: Math.abs(total) >= 1e5 ? shortNum(total) : total.toLocaleString('en-US', { maximumFractionDigits: Math.abs(total) >= 100 ? 0 : 2 }), fill: t.fg, font: `600 14px ${t.fontStack}`, textAlign: 'center', textVerticalAlign: 'bottom' } },
           { type: 'text', top: 2, style: { text: 'total', fill: t.muted, font: `400 11px ${t.fontStack}`, textAlign: 'center', textVerticalAlign: 'top' } },
         ] }] : undefined,
         series: [{ type: 'pie', radius: [Math.round(hole * 82) + '%', '82%'], center: [cx, '50%'], data, label: { show: false }, labelLine: { show: false },
@@ -5900,11 +5916,14 @@
     const area = type === 'AreaChart' || type === 'SteppedAreaChart';
     const stacked = !!o.isStacked;
     const numDom = domType === 'number';
-    const catAxis = !scatter && !timeDom && !numDom ? true : bars; // columns always on categories
+    // columns always on categories; so are stacked lines and areas (ECharts would stack a value domain's x too)
+    // integer domains with few rows (years, for example) read best as categories: 1985, 1990… not 1985, 1990, 2000
+    const intDom = numDom && tab.rows.length <= 200 && tab.rows.every((r) => Number.isInteger(r[0]));
+    const catAxis = !scatter && (!timeDom && !numDom || bars || stacked || intDom);
     const domAxis = catAxis
       ? { type: 'category', data: tab.rows.map((r) => fmtDom(r[0])), boundaryGap: bars,
           axisLabel: { color: t.muted, fontSize: 11, hideOverlap: true }, axisLine: { lineStyle: { color: t.strong } }, axisTick: { show: false }, ...axisName(H.title || '', 26) }
-      : { type: timeDom ? 'time' : 'value', scale: !timeDom, splitNumber: 5, axisLabel: { color: t.muted, fontSize: 11, hideOverlap: true, ...(timeDom ? {} : { formatter: shortNum }) },
+      : { type: timeDom ? 'time' : 'value', scale: !timeDom, splitNumber: 5, ...(scatter ? {} : { min: 'dataMin', max: 'dataMax' }), axisLabel: { color: t.muted, fontSize: 11, hideOverlap: true, ...(timeDom ? {} : { formatter: shortNum }) },
           splitLine: { show: scatter, lineStyle: { color: t.border } }, axisLine: { show: !scatter, lineStyle: { color: t.strong } }, axisTick: { show: false },
           ...viewWin(H), ...axisName(H.title || (scatter ? domName : ''), 26) };
     const valAx = valueAxis(V, true);
@@ -6050,7 +6069,13 @@
         if (gv.events) gv.events.trigger(inst, 'select', {});
       });
       if (window.ResizeObserver) {
-        const ro = new ResizeObserver(() => { if (inst.__ec && el.isConnected && el.clientWidth) inst.__ec.resize(); });
+        // resized a frame later: resizing inside the observer's callback makes Chrome report a
+        // "ResizeObserver loop" error, which GEE prints in the Console
+        let raf = 0;
+        const ro = new ResizeObserver(() => {
+          cancelAnimationFrame(raf);
+          raf = requestAnimationFrame(() => { if (inst.__ec && el.isConnected && el.clientWidth) inst.__ec.resize(); });
+        });
         ro.observe(el);
       }
     }
