@@ -47,6 +47,10 @@ Colours you set yourself in code (for example `ui.Label` backgrounds in a legend
 2. Install the theme: [click to install `orbit.user.js`](https://raw.githubusercontent.com/joaosiqueira/dark-mode-gee/master/orbit.user.js).
 3. Reload the Code Editor.
 
+### As a Chrome extension (development)
+
+Run `node scripts/build-extension.mjs` (Node 18 or later). Then open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick `dist/extension`. Turn the Tampermonkey copy off while the extension is on, so the theme doesn't load twice. The build also writes `dist/orbit-for-earth-engine-<version>.zip` for the Chrome Web Store.
+
 If you use another extension that also darkens the Code Editor (for example the eeol dark mode), turn its dark mode off so the two themes don't conflict.
 
 ## Customising

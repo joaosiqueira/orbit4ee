@@ -7188,7 +7188,9 @@
 
   // ----- Orbit menu (the rail's Orbit button): the theme's own settings and links -----
   const ORBIT_REPO = 'https://github.com/joaosiqueira/dark-mode-gee';
-  const orbitVersion = () => { try { return GM_info.script.version; } catch (_) { return ''; } };
+  // the Chrome extension's build writes its version here (its scripts have no GM_info); empty when hot-loaded
+  const BUILD_VERSION = '';
+  const orbitVersion = () => { try { return GM_info.script.version; } catch (_) { return BUILD_VERSION; } };
   const openUrl = (url) => window.open(url, '_blank', 'noopener');
   const THEME_ICONS = { dark: 'moon', light: 'sun', classic: 'app-window' };
   const setTheme = (mode) => {
