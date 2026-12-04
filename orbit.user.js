@@ -103,6 +103,7 @@
     x: `<path d='M18 6 6 18'/><path d='m6 6 12 12'/>`,
     download: `<path d='M12 15V3'/><path d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/><path d='m7 10 5 5 5-5'/>`,
     plus: `<path d='M5 12h14'/><path d='M12 5v14'/>`,
+    'a-large-small': `<path d='M21 14h-5'/><path d='M16 16v-3.5a2.5 2.5 0 0 1 5 0V16'/><path d='M4.5 13h6'/><path d='m3 16 4.5-9 4.5 9'/>`,
     import: `<path d='M12 3v12'/><path d='m8 11 4 4 4-4'/><path d='M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4'/>`,
     // editor toolbar
     play: `<path d='M6 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L7.5 3.64A1 1 0 0 0 6 4.5z' fill='black'/>`,
@@ -1745,6 +1746,15 @@
   .cur-cm-head button.cur-cm-close::before { width: 16px; height: 16px; ${maskCss('x', '16px')} }
   .cur-cm-head button:hover { background: var(--cur-bg-hover); color: var(--cur-fg); }
   .cur-cm-head button:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
+  .cur-cm-zico { width: 16px; height: 16px; margin-right: 6px; flex: none; background: var(--cur-fg-muted); ${maskCss('a-large-small', '16px')} }
+  .cur-cm-zoom { display: inline-flex; align-items: center; height: 28px; box-sizing: border-box; border: 1px solid var(--cur-border); border-radius: 6px; margin-right: 2px; }
+  .cur-cm-head .cur-cm-zoom button { width: 26px; height: 26px; padding: 0; justify-content: center; border-radius: 5px; }
+  .cur-cm-head .cur-cm-zoom button::before { width: 14px; height: 14px; ${maskCss('minus', '14px')} }
+  .cur-cm-head .cur-cm-zoom button[data-z="1"]::before { ${maskCss('plus', '14px')} }
+  .cur-cm-head .cur-cm-zoom button.cur-cm-zv { width: auto; min-width: 44px; padding: 0 4px; border-radius: 0; color: var(--cur-fg);
+    border-left: 1px solid var(--cur-border); border-right: 1px solid var(--cur-border); font: 500 12px/16px var(--cur-font-code); }
+  .cur-cm-head .cur-cm-zoom button.cur-cm-zv::before { content: none; }
+  .cur-cm-head .cur-cm-zoom button:disabled { opacity: .4; cursor: default; background: none; }
   .cur-cm-sep { width: 1px; height: 16px; margin: 0 6px; background: var(--cur-hairline); }
   .cur-cm-body { flex: 1; min-height: 0; display: flex; padding: 16px 20px 12px; }
   .cur-cm-plot { flex: 1; min-width: 0; height: 100%; }
@@ -1800,7 +1810,7 @@
   /* a printed chart's card: 248px of plot (DS Chart), unless the script set a height */
   ee-console-log > .ui-chart:not([style*="height"]) { height: 268px; }
   .cur-ech svg text { font-family: var(--cur-font-ui); }
-  .cur-ech-tip { font: 400 12px/18px var(--cur-font-ui); color: var(--cur-fg-muted); min-width: 120px; }
+  .cur-ech-tip { font: 400 12px/18px var(--cur-font-ui); color: var(--cur-fg-muted); min-width: 120px; zoom: var(--cur-chart-k, 1); }
   .cur-ech-tip__h { font-weight: 600; color: var(--cur-fg); margin-bottom: 2px; }
   .cur-ech-tip__r { display: flex; align-items: center; gap: 6px; }
   .cur-ech-tip__r i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
@@ -6002,6 +6012,22 @@
     el.style.height = o.height ? px(o.height) : inCard ? '100%' : '248px';
     if (inCard) el.style.alignSelf = 'stretch';
   };
+  // the expanded chart's text scale: font sizes, legend marks and gaps, axis name gaps, point sizes,
+  // line widths, the title and legend rows (grid / legend top) and the donut total's font
+  const SCALE_KEYS = new Set(['fontSize', 'itemWidth', 'itemHeight', 'itemGap', 'nameGap', 'symbolSize']);
+  const scaleOption = (o, k, key, parent) => {
+    if (Array.isArray(o)) return o.map((x) => scaleOption(x, k, key, parent));
+    if (o == null || typeof o !== 'object') {
+      if (typeof o === 'number' && (SCALE_KEYS.has(key) || (key === 'top' && (parent === 'legend' || parent === 'grid'))
+        || (key === 'width' && parent === 'lineStyle') || (key === 'right' && parent === 'grid'))) return Math.round(o * k * 10) / 10;
+      if (typeof o === 'string' && key === 'font') return o.replace(/(\d+(?:\.\d+)?)px/, (m, n) => Math.round(n * k) + 'px');
+      return o;
+    }
+    if (o instanceof Date || typeof o.colorStops !== 'undefined') return o;
+    const r = {};
+    for (const [kk, v] of Object.entries(o)) r[kk] = typeof v === 'function' ? v : scaleOption(v, k, kk, key);
+    return r;
+  };
   // draw a chart instance with ECharts; returns false when it can't
   const echartsDraw = (inst, type, data, options) => {
     const ec = window.echarts;
@@ -6013,6 +6039,7 @@
     let opt;
     try { opt = chartToEcharts(type, data, o); } catch (e) { opt = null; }
     if (!opt) return false;
+    if (inst.__orbitScale && inst.__orbitScale !== 1) opt = scaleOption(opt, inst.__orbitScale);
     const gv = google.visualization;
     if (!inst.__ec) {
       // GEE makes a new chart object for the same container when it redraws on a resize: the old
@@ -6110,6 +6137,12 @@
             opts = deepClone(o0);
             dropGeeLegend(opts);
             fillIn(opts, chartDefaults(type, opts));
+            const k = this.__orbitScale || 1;
+            if (k !== 1) {
+              if (opts.fontSize == null) opts.fontSize = 12;
+              const sz = (x) => { if (isPlain(x)) Object.keys(x).forEach((kk) => { if (kk === 'fontSize' && typeof x[kk] === 'number') x[kk] = Math.round(x[kk] * k); else sz(x[kk]); }); };
+              sz(opts);
+            }
             if (el) fitChartBox(el, opts);
             this.__orbitColors = opts.colors;
             d = hideSeries(gv, d0, opts, this.__orbitHidden || new Set());
@@ -6208,18 +6241,46 @@
     const file = name.replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') || 'chart';
     const wrap = document.createElement('div');
     wrap.className = 'cur-chart-modal';
-    wrap.innerHTML = `<div class="cur-cm-card" role="dialog" aria-modal="true"><div class="cur-cm-head"><h2></h2><span class="cur-cm-over">Download</span>`
-      + `<button type="button" data-f="csv">CSV</button><button type="button" data-f="svg">SVG</button><button type="button" data-f="png">PNG</button>`
+    wrap.innerHTML = `<div class="cur-cm-card" role="dialog" aria-modal="true"><div class="cur-cm-head"><h2></h2>`
+      + `<span class="cur-cm-zico" title="Text size"></span><span class="cur-cm-zoom" role="group" aria-label="Text size">`
+      + `<button type="button" data-z="-1" aria-label="Smaller text" title="Smaller text (−)"></button><button type="button" class="cur-cm-zv" data-z="0" title="Reset to 125% (0)"></button>`
+      + `<button type="button" data-z="1" aria-label="Larger text" title="Larger text (+)"></button></span><span class="cur-cm-sep"></span>`
+      + `<span class="cur-cm-over">Download</span><button type="button" data-f="csv">CSV</button><button type="button" data-f="svg">SVG</button><button type="button" data-f="png">PNG</button>`
       + `<span class="cur-cm-sep"></span><button type="button" class="cur-cm-close" aria-label="Close" title="Close (Esc)"></button></div>`
       + `<div class="cur-cm-body"><div class="cur-cm-plot"></div></div></div>`;
     wrap.querySelector('h2').textContent = name;
     wrap.querySelector('.cur-cm-card').setAttribute('aria-label', name);
     document.body.appendChild(wrap);
     const plot = wrap.querySelector('.cur-cm-plot');
+    // text scale: opens at 125%, 75–200% in steps of 25, remembered
+    const ZDEF = 1.25, ZMIN = 0.75, ZMAX = 2;
+    let k = parseFloat(localStorage.getItem('orbit.chartScale'));
+    if (!(k >= ZMIN && k <= ZMAX)) k = ZDEF;
     let chart = null;
+    const zv = wrap.querySelector('.cur-cm-zv');
+    const showZ = () => {
+      zv.textContent = Math.round(k * 100) + '%';
+      wrap.querySelector('[data-z="-1"]').disabled = k <= ZMIN + 1e-6;
+      wrap.querySelector('[data-z="1"]').disabled = k >= ZMAX - 1e-6;
+      plot.style.setProperty('--cur-chart-k', String(k));
+    };
+    const setZ = (nk) => {
+      nk = Math.round(Math.min(ZMAX, Math.max(ZMIN, nk)) * 4) / 4;
+      if (nk === k) return;
+      k = nk;
+      if (k === ZDEF) localStorage.removeItem('orbit.chartScale'); else localStorage.setItem('orbit.chartScale', String(k));
+      showZ();
+      if (chart) { chart.__orbitScale = k; try { chart.__orbitRender ? chart.__orbitRender() : chart.draw(data, opts, state); } catch (e) { /* keep the drawing */ } }
+    };
+    wrap.querySelectorAll('[data-z]').forEach((b) => b.addEventListener('click', () => {
+      const d = +b.dataset.z;
+      setZ(d === 0 ? ZDEF : k + d * 0.25);
+    }));
+    showZ();
     try {
       chart = new C(plot);
       chart.__orbitModal = true;
+      chart.__orbitScale = k;
       chart.draw(data, opts, state);
     } catch (e) { /* leave the modal empty rather than break the page */ }
     const close = () => {
@@ -6229,7 +6290,14 @@
       wrap.remove();
       if (opener && opener.isConnected) opener.focus();
     };
-    const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } };
+    const onKey = (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+      if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA)$/.test((e.target && e.target.tagName) || '')) return;
+      const d = e.key === '+' || e.key === '=' ? 1 : e.key === '-' || e.key === '_' ? -1 : e.key === '0' ? 0 : null;
+      if (d == null) return;
+      e.preventDefault(); e.stopPropagation();
+      setZ(d === 0 ? ZDEF : k + d * 0.25);
+    };
     document.addEventListener('keydown', onKey, true);
     wrap.addEventListener('mousedown', (e) => { if (e.target === wrap) close(); });
     wrap.querySelector('.cur-cm-close').addEventListener('click', close);
