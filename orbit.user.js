@@ -103,6 +103,9 @@
     x: `<path d='M18 6 6 18'/><path d='m6 6 12 12'/>`,
     download: `<path d='M12 15V3'/><path d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/><path d='m7 10 5 5 5-5'/>`,
     plus: `<path d='M5 12h14'/><path d='M12 5v14'/>`,
+    // find and replace (Ace's search box)
+    replace: `<path d='M14 4a2 2 0 0 1 2-2'/><path d='M16 10a2 2 0 0 1-2-2'/><path d='M20 2a2 2 0 0 1 2 2'/><path d='M22 8a2 2 0 0 1-2 2'/><path d='m3 7 3 3 3-3'/><path d='M6 10V5a3 3 0 0 1 3-3h1'/><rect x='2' y='14' width='8' height='8' rx='2'/>`,
+    'replace-all': `<path d='M14 14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2'/><path d='M14 4a2 2 0 0 1 2-2'/><path d='M16 10a2 2 0 0 1-2-2'/><path d='M20 14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2'/><path d='M20 2a2 2 0 0 1 2 2'/><path d='M22 8a2 2 0 0 1-2 2'/><path d='m3 7 3 3 3-3'/><path d='M6 10V5a3 3 0 0 1 3-3h1'/><rect x='2' y='14' width='8' height='8' rx='2'/>`,
     'a-large-small': `<path d='M21 14h-5'/><path d='M16 16v-3.5a2.5 2.5 0 0 1 5 0V16'/><path d='M4.5 13h6'/><path d='m3 16 4.5-9 4.5 9'/>`,
     import: `<path d='M12 3v12'/><path d='m8 11 4 4 4-4'/><path d='M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4'/>`,
     // editor toolbar
@@ -960,6 +963,88 @@
   #cur-run:focus-visible, #cur-more:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
   #cur-more { color: var(--cur-fg-muted); }
   #cur-more::before { content: ''; width: 16px; height: 16px; background: currentColor; ${maskCss('ellipsis', '16px')} }
+  /* find (left of Run): opens Ace's search box; pressed while it is open */
+  #cur-find {
+    all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px;
+    border-radius: var(--cur-radius); cursor: pointer; color: var(--cur-fg-muted); transition: background .12s, color .12s;
+  }
+  #cur-find::before { content: ''; width: 16px; height: 16px; background: currentColor; ${maskCss('search', '16px')} }
+  #cur-find:hover, #cur-find[aria-pressed="true"] { background: var(--cur-bg-hover); color: var(--cur-fg); }
+  #cur-find:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
+
+  /* Find and replace (DS FindWidget): Ace's .ace_search as a card at the editor's top right.
+     initFindWidget moves Ace's own elements into rows (they keep their action attributes). */
+  .ace_editor .ace_search.cur-find {
+    position: absolute; top: 8px; right: 18px; left: auto; z-index: 99; width: 420px; max-width: calc(100% - 32px);
+    display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 6px; box-sizing: border-box; overflow: visible;
+    background: var(--cur-bg-elev); border: 1px solid var(--cur-border-strong); border-radius: 8px; box-shadow: var(--cur-shadow);
+    font: 400 13px/18px var(--cur-font-ui); color: var(--cur-fg); white-space: nowrap; animation: cur-pop .14s ease-out;
+  }
+  .ace_editor .ace_search.cur-find[style*="display: none"] { display: none; }
+  .ace_search.cur-find .ace_search_form, .ace_search.cur-find .ace_replace_form {
+    float: none; display: flex; align-items: center; gap: 2px; height: 28px; margin: 0; padding: 0;
+    border: 0; border-radius: 0; overflow: visible; outline: 0; background: none;
+  }
+  .ace_search.cur-find .ace_replace_form { padding-left: 22px; }
+  .ace_search.cur-find .ace_replace_form[style*="display: none"] { display: none; }
+  .ace_search.cur-find .cur-find-field {
+    position: relative; flex: 1; min-width: 0; height: 28px; display: flex; align-items: center; box-sizing: border-box;
+    background: var(--cur-field-bg); border: 1px solid var(--cur-field-border); border-radius: 6px; transition: border-color .12s, box-shadow .12s;
+  }
+  .ace_search.cur-find .cur-find-field:hover { border-color: var(--cur-field-border-hover); }
+  .ace_search.cur-find .cur-find-field:focus-within { border-color: var(--cur-accent); box-shadow: 0 0 0 2px var(--cur-accent-soft); }
+  .ace_search.cur-find[cur-nomatch] .ace_search_form .cur-find-field { border-color: color-mix(in srgb, var(--cur-error) 60%, transparent); }
+  .ace_search.cur-find .ace_search_field {
+    float: none; flex: 1; min-width: 0; width: auto; height: 26px; margin: 0; padding: 0 8px; box-sizing: border-box;
+    background: none !important; border: 0 !important; outline: 0 !important; box-shadow: none !important; border-radius: 0;
+    color: var(--cur-fg); font: 400 12px/26px var(--cur-font-code);
+  }
+  .ace_search.cur-find .ace_search_field::placeholder { color: var(--cur-fg-muted); font-family: var(--cur-font-ui); }
+  /* Aa, ab, .* inside the find field's right end */
+  .ace_search.cur-find .ace_search_options {
+    flex: none; display: flex; gap: 2px; margin: 0 3px 0 0; padding: 0; text-align: left; float: none; clear: none;
+  }
+  .ace_search.cur-find .ace_search_options .ace_button {
+    all: unset; box-sizing: border-box; width: 22px; height: 20px; display: grid; place-items: center; border-radius: 4px; cursor: pointer;
+    font: 600 11px/1 var(--cur-font-code); color: var(--cur-fg-muted); opacity: 1;
+  }
+  .ace_search.cur-find .ace_search_options .ace_button:hover { background: var(--cur-bg-hover); color: var(--cur-fg); }
+  .ace_search.cur-find .ace_search_options .ace_button.checked {
+    background: var(--cur-accent-soft); color: var(--cur-accent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cur-accent) 45%, transparent);
+  }
+  .ace_search.cur-find .ace_search_options .ace_button[action="toggleWholeWords"] { text-decoration: underline; text-underline-offset: 2px; }
+  .ace_search.cur-find .cur-find-count {
+    flex: none; min-width: 64px; padding: 0 4px; box-sizing: border-box; text-align: center;
+    font: 400 12px/16px var(--cur-font-ui); font-variant-numeric: tabular-nums; color: var(--cur-fg-muted);
+  }
+  .ace_search.cur-find[cur-nomatch] .cur-find-count { color: var(--cur-error); }
+  /* 24px ghost icon buttons; the toggle is 20px wide */
+  .ace_search.cur-find .ace_searchbtn, .ace_search.cur-find .ace_replacebtn,
+  .ace_search.cur-find .ace_searchbtn_close, .ace_search.cur-find .cur-find-toggle {
+    all: unset; box-sizing: border-box; flex: none; width: 24px; height: 24px; display: grid; place-items: center;
+    border-radius: 6px; cursor: pointer; color: var(--cur-fg-muted); font-size: 0; background: none; transition: background .12s, color .12s;
+  }
+  .ace_search.cur-find .cur-find-toggle { width: 20px; height: 28px; border-radius: 4px; }
+  .ace_search.cur-find .ace_searchbtn::before, .ace_search.cur-find .ace_replacebtn::before,
+  .ace_search.cur-find .ace_searchbtn_close::before, .ace_search.cur-find .cur-find-toggle::before {
+    content: ''; width: 14px; height: 14px; background: currentColor; pointer-events: none;
+  }
+  .ace_search.cur-find .ace_searchbtn.prev::before { ${maskCss('arrow-up', '14px')} }
+  .ace_search.cur-find .ace_searchbtn.next::before { ${maskCss('arrow-down', '14px')} }
+  .ace_search.cur-find .ace_searchbtn_close::before { ${maskCss('x', '14px')} }
+  .ace_search.cur-find .ace_replacebtn[action="replaceAndFindNext"]::before { ${maskCss('replace', '14px')} }
+  .ace_search.cur-find .ace_replacebtn[action="replaceAll"]::before { ${maskCss('replace-all', '14px')} }
+  .ace_search.cur-find .cur-find-toggle::before { ${maskCss('chevron', '14px')} transition: transform .12s; }
+  .ace_search.cur-find[cur-replace] .cur-find-toggle::before { transform: rotate(90deg); }
+  .ace_search.cur-find .ace_searchbtn:hover, .ace_search.cur-find .ace_replacebtn:hover,
+  .ace_search.cur-find .ace_searchbtn_close:hover, .ace_search.cur-find .cur-find-toggle:hover { background: var(--cur-bg-hover); color: var(--cur-fg); }
+  .ace_search.cur-find .ace_searchbtn:focus-visible, .ace_search.cur-find .ace_replacebtn:focus-visible,
+  .ace_search.cur-find .ace_searchbtn_close:focus-visible, .ace_search.cur-find .cur-find-toggle:focus-visible,
+  .ace_search.cur-find .ace_button:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: -1px; }
+  .ace_search.cur-find[cur-nomatch] :is(.ace_searchbtn, .ace_replacebtn), .ace_search.cur-find[cur-empty] :is(.ace_searchbtn, .ace_replacebtn) { opacity: .4; pointer-events: none; }
+  /* the replace row's buttons sit under the counter, the field ends where the find field ends */
+  .ace_search.cur-find .ace_replace_form .cur-find-spacer { flex: none; width: 90px; }
   #cur-more:hover, #cur-more[aria-expanded="true"] { color: var(--cur-fg-strong); background: var(--cur-bg-hover); }
 
   /* ---------- menus (⋯, account, editor colours, base map) ---------- */
@@ -7658,6 +7743,8 @@
     { label: 'Save as…', run: () => pickFrom('save-button', /^Save as/i) },
     { label: 'Save with a description…', run: () => pickFrom('save-button', /^Save with a description/i) },
     '-',
+    { label: 'Find and replace…', icon: 'search', hint: FIND_HINT, run: () => toggleFind(true) },
+    '-',
     { label: 'Run and keep layers', icon: 'layers', hint: KEEP_HINT, run: runKeepingLayers },
     { label: 'Run with profiler', icon: 'play', run: () => pickFrom('run-button', /^Run with profiler/i) },
     { label: 'Get link', icon: 'link', sub: [
@@ -7760,6 +7847,136 @@
     anchor.setAttribute('aria-expanded', 'true');
   };
 
+  // ----- Find and replace (DS FindWidget) -----
+  // GEE's Ace has the old ace/ext/searchbox: no match count and no replace toggle. Orbit regroups
+  // its elements into two rows (they keep their action attributes, which Ace's click delegation
+  // on the box reads), adds the toggle and the count, and wraps the box's methods so the count
+  // and the toolbar's find button stay up to date.
+  const FIND_HINT = /Mac/i.test(navigator.platform || navigator.userAgent) ? '⌘F' : 'Ctrl+F';
+  const findOpen = () => {
+    const ed = aceEditor();
+    const sb = ed && ed.searchBox;
+    return !!(sb && sb.element.isConnected && sb.element.style.display !== 'none');
+  };
+  const syncFindButton = () => {
+    const b = document.getElementById('cur-find');
+    if (b) b.setAttribute('aria-pressed', String(findOpen()));
+  };
+  const toggleFind = (replace) => {
+    const ed = aceEditor();
+    if (!ed) return;
+    if (findOpen() && !replace) { ed.searchBox.hide(); return; }
+    ed.execCommand(replace ? 'replace' : 'find');
+  };
+  const updateFindCount = (sb) => {
+    const el = sb.element;
+    const out = el.querySelector('.cur-find-count');
+    if (!out) return;
+    const needle = sb.searchInput.value;
+    el.toggleAttribute('cur-empty', !needle);
+    if (!needle) { el.removeAttribute('cur-nomatch'); out.textContent = ''; return; }
+    let ranges = [];
+    try {
+      const { Search } = window.ace.require('ace/search');
+      ranges = new Search().set({
+        needle, regExp: !!sb.regExpOption.checked, caseSensitive: !!sb.caseSensitiveOption.checked, wholeWord: !!sb.wholeWordOption.checked,
+      }).findAll(sb.editor.session) || [];
+    } catch (e) { ranges = []; }
+    el.toggleAttribute('cur-nomatch', !ranges.length);
+    if (!ranges.length) { out.textContent = 'No results'; return; }
+    const sel = sb.editor.getSelectionRange();
+    const i = ranges.findIndex((r) => r.start.row === sel.start.row && r.start.column === sel.start.column);
+    out.textContent = `${i < 0 ? '?' : i + 1} of ${ranges.length > 999 ? '999+' : ranges.length}`;
+  };
+  const decorateFind = (sb) => {
+    const el = sb.element;
+    if (el.classList.contains('cur-find')) return;
+    el.classList.add('cur-find');
+    // moving a focused input out of the DOM blurs it: Ace has just focused the find field
+    const focused = document.activeElement;
+    const mk = (tag, cls) => { const n = document.createElement(tag); n.className = cls; return n; };
+    const label = (n, text) => { if (n) { n.title = text; n.setAttribute('aria-label', text.replace(/ \(.*\)$/, '')); } };
+    const form = sb.searchBox;
+    const rform = sb.replaceBox;
+    const setReplace = (open) => {
+      rform.style.display = open ? '' : 'none';
+      sb.isReplace = open;
+      el.toggleAttribute('cur-replace', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      sb.activeInput = open ? sb.replaceInput : sb.searchInput;
+      sb.activeInput.focus();
+    };
+    const toggle = mk('button', 'cur-find-toggle');
+    toggle.type = 'button';
+    label(toggle, 'Toggle replace');
+    toggle.addEventListener('click', () => setReplace(!sb.isReplace));
+    const f1 = mk('span', 'cur-find-field');
+    sb.searchInput.before(f1);
+    f1.append(sb.searchInput, sb.searchOptions);
+    const count = mk('span', 'cur-find-count');
+    count.setAttribute('aria-live', 'polite');
+    const prev = form.querySelector('[action="findPrev"]');
+    const next = form.querySelector('[action="findNext"]');
+    const close = el.querySelector('.ace_searchbtn_close');
+    form.prepend(toggle);
+    form.append(count, prev, next, close);
+    const f2 = mk('span', 'cur-find-field');
+    sb.replaceInput.before(f2);
+    f2.append(sb.replaceInput);
+    rform.append(mk('span', 'cur-find-spacer'));
+    sb.searchInput.placeholder = 'Find';
+    sb.replaceInput.placeholder = 'Replace';
+    label(prev, 'Previous match (⇧↵)');
+    label(next, 'Next match (↵)');
+    label(close, 'Close (Esc)');
+    label(rform.querySelector('[action="replaceAndFindNext"]'), 'Replace (↵)');
+    label(rform.querySelector('[action="replaceAll"]'), 'Replace all');
+    label(sb.caseSensitiveOption, 'Match case');
+    label(sb.wholeWordOption, 'Match whole word');
+    label(sb.regExpOption, 'Use regular expression');
+    sb.wholeWordOption.textContent = 'ab';
+    sb.searchOptions.append(sb.regExpOption); // Aa, ab, .* (Ace has .* first)
+    for (const o of [sb.caseSensitiveOption, sb.wholeWordOption, sb.regExpOption]) o.setAttribute('role', 'button');
+    const upd = () => { updateFindCount(sb); syncFindButton(); };
+    for (const m of ['find', 'findNext', 'findPrev', 'replace', 'replaceAndFindNext', 'replaceAll', '$syncOptions']) {
+      const orig = sb[m];
+      if (typeof orig !== 'function') continue;
+      sb[m] = function () { const r = orig.apply(this, arguments); upd(); return r; };
+    }
+    const show = sb.show;
+    sb.show = function (value, isReplace) {
+      const r = show.apply(this, arguments);
+      el.toggleAttribute('cur-replace', !!isReplace);
+      toggle.setAttribute('aria-expanded', String(!!isReplace));
+      upd();
+      return r;
+    };
+    const hide = sb.hide;
+    sb.hide = function () { const r = hide.apply(this, arguments); syncFindButton(); return r; };
+    if (focused === sb.searchInput || focused === sb.replaceInput) { focused.focus(); focused.select(); }
+    // the box was shown before it was decorated (Ace shows it right after creating it)
+    el.toggleAttribute('cur-replace', !!sb.isReplace);
+    toggle.setAttribute('aria-expanded', String(!!sb.isReplace));
+    upd();
+  };
+  const initFindWidget = () => {
+    const ed = aceEditor();
+    if (!ed) { setTimeout(initFindWidget, 1000); return; }
+    if (ed.__orbitFind) return;
+    ed.__orbitFind = true;
+    const seen = () => { if (ed.searchBox) decorateFind(ed.searchBox); syncFindButton(); };
+    new MutationObserver(seen).observe(ed.container, { childList: true });
+    seen();
+    // the count follows edits and cursor moves while the box is open
+    let raf = 0;
+    const later = () => {
+      if (raf || !findOpen()) return;
+      raf = requestAnimationFrame(() => { raf = 0; if (ed.searchBox) updateFindCount(ed.searchBox); });
+    };
+    ed.on('change', later);
+    ed.on('changeSelection', later);
+  };
+
   const initToolbar = () => {
     const tools = geeTools();
     const header = tools && tools.parentElement;
@@ -7793,8 +8010,17 @@
     more.setAttribute('aria-haspopup', 'menu');
     more.setAttribute('aria-expanded', 'false');
     more.addEventListener('click', (e) => { e.stopPropagation(); toggleMenu(more); });
-    bar.append(run, more);
+    const find = document.createElement('button');
+    find.type = 'button';
+    find.id = 'cur-find';
+    find.title = `Find and replace (${FIND_HINT})`;
+    find.setAttribute('aria-label', 'Find and replace');
+    find.setAttribute('aria-pressed', 'false');
+    find.addEventListener('mousedown', (e) => e.preventDefault());
+    find.addEventListener('click', (e) => { e.stopPropagation(); toggleFind(); });
+    bar.append(find, run, more);
     header.appendChild(bar);
+    initFindWidget();
     document.documentElement.classList.add('cur-toolbar');
     document.addEventListener('mousedown', (e) => {
       if (menuEl && !menuEl.contains(e.target) && !(e.target.closest && e.target.closest('#cur-more, #cur-run, .cur-rail-account, .cur-rail-orbit, .cur-basemap button, .cur-side-head button'))) closeMenu();
