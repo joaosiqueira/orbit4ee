@@ -1,13 +1,14 @@
 // ==UserScript==
 // @name         Orbit for Earth Engine
 // @namespace    https://github.com/joaosiqueira/dark-mode-gee
-// @version      3.1.0
+// @version      3.2.0
 // @description  A modern dark workspace for the Earth Engine Code Editor: activity rail, editor tabs, map kit, geometries panel and editor colour schemes.
 // @author       Joao Siqueira
 // @license      Unlicense
 // @icon         data:image/png;base64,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
 // @match        https://code.earthengine.google.com/*
 // @run-at       document-start
+// @require      https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js
 // @grant        none
 // @inject-into  page
 // @homepageURL  https://github.com/joaosiqueira/dark-mode-gee
@@ -1755,6 +1756,16 @@
   }
   .google-visualization-tooltip-square { width: 8px !important; height: 8px !important; border-radius: 50% !important; margin-right: 6px !important; }
   .ui-chart svg text[font-weight="bold"] { font-weight: 600; }
+  /* charts drawn with ECharts (DS ChartNext): the tooltip card's rows */
+  .cur-ech { position: relative; }
+  /* a printed chart's card: 248px of plot (DS Chart), unless the script set a height */
+  ee-console-log > .ui-chart:not([style*="height"]) { height: 268px; }
+  .cur-ech svg text { font-family: var(--cur-font-ui); }
+  .cur-ech-tip { font: 400 12px/18px var(--cur-font-ui); color: var(--cur-fg-muted); min-width: 120px; }
+  .cur-ech-tip__h { font-weight: 600; color: var(--cur-fg); margin-bottom: 2px; }
+  .cur-ech-tip__r { display: flex; align-items: center; gap: 6px; }
+  .cur-ech-tip__r i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .cur-ech-tip__r b { margin-left: auto; padding-left: 12px; font: 400 12px/18px var(--cur-font-code); color: var(--cur-fg); }
 
   /* ---------- map chrome (tiles are left untouched) ---------- */
   .map-control-list .inner, .map-control-list .title, .map-control-list .layers-list {
@@ -5565,12 +5576,20 @@
   };
 
 
-  // ---------- charts: Orbit defaults for Google Charts (DS Chart) ----------
-  // GEE draws ui.Chart with google.visualization classes (chart.draw(data, options, state)).
-  // Every option the script (or GEE) set wins; Orbit only fills in what is missing.
+  // ---------- charts (DS Chart and ChartNext) ----------
+  // GEE draws ui.Chart with google.visualization classes: new LineChart(el).draw(data, options, state),
+  // then listens to the chart's ready / select / error / statechange events and reads getSelection()
+  // on select. Orbit wraps each class's draw:
+  //  - ChartNext: when ECharts is there and the chart only uses what chartToEcharts can translate, the
+  //    chart is drawn with ECharts, and the instance answers GEE's calls (getSelection, getImageURI,
+  //    clearChart) and fires its events;
+  //  - otherwise Google Charts draws it, with Orbit's defaults filled in where the script set none.
+  // Every option the script (or GEE) set wins.
   const CHART_TYPES = ['LineChart', 'AreaChart', 'ColumnChart', 'BarChart', 'ScatterChart', 'ComboChart',
     'SteppedAreaChart', 'Histogram', 'PieChart', 'BubbleChart', 'CandlestickChart'];
+  const CHARTS = new Set(); // drawn charts, redrawn when the theme changes
   const isPlain = (o) => o && typeof o === 'object' && !Array.isArray(o) && Object.getPrototypeOf(o) === Object.prototype;
+  const deepClone = (o) => (Array.isArray(o) ? o.map(deepClone) : isPlain(o) ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, deepClone(v)])) : o);
   const fillIn = (target, defs) => {
     for (const [k, v] of Object.entries(defs)) {
       if (target[k] === undefined) target[k] = isPlain(v) ? fillIn({}, v) : v;
@@ -5578,49 +5597,71 @@
     }
     return target;
   };
-  const chartDefaults = (type, opts) => {
+  const reducedMotion = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const chartTokens = () => {
     const cs = getComputedStyle(document.documentElement);
     const v = (n) => cs.getPropertyValue('--cur-' + n).trim();
-    const font = (v('font-ui').split(',')[0] || 'Arial').replace(/["']/g, '').trim();
-    const muted = v('fg-muted'), text = { color: muted, fontSize: 11 };
-    const axisTitle = { color: muted, fontSize: 11, italic: false };
-    const legendPos = (opts.legend && (opts.legend.position || opts.legend)) || 'top';
-    const d = {
-      fontName: font, fontSize: 11,
-      backgroundColor: 'transparent',
-      titleTextStyle: { color: v('fg'), fontSize: 13, bold: true },
-      legend: { position: 'top', alignment: 'start', textStyle: { color: muted, fontSize: 12 } },
+    return {
+      v, font: (v('font-ui').split(',')[0] || 'Arial').replace(/["']/g, '').trim(), fontStack: v('font-ui') || 'sans-serif',
+      fg: v('fg'), muted: v('fg-muted'), subtle: v('fg-subtle'), border: v('border'), strong: v('border-strong'),
+      bg: v('bg'), elev: v('bg-elev'), hair: v('hairline'),
       colors: Array.from({ length: 8 }, (_, i) => v('chart-' + (i + 1))).filter(Boolean),
+    };
+  };
+  // ui.Chart's own default legend (top, aligned to the end) gives way to the DS's (top, start)
+  const dropGeeLegend = (o) => {
+    const lg = o.legend;
+    if (isPlain(lg) && lg.position === 'top' && lg.alignment === 'end' && Object.keys(lg).length === 2) delete o.legend;
+  };
+  const legendPosOf = (o) => (o.legend === 'none' ? 'none' : (isPlain(o.legend) && o.legend.position) || (typeof o.legend === 'string' ? o.legend : 'top'));
+
+  // ---- Google Charts: Orbit defaults (DS Chart, stage 1) ----
+  const chartDefaults = (type, opts) => {
+    const t = chartTokens();
+    const text = { color: t.muted, fontSize: 11 };
+    const axisTitle = { color: t.muted, fontSize: 11, italic: false };
+    const legendPos = legendPosOf(opts);
+    const d = {
+      fontName: t.font, fontSize: 11,
+      backgroundColor: 'transparent',
+      titleTextStyle: { color: t.fg, fontSize: 13, bold: true },
+      legend: { position: 'top', alignment: 'start', textStyle: { color: t.muted, fontSize: 12 } },
+      colors: t.colors,
       tooltip: { isHtml: true },
     };
+    if (!reducedMotion()) d.animation = { startup: true, duration: 300, easing: 'out' };
     if (type === 'PieChart') {
-      return Object.assign(d, { pieHole: 0.6, pieSliceBorderColor: v('bg'), pieSliceText: 'none',
+      return Object.assign(d, { pieHole: 0.6, pieSliceBorderColor: t.bg, pieSliceText: 'none',
         chartArea: { backgroundColor: 'transparent', left: 16, right: 16, top: opts.title ? 52 : 32, bottom: 16 } });
     }
     Object.assign(d, {
       chartArea: { backgroundColor: 'transparent', left: 48, right: 16,
         top: legendPos === 'top' ? (opts.title ? 52 : 32) : (opts.title ? 32 : 16), bottom: 36 },
-      hAxis: { textStyle: text, titleTextStyle: axisTitle, baselineColor: 'transparent' },
-      vAxis: { textStyle: text, titleTextStyle: axisTitle, gridlines: { color: v('border') },
-        minorGridlines: { count: 0 }, baselineColor: v('border-strong') },
+      hAxis: { textStyle: text, titleTextStyle: axisTitle, baselineColor: 'transparent', slantedText: false, maxAlternation: 1 },
+      vAxis: { textStyle: text, titleTextStyle: axisTitle, gridlines: { color: t.border, count: 5 },
+        minorGridlines: { count: 0 }, baselineColor: t.strong, format: 'short' },
     });
     if (/^(Line|Area|Column|Bar|Combo|SteppedArea|Candlestick)Chart$|^Histogram$/.test(type)) {
       d.hAxis.gridlines = { color: 'transparent' };
       d.hAxis.minorGridlines = { count: 0 };
     } else {
-      d.hAxis.gridlines = { color: v('border') };
+      d.hAxis.gridlines = { color: t.border };
       d.hAxis.minorGridlines = { count: 0 };
     }
-    if (/^(Line|Area|Combo)Chart$/.test(type)) {
+    if (/^(Line|Area|Combo|SteppedArea)Chart$/.test(type)) {
       Object.assign(d, { lineWidth: 2, pointSize: 0, focusTarget: 'category',
-        crosshair: { trigger: 'both', orientation: 'vertical', color: v('fg-subtle') } });
+        crosshair: { trigger: 'both', orientation: 'vertical', color: t.subtle } });
     }
+    if (/^(Area|SteppedArea)Chart$/.test(type)) d.areaOpacity = 0.12;
     if (/^(Column|Bar|Combo)Chart$/.test(type)) d.bar = { groupWidth: '76%' };
-    if (type === 'Histogram') Object.assign(d, { bar: { gap: 1 }, histogram: { hideBucketItems: true } });
+    if (type === 'Histogram') {
+      Object.assign(d, { bar: { gap: 1 }, histogram: { hideBucketItems: true } });
+      Object.assign(d.hAxis, { format: 'short', gridlines: { color: 'transparent', count: 8 } });
+    }
     if (type === 'ScatterChart') Object.assign(d, { pointSize: 6, dataOpacity: 0.8 });
     return d;
   };
-  // after a draw: round the legend's swatches and the tops of columns (Google draws plain rects)
+  // after a Google draw: round the legend's swatches and the tops of columns (Google draws plain rects)
   const roundChartMarks = (chart, el, colors) => {
     const svg = el && el.querySelector('svg');
     if (!svg) return;
@@ -5658,6 +5699,321 @@
       r.replaceWith(p);
     }
   };
+  // a Google chart with some series hidden from its legend: the values become null (the legend entry stays)
+  const hideSeries = (gv, data, opts, hidden) => {
+    if (!hidden.size || !gv.DataView || !data || typeof data.getNumberOfColumns !== 'function') return data;
+    const t = chartTokens();
+    const view = new gv.DataView(data);
+    const cols = [];
+    let s = -1;
+    for (let c = 0; c < data.getNumberOfColumns(); c++) {
+      const role = (data.getColumnRole && data.getColumnRole(c)) || '';
+      if (c > 0 && !role) s++;
+      if (c > 0 && !role && hidden.has(s)) {
+        cols.push({ type: data.getColumnType(c), label: data.getColumnLabel(c), calc: () => null });
+        opts.series = opts.series || {};
+        opts.series[s] = Object.assign({}, opts.series[s], { color: t.subtle });
+      } else cols.push(c);
+    }
+    view.setColumns(cols);
+    return view;
+  };
+
+  // ---- ECharts (DS ChartNext, stage 2) ----
+  const ECH_TYPES = new Set(['LineChart', 'AreaChart', 'ColumnChart', 'BarChart', 'ScatterChart', 'SteppedAreaChart', 'Histogram', 'PieChart']);
+  const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const shortNum = (v) => {
+    if (typeof v !== 'number' || !isFinite(v)) return String(v);
+    const a = Math.abs(v);
+    const f = (x, u) => +x.toFixed(x < 10 ? 1 : 0) + u;
+    if (a >= 1e9) return f(v / 1e9, 'B');
+    if (a >= 1e6) return f(v / 1e6, 'M');
+    if (a >= 1e4) return f(v / 1e3, 'K');
+    if (a === 0 || a >= 1) return String(+v.toFixed(2));
+    return String(+v.toPrecision(2));
+  };
+  const fullNum = (v) => (typeof v === 'number' ? (Math.abs(v) >= 1e4 ? v.toLocaleString('en-US', { maximumFractionDigits: 2 }) : String(+v.toPrecision(6))) : String(v));
+  const dashOf = (d) => (Array.isArray(d) && d.length ? d : undefined);
+  const niceStep = (span, n) => {
+    const raw = span / Math.max(1, n), p = Math.pow(10, Math.floor(Math.log10(raw)));
+    return [1, 2, 2.5, 5, 10].map((m) => m * p).find((s) => s >= raw) || raw;
+  };
+  const tipCard = (head, rows) => '<div class="cur-ech-tip">' + (head !== '' && head != null ? '<div class="cur-ech-tip__h">' + escHtml(head) + '</div>' : '') +
+    rows.map((r) => '<div class="cur-ech-tip__r"><i style="background:' + escHtml(r.color) + '"></i><span>' + escHtml(r.name) + '</span><b>' + escHtml(r.value) + '</b></div>').join('') + '</div>';
+  // the table GEE hands over, read through the DataTable API; null when Orbit can't draw it faithfully
+  const readTable = (dt) => {
+    if (!dt || typeof dt.getNumberOfColumns !== 'function') return null;
+    const nc = dt.getNumberOfColumns(), nr = dt.getNumberOfRows();
+    if (nc < 2) return null;
+    const cols = [];
+    for (let c = 0; c < nc; c++) {
+      const role = (dt.getColumnRole && dt.getColumnRole(c)) || '';
+      if (role && role !== 'domain' && role !== 'data') return null; // tooltips, intervals, annotations, styles
+      cols.push({ c, type: dt.getColumnType(c), label: dt.getColumnLabel(c) || dt.getColumnId(c) || '' });
+    }
+    for (const col of cols.slice(1)) if (col.type !== 'number') return null;
+    const rows = [];
+    for (let r = 0; r < nr; r++) rows.push(cols.map(({ c }) => dt.getValue(r, c)));
+    return { dom: cols[0], series: cols.slice(1), rows };
+  };
+  const chartToEcharts = (type, dt, o0) => {
+    if (!ECH_TYPES.has(type)) return null;
+    const o = o0 || {};
+    if (o.trendlines && Object.keys(o.trendlines).length) return null;
+    if (o.orientation === 'vertical' || o.isStacked === 'percent' || o.isStacked === 'relative') return null;
+    const sOpt = (i) => (o.series && (o.series[i] || o.series[String(i)])) || {};
+    const tab = readTable(dt);
+    if (!tab) return null;
+    for (let i = 0; i < tab.series.length; i++) {
+      const so = sOpt(i);
+      if (so.targetAxisIndex || so.type) return null; // two value axes, or mixed series types
+    }
+    const t = chartTokens();
+    const H = o.hAxis || {}, V = o.vAxis || {};
+    const colorOf = (i) => sOpt(i).color || (o.colors && o.colors[i]) || t.colors[i % t.colors.length];
+    const legendPos = legendPosOf(o);
+    const many = tab.rows.length > 200;
+    const anim = !reducedMotion() && !(o.animation && o.animation.duration === 0);
+    const textStyle = { fontFamily: t.fontStack, fontSize: 11, color: t.muted };
+    const titleH = o.title ? 24 : 0;
+    const legendTop = legendPos === 'top' ? 24 : 0;
+    const base = {
+      backgroundColor: 'transparent', animation: anim, animationDuration: 400, animationEasing: 'cubicOut',
+      animationDurationUpdate: 300, textStyle,
+      color: tab.series.map((_, i) => colorOf(i)),
+      title: o.title ? { text: String(o.title), left: 0, top: 0, padding: 0,
+        textStyle: { color: t.fg, fontSize: 13, fontWeight: 600, fontFamily: t.fontStack } } : undefined,
+      legend: legendPos === 'none' ? { show: false } : {
+        type: 'scroll', icon: 'circle', itemWidth: 8, itemHeight: 8, itemGap: 16,
+        textStyle: { color: t.muted, fontSize: 12, fontFamily: t.fontStack }, inactiveColor: t.subtle,
+        pageIconSize: 8, pageIconColor: t.muted, pageIconInactiveColor: t.subtle, pageTextStyle: { color: t.muted },
+        ...(legendPos === 'right' ? { orient: 'vertical', right: 0, top: 'middle' }
+          : legendPos === 'bottom' ? { left: 0, bottom: 0 }
+          : legendPos === 'left' ? { orient: 'vertical', left: 0, top: 'middle' }
+          : { left: 0, top: titleH }),
+      },
+      tooltip: { confine: true, backgroundColor: t.elev, borderColor: t.hair, borderWidth: 1, padding: [8, 10],
+        extraCssText: 'border-radius:8px;box-shadow:var(--cur-shadow);', textStyle: { color: t.fg } },
+    };
+    const grid = { left: 4, right: legendPos === 'right' ? 110 : 12, top: titleH + legendTop + 10, bottom: legendPos === 'bottom' ? 28 : 4, containLabel: true };
+    const domName = (tab.dom.label && tab.series.length) ? tab.dom.label : '';
+    const axisName = (txt, gap, vertical) => (txt ? { name: String(txt), nameLocation: 'middle', nameGap: gap,
+      nameTextStyle: { color: t.muted, fontSize: 11, fontFamily: t.fontStack }, ...(vertical ? { nameRotate: 90 } : {}) } : {});
+    const viewWin = (ax) => { const w = ax.viewWindow || {}; const r = {}; if (w.min != null) r.min = w.min instanceof Date ? +w.min : w.min; if (w.max != null) r.max = w.max instanceof Date ? +w.max : w.max; return r; };
+    const valueAxis = (ax, vertical) => ({
+      type: ax.logScale || ax.scaleType === 'log' ? 'log' : 'value', splitNumber: 4, scale: !(ax.viewWindow && ax.viewWindow.min != null) && type === 'ScatterChart',
+      axisLabel: { color: t.muted, fontSize: 11, formatter: shortNum, hideOverlap: true },
+      splitLine: { lineStyle: { color: t.border } }, axisLine: { show: false }, axisTick: { show: false },
+      ...viewWin(ax), ...axisName(ax.title, vertical ? 40 : 26, vertical),
+    });
+    const domType = tab.dom.type;
+    const timeDom = domType === 'date' || domType === 'datetime';
+    const fmtDom = (x) => (x instanceof Date ? x.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', ...(domType === 'datetime' ? { hour: '2-digit', minute: '2-digit' } : {}) }) : typeof x === 'number' ? fullNum(x) : String(x == null ? '' : x));
+
+    if (type === 'PieChart') {
+      const data = tab.rows.map((r, i) => ({ name: fmtDom(r[0]), value: r[1], itemStyle: { color: (o.slices && o.slices[i] && o.slices[i].color) || (o.colors && o.colors[i]) || t.colors[i % t.colors.length] } }));
+      const total = data.reduce((s, d) => s + (+d.value || 0), 0);
+      const hole = o.pieHole != null ? o.pieHole : 0.6;
+      const rightLegend = legendPos !== 'none' && legendPos !== 'bottom';
+      const cx = rightLegend ? '36%' : '50%', cy = `calc(50% + ${titleH / 2}px)`;
+      return Object.assign(base, {
+        legend: legendPos === 'none' ? { show: false } : Object.assign(base.legend, rightLegend ? { orient: 'vertical', left: 'auto', right: 0, top: 'middle' } : {}),
+        tooltip: Object.assign(base.tooltip, { trigger: 'item', formatter: (p) => tipCard(p.name, [{ color: p.color, name: (tab.series[0] && tab.series[0].label) || 'Value', value: fullNum(p.value) + '  ·  ' + p.percent + '%' }]) }),
+        graphic: hole > 0 ? [{ type: 'group', left: cx, top: 'middle', bounding: 'raw', children: [
+          { type: 'text', style: { text: shortNum(total), fill: t.fg, font: `600 14px ${t.fontStack}`, textAlign: 'center', textVerticalAlign: 'bottom' } },
+          { type: 'text', top: 2, style: { text: 'total', fill: t.muted, font: `400 11px ${t.fontStack}`, textAlign: 'center', textVerticalAlign: 'top' } },
+        ] }] : undefined,
+        series: [{ type: 'pie', radius: [Math.round(hole * 82) + '%', '82%'], center: [cx, '50%'], data, label: { show: false }, labelLine: { show: false },
+          itemStyle: { borderColor: t.bg, borderWidth: 1.5, borderRadius: 2 }, emphasis: { scale: true, scaleSize: 4 } }],
+      });
+    }
+
+    if (type === 'Histogram') {
+      const vals = [];
+      for (const r of tab.rows) for (let i = 1; i < r.length; i++) if (typeof r[i] === 'number' && isFinite(r[i])) vals.push(r[i]);
+      if (!vals.length) return null;
+      const hs = o.histogram || {};
+      let lo = Math.min(...vals), hi = Math.max(...vals);
+      if (hs.minValue != null) lo = Math.min(lo, hs.minValue);
+      if (hs.maxValue != null) hi = Math.max(hi, hs.maxValue);
+      const size = hs.bucketSize || niceStep(hi - lo || 1, Math.min(40, Math.max(8, Math.round(Math.sqrt(vals.length)))));
+      const start = Math.floor(lo / size) * size;
+      const nb = Math.max(1, Math.ceil((hi - start) / size + 1e-9));
+      const series = tab.series.map((s, i) => {
+        const counts = new Array(nb).fill(0);
+        for (const r of tab.rows) { const x = r[i + 1]; if (typeof x === 'number' && isFinite(x)) counts[Math.min(nb - 1, Math.floor((x - start) / size))]++; }
+        return { name: s.label, type: 'bar', data: counts.map((n, b) => [start + (b + 0.5) * size, n]), barWidth: '96%', barGap: '0%',
+          itemStyle: { borderRadius: [2, 2, 0, 0], color: colorOf(i) }, emphasis: { focus: 'series' } };
+      });
+      return Object.assign(base, { grid,
+        legend: tab.series.length < 2 ? { show: false } : base.legend,
+        tooltip: Object.assign(base.tooltip, { trigger: 'item', formatter: (p) => tipCard(shortNum(p.value[0] - size / 2) + ' – ' + shortNum(p.value[0] + size / 2), [{ color: p.color, name: p.seriesName || 'Count', value: fullNum(p.value[1]) }]) }),
+        xAxis: { type: 'value', min: start, max: start + nb * size, interval: size * Math.max(1, Math.ceil(nb / 6)), axisLabel: { color: t.muted, fontSize: 11, formatter: shortNum, hideOverlap: true },
+          splitLine: { show: false }, axisLine: { lineStyle: { color: t.strong } }, axisTick: { show: false }, ...axisName(H.title, 26) },
+        yAxis: Object.assign(valueAxis(Object.assign({ title: 'Count' }, V), true), { minInterval: 1 }),
+        series,
+      });
+    }
+
+    const horizontal = type === 'BarChart';
+    const scatter = type === 'ScatterChart';
+    const bars = type === 'ColumnChart' || horizontal;
+    const area = type === 'AreaChart' || type === 'SteppedAreaChart';
+    const stacked = !!o.isStacked;
+    const numDom = domType === 'number';
+    const catAxis = !scatter && !timeDom && !numDom ? true : bars; // columns always on categories
+    const domAxis = catAxis
+      ? { type: 'category', data: tab.rows.map((r) => fmtDom(r[0])), boundaryGap: bars,
+          axisLabel: { color: t.muted, fontSize: 11, hideOverlap: true }, axisLine: { lineStyle: { color: t.strong } }, axisTick: { show: false }, ...axisName(H.title || '', 26) }
+      : { type: timeDom ? 'time' : 'value', scale: !timeDom, splitNumber: 5, axisLabel: { color: t.muted, fontSize: 11, hideOverlap: true, ...(timeDom ? {} : { formatter: shortNum }) },
+          splitLine: { show: scatter, lineStyle: { color: t.border } }, axisLine: { show: !scatter, lineStyle: { color: t.strong } }, axisTick: { show: false },
+          ...viewWin(H), ...axisName(H.title || (scatter ? domName : ''), 26) };
+    const valAx = valueAxis(V, true);
+    const lineW = (i) => { const so = sOpt(i); return so.lineWidth != null ? so.lineWidth : o.lineWidth != null ? o.lineWidth : 2; };
+    const ptSize = (i) => { const so = sOpt(i); return so.pointSize != null ? so.pointSize : o.pointSize != null ? o.pointSize : scatter ? 6 : 0; };
+    const lone = tab.series.length === 1;
+    // bar.groupWidth (GEE sets 100% on its histograms) becomes the gap between categories
+    const gw = o.bar && o.bar.groupWidth;
+    const gwPct = typeof gw === 'string' && /%$/.test(gw) ? parseFloat(gw) : null;
+    const catGap = gwPct != null && isFinite(gwPct) ? Math.max(0, Math.min(90, 100 - gwPct)) + '%' : '24%';
+    const series = tab.series.map((s, i) => {
+      const so = sOpt(i);
+      const data = tab.rows.map((r, row) => {
+        const y = r[i + 1];
+        const x = r[0] instanceof Date ? +r[0] : r[0];
+        return catAxis ? { value: y, row } : { value: [x, y], row };
+      });
+      const common = { name: s.label, data, emphasis: { focus: 'series' }, color: colorOf(i) };
+      if (bars) return Object.assign(common, { type: 'bar', stack: stacked ? 'all' : undefined, barGap: '12%', barCategoryGap: catGap,
+        itemStyle: { borderRadius: horizontal ? [0, 2, 2, 0] : [2, 2, 0, 0], opacity: o.dataOpacity != null ? o.dataOpacity : 1 } });
+      if (scatter) return Object.assign(common, { type: 'scatter', symbolSize: ptSize(i) || 6, itemStyle: { opacity: o.dataOpacity != null ? o.dataOpacity : 0.8 }, emphasis: { focus: 'series', scale: 1.6 } });
+      const pts = ptSize(i);
+      const fill = area
+        ? { opacity: o.areaOpacity != null ? o.areaOpacity : 0.28 }
+        : lone && lineW(i) > 0 && !stacked ? { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: colorOf(i) + '33' }, { offset: 1, color: colorOf(i) + '00' }] } } : undefined;
+      return Object.assign(common, {
+        type: 'line', stack: stacked || area && o.isStacked ? 'all' : undefined, step: type === 'SteppedAreaChart' ? 'end' : undefined,
+        smooth: (so.curveType || o.curveType) === 'function' ? 0.35 : false, connectNulls: !!o.interpolateNulls,
+        showSymbol: pts > 0, symbol: 'circle', symbolSize: pts > 0 ? pts : 6, sampling: many ? 'lttb' : undefined,
+        lineStyle: { width: lineW(i), type: dashOf(so.lineDashStyle || o.lineDashStyle) }, areaStyle: fill,
+      });
+    });
+    const axisTip = !scatter;
+    const fmtVal = (v) => (Array.isArray(v) ? fullNum(v[1]) : fullNum(v));
+    return Object.assign(base, {
+      grid,
+      tooltip: Object.assign(base.tooltip, axisTip ? {
+        trigger: 'axis',
+        axisPointer: bars ? { type: 'shadow', shadowStyle: { color: t.border, opacity: 0.5 } } : { type: 'line', lineStyle: { color: t.subtle, width: 1, type: 'solid' } },
+        formatter: (ps) => {
+          if (!ps.length) return '';
+          const p0 = ps[0], row = p0.data && p0.data.row;
+          const head = row != null ? fmtDom(tab.rows[row][0]) : p0.axisValueLabel;
+          return tipCard(head, ps.map((p) => ({ color: p.color, name: p.seriesName, value: fmtVal(p.value) })));
+        },
+      } : { trigger: 'item', formatter: (p) => tipCard(p.seriesName, [{ color: p.color, name: domName || 'x', value: fullNum(p.value[0]) }, { color: p.color, name: (tab.series[p.seriesIndex] || {}).label || 'y', value: fullNum(p.value[1]) }]) }),
+      xAxis: horizontal ? valAx : domAxis,
+      yAxis: horizontal ? Object.assign(domAxis, { inverse: true }) : valAx,
+      dataZoom: many && !horizontal ? [{ type: 'inside', xAxisIndex: 0, filterMode: scatter ? 'empty' : 'filter' }] : undefined,
+      series,
+    });
+  };
+  // the chart's container fills the ui.Chart card (GEE sizes the card: 200px, or the script's height),
+  // unless the script fixed the chart's own width or height
+  const fitChartBox = (el, o) => {
+    const card = el.parentElement;
+    const inCard = card && card.classList.contains('ui-chart');
+    // GEE's resize handler passes the card's own outer size as width / height: that means "fill the card"
+    if (inCard) {
+      const near = (v, n) => typeof v === 'number' && n && Math.abs(v - n) <= 2;
+      if (near(o.width, card.offsetWidth)) delete o.width;
+      if (near(o.height, card.offsetHeight)) delete o.height;
+    }
+    const px = (v) => (typeof v === 'number' ? v + 'px' : String(v));
+    el.style.width = o.width ? px(o.width) : '100%';
+    if (!o.width) { el.style.flex = '1 1 auto'; el.style.minWidth = '0'; }
+    el.style.height = o.height ? px(o.height) : inCard ? '100%' : '248px';
+    if (inCard) el.style.alignSelf = 'stretch';
+  };
+  // draw a chart instance with ECharts; returns false when it can't
+  const echartsDraw = (inst, type, data, options) => {
+    const ec = window.echarts;
+    const el = inst.getContainer && inst.getContainer();
+    if (!ec || !el) return false;
+    const o = deepClone(options || {});
+    dropGeeLegend(o);
+    fitChartBox(el, o);
+    let opt;
+    try { opt = chartToEcharts(type, data, o); } catch (e) { opt = null; }
+    if (!opt) return false;
+    const gv = google.visualization;
+    if (!inst.__ec) {
+      // GEE makes a new chart object for the same container when it redraws on a resize: the old
+      // one's ECharts instance is disposed. Otherwise the container may hold Google's SVG: start clean.
+      const prev = ec.getInstanceByDom(el);
+      if (prev) {
+        for (const c of CHARTS) if (c !== inst && c.__ec === prev) { c.__ec = null; CHARTS.delete(c); }
+        prev.dispose();
+      }
+      el.textContent = '';
+      el.classList.add('cur-ech');
+      inst.__ec = ec.init(el, null, { renderer: 'svg', width: 'auto', height: 'auto' });
+      inst.__ecSel = [];
+      inst.getSelection = () => inst.__ecSel.slice();
+      inst.setSelection = (s) => { inst.__ecSel = Array.isArray(s) ? s.slice() : []; };
+      inst.getImageURI = () => inst.__ec.getDataURL({ type: 'png', pixelRatio: 2, backgroundColor: chartTokens().bg });
+      inst.clearChart = () => { if (inst.__ec) { inst.__ec.dispose(); inst.__ec = null; } el.classList.remove('cur-ech'); CHARTS.delete(inst); };
+      const select = (row, column) => {
+        inst.__ecSel = row == null && column == null ? [] : [{ row, column }];
+        if (gv.events) gv.events.trigger(inst, 'select', {});
+      };
+      // lines have no marks to click at rest: a click in the plot picks the nearest row, and the
+      // series whose point there is nearest the pointer (what Google does with a focused category)
+      inst.__ec.getZr().on('click', (e) => {
+        const c = inst.__ec;
+        if (!c) return;
+        const opt = c.getOption();
+        const ss = (opt.series || []).filter((x) => x.type === 'line');
+        if (!ss.length || !c.containPixel('grid', [e.offsetX, e.offsetY])) return;
+        let best = null;
+        ss.forEach((sr) => {
+          const si = opt.series.indexOf(sr);
+          (sr.data || []).forEach((d, i) => {
+            const v = d && d.value;
+            if (v == null || (Array.isArray(v) && v[1] == null)) return;
+            const px = c.convertToPixel({ seriesIndex: si }, Array.isArray(v) ? v : [i, v]);
+            if (!px) return;
+            const dist = Math.abs(px[0] - e.offsetX) * 4 + Math.abs(px[1] - e.offsetY);
+            if (!best || dist < best.dist) best = { dist, row: d.row, column: si + 1 };
+          });
+        });
+        if (best) select(best.row, best.column);
+      });
+      inst.__ec.on('click', (p) => {
+        if (p.seriesType === 'line') return;
+        const row = p.data && p.data.row != null ? p.data.row : (p.componentSubType === 'pie' ? p.dataIndex : null);
+        const column = p.componentSubType === 'pie' ? null : (p.seriesIndex != null ? p.seriesIndex + 1 : null);
+        select(row, column);
+      });
+      inst.__ec.on('legendselectchanged', (p) => {
+        // like Google's legend click: a selection of the whole column (GEE reports the series' name)
+        const i = (inst.__ecSeries || []).indexOf(p.name);
+        inst.__ecSel = i < 0 ? [] : [{ row: null, column: i + 1 }];
+        if (gv.events) gv.events.trigger(inst, 'select', {});
+      });
+      if (window.ResizeObserver) {
+        const ro = new ResizeObserver(() => { if (inst.__ec && el.isConnected && el.clientWidth) inst.__ec.resize(); });
+        ro.observe(el);
+      }
+    }
+    inst.__ecSeries = (opt.series || []).map((s) => s.name);
+    inst.__ec.setOption(opt, true);
+    inst.__ec.resize();
+    CHARTS.add(inst);
+    setTimeout(() => { if (gv.events) gv.events.trigger(inst, 'ready', {}); }, 0);
+    return true;
+  };
+
   const hookCharts = () => {
     const gv = window.google && google.visualization;
     if (!gv) return false;
@@ -5668,63 +6024,91 @@
       if (C.prototype.draw.__orbit) { n++; continue; }
       const orig = C.prototype.draw;
       const wrapped = function (data, options, state) {
-        let opts = options;
-        try {
-          opts = isPlain(options) ? options : Object.assign({}, options || {});
-          // ui.Chart's own default legend (top, aligned to the end) gives way to the DS's (top, start).
-          const lg = opts.legend;
-          if (isPlain(lg) && lg.position === 'top' && lg.alignment === 'end' && Object.keys(lg).length === 2) delete opts.legend;
-          fillIn(opts, chartDefaults(type, opts));
-          const el = this.getContainer && this.getContainer();
-          if (gv.events && !this.__orbitReady) {
-            this.__orbitReady = true;
-            gv.events.addListener(this, 'ready', () => { try { roundChartMarks(this, el || (this.getContainer && this.getContainer()), this.__orbitColors); } catch (e) { /* leave it as drawn */ } });
-          }
-          this.__orbitColors = opts.colors;
-          // GEE draws into a container that is not rendered yet (detached, or in a widget still hidden).
-          // Google Charts then measures text as nothing: it drops the vertical axis labels, and it caches
-          // the bad legend widths, which hides legends for good. So such a chart is drawn as soon as its
-          // container is rendered, and drawn again when its width changes (unless the script fixed the
-          // chart's width).
-          this.__orbitLast = [data, opts, state];
-          const redraw = () => { const [d, o, st] = this.__orbitLast; orig.call(this, d, o, st); };
-          const width = () => Math.round(el.getBoundingClientRect().width);
-          const shown = () => el.isConnected && el.getClientRects().length > 0;
-          if (el && window.ResizeObserver && !this.__orbitRO) {
-            let t = 0;
-            this.__orbitRO = new ResizeObserver(() => {
-              clearTimeout(t);
-              t = setTimeout(() => {
-                if (!shown() || this.__orbitWait || this.__orbitLast[1].width) return;
-                const w = width();
-                if (!w || Math.abs(w - this.__orbitDrawnW) < 2) return;
-                this.__orbitDrawnW = w;
-                redraw();
-              }, 60);
-            });
-            this.__orbitRO.observe(el);
-          }
-          if (el && !shown()) {
-            if (!this.__orbitWait) {
-              const t0 = Date.now();
-              const wait = () => {
-                if (shown()) { this.__orbitWait = 0; redraw(); this.__orbitDrawnW = width(); return; }
-                if (Date.now() - t0 > 30000) { this.__orbitWait = 0; redraw(); return; }
-                this.__orbitWait = requestAnimationFrame(wait);
-              };
-              this.__orbitWait = requestAnimationFrame(wait);
+        const el = this.getContainer && this.getContainer();
+        this.__orbitArgs = [data, deepClone(options || {}), state];
+        this.__orbitRender = () => {
+          const [d0, o0, st] = this.__orbitArgs;
+          if (echartsDraw(this, type, d0, o0)) return undefined;
+          if (this.__ec) this.clearChart();
+          let opts = o0, d = d0;
+          try {
+            opts = deepClone(o0);
+            dropGeeLegend(opts);
+            fillIn(opts, chartDefaults(type, opts));
+            if (el) fitChartBox(el, opts);
+            this.__orbitColors = opts.colors;
+            d = hideSeries(gv, d0, opts, this.__orbitHidden || new Set());
+            if (gv.events && !this.__orbitReady) {
+              this.__orbitReady = true;
+              const round = () => { try { roundChartMarks(this, el || (this.getContainer && this.getContainer()), this.__orbitColors); } catch (e) { /* leave it as drawn */ } };
+              gv.events.addListener(this, 'ready', round);
+              gv.events.addListener(this, 'animationfinish', round);
+              // a click on a legend entry hides or shows that series (stage 1)
+              gv.events.addListener(this, 'select', () => {
+                if (this.__ec) return;
+                const sel = (this.getSelection && this.getSelection()) || [];
+                const s = sel[0];
+                if (!s || s.row != null || s.column == null) return;
+                const hid = this.__orbitHidden || (this.__orbitHidden = new Set());
+                let idx = -1;
+                for (let c = 1, k = -1; c <= s.column; c++) if (!((d0.getColumnRole && d0.getColumnRole(c)) || '')) { k++; if (c === s.column) idx = k; }
+                if (idx < 0) return;
+                if (hid.has(idx)) hid.delete(idx); else hid.add(idx);
+                setTimeout(() => this.__orbitRender && this.__orbitRender(), 0);
+              });
             }
-            return undefined;
+          } catch (e) { opts = o0; d = d0; }
+          CHARTS.add(this);
+          return orig.call(this, d, opts, st);
+        };
+        // GEE draws into a container that is not rendered yet (detached, or in a widget still hidden).
+        // Google Charts then measures text as nothing: it drops the vertical axis labels, and it caches
+        // the bad legend widths, which hides legends for good. So such a chart is drawn as soon as its
+        // container is rendered, and drawn again when its width changes (Google only; ECharts follows
+        // its container by itself), unless the script fixed the chart's width.
+        const width = () => Math.round(el.getBoundingClientRect().width);
+        const shown = () => el.isConnected && el.getClientRects().length > 0;
+        if (el && window.ResizeObserver && !this.__orbitRO) {
+          let t = 0;
+          this.__orbitRO = new ResizeObserver(() => {
+            clearTimeout(t);
+            t = setTimeout(() => {
+              if (this.__ec || !shown() || this.__orbitWait || this.__orbitArgs[1].width) return;
+              const w = width();
+              if (!w || Math.abs(w - this.__orbitDrawnW) < 2) return;
+              this.__orbitDrawnW = w;
+              this.__orbitRender();
+            }, 60);
+          });
+          this.__orbitRO.observe(el);
+        }
+        if (el && !shown()) {
+          if (!this.__orbitWait) {
+            const t0 = Date.now();
+            const wait = () => {
+              if (shown() || Date.now() - t0 > 30000) { this.__orbitWait = 0; this.__orbitRender(); if (shown()) this.__orbitDrawnW = width(); return; }
+              this.__orbitWait = requestAnimationFrame(wait);
+            };
+            this.__orbitWait = requestAnimationFrame(wait);
           }
-          if (el) setTimeout(() => { this.__orbitDrawnW = width(); }, 0);
-        } catch (e) { opts = options; }
-        return orig.call(this, data, opts, state);
+          return undefined;
+        }
+        if (el) setTimeout(() => { this.__orbitDrawnW = width(); }, 0);
+        return this.__orbitRender();
       };
       wrapped.__orbit = true;
       C.prototype.draw = wrapped;
       n++;
     }
     return n > 0;
+  };
+  // the theme changed: redraw every chart on the page with the new tokens
+  const redrawCharts = () => {
+    for (const c of [...CHARTS]) {
+      const el = c.getContainer && c.getContainer();
+      if (!el || !el.isConnected) { CHARTS.delete(c); continue; }
+      try { if (c.__orbitRender) c.__orbitRender(); } catch (e) { /* keep the old drawing */ }
+    }
   };
 
   const start = () => {
@@ -6480,6 +6864,7 @@
     document.documentElement.setAttribute('cur-theme', mode);
     paintSyntax(savedSyntax());
     if (kitMap) kitMap.setMapTypeId(savedBasemap()); // each theme keeps its own base map
+    redrawCharts();
   };
   const orbitMenu = () => [
     { node: () => {
