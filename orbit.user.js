@@ -251,6 +251,14 @@
     --cur-warning:       #8f6400;
     --cur-warning-soft:  rgba(143, 100, 0, .08);
     --cur-success:       #0f7d68;
+    --cur-chart-1:     #a84d14;
+    --cur-chart-2:     #2b6cd9;
+    --cur-chart-3:     #107563;
+    --cur-chart-4:     #d0508f;
+    --cur-chart-5:     #3e20cd;
+    --cur-chart-6:     #b4860f;
+    --cur-chart-7:     #8e2339;
+    --cur-chart-8:     #3d4a5c;
     --cur-dialog-bg:     rgba(255, 255, 255, .92);
     --cur-field-bg:      #ffffff;
     --cur-field-border:  #d2d2d7;
@@ -335,6 +343,14 @@
     --cur-warning:       #9e5600;
     --cur-warning-soft:  #f9edbe;
     --cur-success:       #2e7d00;
+    --cur-chart-1:     #2b6cd9;
+    --cur-chart-2:     #a84d14;
+    --cur-chart-3:     #107563;
+    --cur-chart-4:     #d0508f;
+    --cur-chart-5:     #3e20cd;
+    --cur-chart-6:     #b4860f;
+    --cur-chart-7:     #8e2339;
+    --cur-chart-8:     #3d4a5c;
     --cur-dialog-bg:     rgba(255, 255, 255, .98);
     --cur-field-bg:      #ffffff;
     --cur-field-border:  #c6c6c6;
@@ -418,6 +434,14 @@
     --cur-warning:       #e5c07b;
     --cur-warning-soft:  rgba(229, 192, 123, .12);
     --cur-success:       #4ec9b0;
+    --cur-chart-1:     #228df2;
+    --cur-chart-2:     #f37306;
+    --cur-chart-3:     #2d9189;
+    --cur-chart-4:     #e98bba;
+    --cur-chart-5:     #9dd47f;
+    --cur-chart-6:     #ce3c2b;
+    --cur-chart-7:     #faf53e;
+    --cur-chart-8:     #e4cdfe;
     --cur-dialog-bg:     rgba(28, 28, 28, .96);
     --cur-field-bg:      #161616;
     --cur-field-border:  #3a3a3a;
@@ -1368,17 +1392,29 @@
   .cur-insp-bar { gap: 8px; padding: 0 10px; }
   .cur-insp-bar .cur-insp-title { display: none; flex: 1; font: 600 11px/14px var(--cur-font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--cur-fg-muted); }
   ee-tab.cur-insp-raw > .cur-insp-bar .cur-insp-title { display: block; }
+  /* printed objects in the Console: the same look as Earth Engine's view in the Inspector
+     (keys in the interface font, values in the code font and the syntax colours, a guide per level) */
+  ee-console-log .explorer .trivial { font: 400 12px/24px var(--cur-font-code) !important; color: var(--cur-fg) !important; }
+  ee-console-log .explorer .explorer.string > .trivial { color: var(--cur-syn-string) !important; }
+  ee-console-log .explorer .explorer.simple:not(.string) > .trivial { color: var(--cur-syn-number) !important; }
+  ee-console-log .explorer .trivial > .label,
+  ee-console-log .explorer .zippy > .header > .label,
+  ee-console-log .explorer .explorer .zippy > .header { font: 400 12px/24px var(--cur-font-ui) !important; color: var(--cur-fg-muted) !important; }
+  ee-console-log > .explorer > .zippy > .header, ee-console-log > .explorer > .zippy > .header > .label,
+  ee-console-log > .explorer > .zippy > .header > .label span { font: 600 13px/24px var(--cur-font-ui) !important; color: var(--cur-fg) !important; }
+  ee-console-log .explorer .zippy > .body { margin-left: 6px; padding-left: 8px; border-left: 1px solid var(--cur-border); }
+
   ee-tab.cur-insp-raw > .cur-insp-bar :is(.cur-insp-filter, .cur-insp-seg) { display: none; }
   .cur-insp-bar .cur-insp-seg { height: 24px; padding: 1px; }
   .cur-insp-bar .cur-insp-filter {
     flex: 1; min-width: 80px; height: 24px; box-sizing: border-box; padding: 0 8px 0 28px; margin: 0;
-    font: 400 12px/16px var(--cur-font-ui); color: var(--cur-fg); outline: none;
+    font: 400 12px/16px var(--cur-font-ui); color: var(--cur-fg); outline: none; text-overflow: ellipsis;
     background: var(--cur-field-bg) var(--cur-icon-search-muted) 8px center / 14px 14px no-repeat !important;
     border: 1px solid var(--cur-field-border); border-radius: 6px;
   }
   .cur-insp-bar .cur-insp-filter:hover { border-color: var(--cur-field-border-hover); }
   .cur-insp-bar .cur-insp-filter:focus { border-color: var(--cur-accent); box-shadow: 0 0 0 3px var(--cur-accent-soft); }
-  .cur-insp-bar .cur-insp-filter::placeholder { color: var(--cur-fg-muted); }
+  .cur-insp-bar .cur-insp-filter::placeholder { color: var(--cur-fg-muted); text-overflow: ellipsis; }
   .cur-insp-bar .cur-insp-seg button { all: unset; box-sizing: border-box; height: 20px; padding: 0 8px; border-radius: 4px; cursor: pointer; font: 500 12px/20px var(--cur-font-ui); color: var(--cur-fg-muted); }
   .cur-insp-bar .cur-insp-seg button:hover { color: var(--cur-fg); background: transparent; }
   .cur-insp-bar .cur-insp-seg button[aria-checked="true"] { background: var(--cur-bg-active); color: var(--cur-fg-strong); }
@@ -1674,7 +1710,7 @@
   /* a chart printed to the Console is a card: hairline border, radius 8, page ground */
   ee-console-log > .ui-chart {
     border: 1px solid var(--cur-border) !important; border-radius: 8px;
-    padding: 10px 12px 8px; box-sizing: border-box; overflow: hidden; position: relative;
+    padding: 10px 12px 8px; box-sizing: border-box; overflow: visible; position: relative;
   }
   html body ee-console-log > .ui-chart.ui-widget, html body ee-console-log > .ui-chart.ui-widget[style] { background: var(--cur-bg) !important; }
   ee-console-log > .ui-chart .pop-out-icon { position: absolute; top: 8px; right: 8px; z-index: 1; }
@@ -1705,6 +1741,20 @@
   .google-visualization-table-td { border-color: var(--cur-border) !important; }
   .google-visualization-table-div-page { background: var(--cur-bg-elev) !important; }
   .google-visualization-tooltip { background: var(--cur-bg-elev) !important; color: var(--cur-fg) !important; border-color: var(--cur-border-strong) !important; }
+  /* Orbit chart look (DS Chart): HTML tooltips as an Orbit card, titles at 600 */
+  .google-visualization-tooltip {
+    border: 1px solid var(--cur-hairline) !important; border-radius: 8px !important; box-shadow: var(--cur-shadow) !important;
+    padding: 8px 10px !important; font: 400 12px/18px var(--cur-font-ui) !important;
+  }
+  .google-visualization-tooltip-item-list { margin: 0 !important; padding: 0 !important; }
+  .google-visualization-tooltip-item { margin: 0 !important; padding: 1px 0 !important; font: 400 12px/18px var(--cur-font-ui) !important; color: var(--cur-fg-muted) !important; }
+  .google-visualization-tooltip-item span { font: 400 12px/18px var(--cur-font-ui) !important; color: var(--cur-fg-muted) !important; }
+  .google-visualization-tooltip-item span[style*="bold"] { font: 400 12px/18px var(--cur-font-code) !important; color: var(--cur-fg) !important; }
+  .google-visualization-tooltip-item:first-child span, .google-visualization-tooltip-item:first-child span[style*="bold"] {
+    font: 600 12px/18px var(--cur-font-ui) !important; color: var(--cur-fg) !important;
+  }
+  .google-visualization-tooltip-square { width: 8px !important; height: 8px !important; border-radius: 50% !important; margin-right: 6px !important; }
+  .ui-chart svg text[font-weight="bold"] { font-weight: 600; }
 
   /* ---------- map chrome (tiles are left untouched) ---------- */
   .map-control-list .inner, .map-control-list .title, .map-control-list .layers-list {
@@ -5514,8 +5564,172 @@
     }
   };
 
+
+  // ---------- charts: Orbit defaults for Google Charts (DS Chart) ----------
+  // GEE draws ui.Chart with google.visualization classes (chart.draw(data, options, state)).
+  // Every option the script (or GEE) set wins; Orbit only fills in what is missing.
+  const CHART_TYPES = ['LineChart', 'AreaChart', 'ColumnChart', 'BarChart', 'ScatterChart', 'ComboChart',
+    'SteppedAreaChart', 'Histogram', 'PieChart', 'BubbleChart', 'CandlestickChart'];
+  const isPlain = (o) => o && typeof o === 'object' && !Array.isArray(o) && Object.getPrototypeOf(o) === Object.prototype;
+  const fillIn = (target, defs) => {
+    for (const [k, v] of Object.entries(defs)) {
+      if (target[k] === undefined) target[k] = isPlain(v) ? fillIn({}, v) : v;
+      else if (isPlain(target[k]) && isPlain(v)) fillIn(target[k], v);
+    }
+    return target;
+  };
+  const chartDefaults = (type, opts) => {
+    const cs = getComputedStyle(document.documentElement);
+    const v = (n) => cs.getPropertyValue('--cur-' + n).trim();
+    const font = (v('font-ui').split(',')[0] || 'Arial').replace(/["']/g, '').trim();
+    const muted = v('fg-muted'), text = { color: muted, fontSize: 11 };
+    const axisTitle = { color: muted, fontSize: 11, italic: false };
+    const legendPos = (opts.legend && (opts.legend.position || opts.legend)) || 'top';
+    const d = {
+      fontName: font, fontSize: 11,
+      backgroundColor: 'transparent',
+      titleTextStyle: { color: v('fg'), fontSize: 13, bold: true },
+      legend: { position: 'top', alignment: 'start', textStyle: { color: muted, fontSize: 12 } },
+      colors: Array.from({ length: 8 }, (_, i) => v('chart-' + (i + 1))).filter(Boolean),
+      tooltip: { isHtml: true },
+    };
+    if (type === 'PieChart') {
+      return Object.assign(d, { pieHole: 0.6, pieSliceBorderColor: v('bg'), pieSliceText: 'none',
+        chartArea: { backgroundColor: 'transparent', left: 16, right: 16, top: opts.title ? 52 : 32, bottom: 16 } });
+    }
+    Object.assign(d, {
+      chartArea: { backgroundColor: 'transparent', left: 48, right: 16,
+        top: legendPos === 'top' ? (opts.title ? 52 : 32) : (opts.title ? 32 : 16), bottom: 36 },
+      hAxis: { textStyle: text, titleTextStyle: axisTitle, baselineColor: 'transparent' },
+      vAxis: { textStyle: text, titleTextStyle: axisTitle, gridlines: { color: v('border') },
+        minorGridlines: { count: 0 }, baselineColor: v('border-strong') },
+    });
+    if (/^(Line|Area|Column|Bar|Combo|SteppedArea|Candlestick)Chart$|^Histogram$/.test(type)) {
+      d.hAxis.gridlines = { color: 'transparent' };
+      d.hAxis.minorGridlines = { count: 0 };
+    } else {
+      d.hAxis.gridlines = { color: v('border') };
+      d.hAxis.minorGridlines = { count: 0 };
+    }
+    if (/^(Line|Area|Combo)Chart$/.test(type)) {
+      Object.assign(d, { lineWidth: 2, pointSize: 0, focusTarget: 'category',
+        crosshair: { trigger: 'both', orientation: 'vertical', color: v('fg-subtle') } });
+    }
+    if (/^(Column|Bar|Combo)Chart$/.test(type)) d.bar = { groupWidth: '76%' };
+    if (type === 'Histogram') Object.assign(d, { bar: { gap: 1 }, histogram: { hideBucketItems: true } });
+    if (type === 'ScatterChart') Object.assign(d, { pointSize: 6, dataOpacity: 0.8 });
+    return d;
+  };
+  // after a draw: round the legend's swatches and the tops of columns (Google draws plain rects)
+  const roundChartMarks = (chart, el, colors) => {
+    const svg = el && el.querySelector('svg');
+    if (!svg) return;
+    const fills = new Set((colors || []).map((c) => String(c).toLowerCase()));
+    let top = 0;
+    try { top = chart.getChartLayoutInterface().getChartAreaBoundingBox().top; } catch (e) { /* not a core chart */ }
+    const bars = [];
+    for (const r of svg.querySelectorAll('rect')) {
+      const f = (r.getAttribute('fill') || '').toLowerCase();
+      if (!fills.has(f)) continue;
+      const x = +r.getAttribute('x'), y = +r.getAttribute('y'), w = +r.getAttribute('width'), h = +r.getAttribute('height');
+      if (top && y + h <= top + 1 && w <= 24 && h <= 16) { // a legend marker: an 8px dot on the same centre
+        r.setAttribute('x', x + w / 2 - 4); r.setAttribute('y', y + h / 2 - 4);
+        r.setAttribute('width', 8); r.setAttribute('height', 8); r.setAttribute('rx', 4); r.setAttribute('ry', 4);
+        continue;
+      }
+      if (w > 3 && h > 4) bars.push({ r, x, y, w, h });
+    }
+    if (!bars.length) return;
+    // the baseline is where most bars end; bars above it get round tops, bars below it round bottoms
+    const ends = new Map();
+    for (const b of bars) { const k = Math.round(b.y + b.h); ends.set(k, (ends.get(k) || 0) + 1); }
+    const base = [...ends.entries()].sort((a, b) => b[1] - a[1])[0][0];
+    const vertical = bars.filter((b) => Math.abs(b.y + b.h - base) < 1.5 || Math.abs(b.y - base) < 1.5);
+    if (vertical.length < bars.length / 2) return; // horizontal bars (BarChart): leave them square
+    for (const { r, x, y, w, h } of vertical) {
+      const rad = Math.min(2, w / 2, h / 2);
+      const up = Math.abs(y + h - base) < 1.5;
+      const d = up
+        ? `M${x},${y + h}V${y + rad}Q${x},${y} ${x + rad},${y}H${x + w - rad}Q${x + w},${y} ${x + w},${y + rad}V${y + h}Z`
+        : `M${x},${y}V${y + h - rad}Q${x},${y + h} ${x + rad},${y + h}H${x + w - rad}Q${x + w},${y + h} ${x + w},${y + h - rad}V${y}Z`;
+      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      for (const a of r.attributes) if (!/^(x|y|width|height|rx|ry)$/.test(a.name)) p.setAttribute(a.name, a.value);
+      p.setAttribute('d', d);
+      r.replaceWith(p);
+    }
+  };
+  const hookCharts = () => {
+    const gv = window.google && google.visualization;
+    if (!gv) return false;
+    let n = 0;
+    for (const type of CHART_TYPES) {
+      const C = gv[type];
+      if (!C || !C.prototype || typeof C.prototype.draw !== 'function') continue;
+      if (C.prototype.draw.__orbit) { n++; continue; }
+      const orig = C.prototype.draw;
+      const wrapped = function (data, options, state) {
+        let opts = options;
+        try {
+          opts = isPlain(options) ? options : Object.assign({}, options || {});
+          // ui.Chart's own default legend (top, aligned to the end) gives way to the DS's (top, start).
+          const lg = opts.legend;
+          if (isPlain(lg) && lg.position === 'top' && lg.alignment === 'end' && Object.keys(lg).length === 2) delete opts.legend;
+          fillIn(opts, chartDefaults(type, opts));
+          const el = this.getContainer && this.getContainer();
+          if (gv.events && !this.__orbitReady) {
+            this.__orbitReady = true;
+            gv.events.addListener(this, 'ready', () => { try { roundChartMarks(this, el || (this.getContainer && this.getContainer()), this.__orbitColors); } catch (e) { /* leave it as drawn */ } });
+          }
+          this.__orbitColors = opts.colors;
+          // GEE draws into a container that is not rendered yet (detached, or in a widget still hidden).
+          // Google Charts then measures text as nothing: it drops the vertical axis labels, and it caches
+          // the bad legend widths, which hides legends for good. So such a chart is drawn as soon as its
+          // container is rendered, and drawn again when its width changes (unless the script fixed the
+          // chart's width).
+          this.__orbitLast = [data, opts, state];
+          const redraw = () => { const [d, o, st] = this.__orbitLast; orig.call(this, d, o, st); };
+          const width = () => Math.round(el.getBoundingClientRect().width);
+          const shown = () => el.isConnected && el.getClientRects().length > 0;
+          if (el && window.ResizeObserver && !this.__orbitRO) {
+            let t = 0;
+            this.__orbitRO = new ResizeObserver(() => {
+              clearTimeout(t);
+              t = setTimeout(() => {
+                if (!shown() || this.__orbitWait || this.__orbitLast[1].width) return;
+                const w = width();
+                if (!w || Math.abs(w - this.__orbitDrawnW) < 2) return;
+                this.__orbitDrawnW = w;
+                redraw();
+              }, 60);
+            });
+            this.__orbitRO.observe(el);
+          }
+          if (el && !shown()) {
+            if (!this.__orbitWait) {
+              const t0 = Date.now();
+              const wait = () => {
+                if (shown()) { this.__orbitWait = 0; redraw(); this.__orbitDrawnW = width(); return; }
+                if (Date.now() - t0 > 30000) { this.__orbitWait = 0; redraw(); return; }
+                this.__orbitWait = requestAnimationFrame(wait);
+              };
+              this.__orbitWait = requestAnimationFrame(wait);
+            }
+            return undefined;
+          }
+          if (el) setTimeout(() => { this.__orbitDrawnW = width(); }, 0);
+        } catch (e) { opts = options; }
+        return orig.call(this, data, opts, state);
+      };
+      wrapped.__orbit = true;
+      C.prototype.draw = wrapped;
+      n++;
+    }
+    return n > 0;
+  };
+
   const start = () => {
     hookMaps();
+    { const t = setInterval(() => { if (hookCharts()) clearInterval(t); }, 1000); }
     setInterval(hookRunCapture, 1000);
     setInterval(syncGeoBadges, 400);
     adopt(document, pageSheet);
