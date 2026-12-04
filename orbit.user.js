@@ -4450,12 +4450,21 @@
   // expression, in the Layers list's order. The expression of a drawn collection (Collection.draw /
   // FeatureCollection.style) gives the collection back through the page's ee client, which fetches
   // the centroids and the chosen property of up to 1,000 features. The choice is kept per layer name.
+  // Each entry has a slot: its layer's place in add order (a run asks for its layers' maps in that
+  // order, hidden layers included). A request made after the run's own ones comes from the layer
+  // visualization editor: it takes the slot of the row whose edit button opened it, so the legend
+  // follows the new style and the other rows keep theirs.
   const LAYER_REQS = [];
   const labelBy = {}; // layer name -> property
   let layerReqHooked = false;
+  let editRow = null; // the Layers row whose visualization editor is open
   const hookLayerRequests = () => {
     if (layerReqHooked) return;
     layerReqHooked = true;
+    document.addEventListener('mousedown', (e) => {
+      const b = e.target && e.target.closest && e.target.closest('.layers-list > .layer .edit-button');
+      if (b) editRow = b.closest('.layer');
+    }, true);
     const X = XMLHttpRequest.prototype;
     const open = X.open, send = X.send;
     X.open = function curOpen(m, u, ...r) { this.__curUrl = u; return open.call(this, m, u, ...r); };
@@ -4466,6 +4475,10 @@
           const j = JSON.parse(body);
           if (j && j.expression) {
             const entry = { expression: j.expression };
+            const rows = layerRows();
+            const runN = LAYER_REQS.filter((x) => !x.edit).length;
+            const ei = editRow && editRow.isConnected ? rows.indexOf(editRow) : -1;
+            if (runN >= rows.length && ei >= 0) { entry.edit = true; entry.slot = rows.length - 1 - ei; } else entry.slot = runN;
             LAYER_REQS.push(entry);
             // the map name the API returns ties the request to its overlay (reqForRow)
             this.addEventListener('load', () => {
@@ -4619,7 +4632,12 @@
         for (let k = LAYER_REQS.length - 1; k >= 0; k--) if (LAYER_REQS[k].mapName === name) return LAYER_REQS[k];
       }
     }
-    return LAYER_REQS.length === rows.length ? LAYER_REQS[rows.length - 1 - i] : null;
+    // by slot: the latest request for the row's place in add order (the visualization editor's
+    // requests replace their row's); hidden layers have no overlay, so this is the usual path
+    const slot = rows.length - 1 - i;
+    if (LAYER_REQS.filter((x) => !x.edit).length !== rows.length) return null;
+    for (let k = LAYER_REQS.length - 1; k >= 0; k--) if (LAYER_REQS[k].slot === slot) return LAYER_REQS[k];
+    return null;
   };
   const lgList = (v) => (v == null ? null : Array.isArray(v) ? v : typeof v === 'string' ? v.split(/\s*,\s*/).filter(Boolean) : typeof v === 'number' ? [v] : null);
   const lgColor = (c) => { const s = String(c == null ? '' : c).trim(); return /^[0-9a-f]{3}(?:[0-9a-f]{3})?(?:[0-9a-f]{2})?$/i.test(s) ? `#${s}` : s; };
@@ -5490,7 +5508,7 @@
     const parse = a.parse;
     const hooked = function curRunHook(code, opts, ...rest) {
       if (typeof code === 'string' && opts && 'sourceFile' in opts && RUN_HEAD.test(code)) {
-        LAYER_REQS.length = 0; // the run's layers ask for their maps again, in the Layers list's order
+        LAYER_REQS.length = 0; editRow = null; // the run's layers ask for their maps again, in the Layers list's order
         try { code = onRunCode(code, parse); } catch (e) { console.warn('[orbit] run hook', e); }
       }
       return parse.call(this, code, opts, ...rest);
