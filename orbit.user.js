@@ -972,6 +972,59 @@
   #cur-find:hover, #cur-find[aria-pressed="true"] { background: var(--cur-bg-hover); color: var(--cur-fg); }
   #cur-find:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
 
+  /* Opening animation (initIntro, DS OpeningAnimation, board 1.3): the vignette over the page while the Code
+     Editor loads. Earth Engine's own mark in its own colours at the centre, an orbit drawn round it with a
+     satellite going round; Orbit's mark and name below; the not-affiliated note at the bottom.
+     Orbit menu > Opening animation turns it off */
+  #cur-intro {
+    position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; cursor: default;
+    background: radial-gradient(circle at 50% 44%, rgba(58, 158, 246, .12), transparent 32%), var(--cur-bg-side);
+    opacity: 1; transition: opacity .6s ease, visibility 0s linear .6s; -webkit-font-smoothing: antialiased;
+  }
+  #cur-intro.is-out { opacity: 0; visibility: hidden; }
+  #cur-intro .cur-intro-stage { position: relative; display: flex; flex-direction: column; align-items: center; transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+  #cur-intro.is-out .cur-intro-stage { transform: scale(1.04); }
+
+  /* Earth Engine's own mark, in its own colours, cropped from GEE's image like the console's welcome */
+  #cur-intro .cur-intro-gee { position: relative; width: 64px; height: 64px;
+    background: url("/images/GoogleEarthEngine_v2.png") -13.41px -19.68px / 678.3px 110.5px no-repeat;
+    opacity: 0; transform: scale(.86); animation: cur-intro-in .8s cubic-bezier(.2, .8, .2, 1) .1s forwards; }
+  /* the orbit is drawn round it, then a satellite keeps going round, slowly, while the editor loads */
+  #cur-intro .cur-intro-orbit { position: absolute; left: 50%; top: 32px; width: 148px; height: 148px; margin: -74px 0 0 -74px; overflow: visible; }
+  #cur-intro .cur-intro-orbit circle { fill: none; stroke: rgba(58, 158, 246, .32); stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: 1;
+    transform: rotate(-90deg); transform-origin: 74px 74px; animation: cur-intro-draw 1.4s cubic-bezier(.65, 0, .35, 1) .5s forwards; }
+  #cur-intro .cur-intro-sat { position: absolute; left: 50%; top: 32px; width: 148px; height: 148px; margin: -74px 0 0 -74px; opacity: 0;
+    animation: cur-intro-fade .3s ease 1.8s forwards, cur-intro-spin 10s linear 1.8s infinite; }
+  #cur-intro .cur-intro-sat::after { content: ''; position: absolute; left: 50%; top: -3.5px; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%;
+    background: #3a9ef6; box-shadow: 0 0 8px rgba(58, 158, 246, .85); }
+
+  /* Orbit, below: its mark on the brand tile and the name */
+  #cur-intro .cur-intro-brand { display: flex; align-items: center; gap: 10px; margin-top: 76px;
+    opacity: 0; transform: translateY(8px); filter: blur(4px); animation: cur-intro-up .9s cubic-bezier(.2, .8, .2, 1) 1.5s forwards; }
+  #cur-intro .cur-intro-tile { flex: none; width: 28px; height: 28px; border-radius: 7px; display: grid; place-items: center;
+    background: linear-gradient(145deg, #3a9ef6 0%, #1b74cf 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+  #cur-intro .cur-intro-tile svg { width: 21px; height: 21px; }
+  #cur-intro .cur-intro-name { font: 600 17px/24px var(--cur-font-ui); color: var(--cur-fg-strong); white-space: nowrap; }
+  #cur-intro .cur-intro-name span { font-weight: 400; color: var(--cur-fg-muted); }
+  /* still loading: a 2px glint, like a Layers row's */
+  #cur-intro .cur-intro-load { width: 120px; height: 2px; margin-top: 22px; border-radius: 1px; opacity: 0; transition: opacity .4s ease;
+    background: linear-gradient(90deg, transparent, #3a9ef6, transparent) no-repeat -100% 0 / 40% 100%; animation: cur-intro-load 1.3s ease-in-out infinite; }
+  #cur-intro.is-waiting .cur-intro-load { opacity: .8; }
+  #cur-intro .cur-intro-note { position: absolute; left: 0; right: 0; bottom: 28px; text-align: center; font: 400 12px/16px var(--cur-font-ui); color: var(--cur-fg-muted);
+    opacity: 0; animation: cur-intro-fade .8s ease 2s forwards; }
+
+  @keyframes cur-intro-in { to { opacity: 1; transform: none; } }
+  @keyframes cur-intro-draw { to { stroke-dashoffset: 0; } }
+  @keyframes cur-intro-fade { to { opacity: 1; } }
+  @keyframes cur-intro-spin { to { transform: rotate(360deg); } }
+  @keyframes cur-intro-up { to { opacity: 1; transform: none; filter: none; } }
+  @keyframes cur-intro-load { from { background-position: -100% 0; } to { background-position: 200% 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    #cur-intro *, #cur-intro *::after { animation: none !important; opacity: 1 !important; filter: none !important; stroke-dashoffset: 0 !important; }
+    #cur-intro .cur-intro-gee, #cur-intro .cur-intro-brand { transform: none !important; }
+    #cur-intro .cur-intro-load { opacity: 0 !important; }
+  }
+
   /* Easter egg ee-1 (initCreatorMark, DS CreatorMark): the creator's name, wherever it is written in the
      code, becomes a mention chip in the Orbit mark's blue: the name in UI type (600), blue on an 18%
      blue ground, radius 6; the mark's moon orbits the chip once every 14 s. An Ace front marker: the box covers
@@ -3512,6 +3565,50 @@
     link.href = CONFIG.webFonts;
     (document.head || document.documentElement).appendChild(link);
   }
+
+  // Opening animation (DS OpeningAnimation): over the page from document-start until the workbench, the editor
+  // and the map are in place, and for at least INTRO_MIN; a click or a key skips it; off with orbit.intro = off.
+  // Never on a page that was already loaded (Orbit injected late) or in a frame.
+  const INTRO_KEY = 'orbit.intro';
+  const introOn = () => { try { return localStorage.getItem(INTRO_KEY) !== 'off'; } catch (_) { return true; } };
+  const initIntro = () => {
+    if (!introOn() || window.top !== window || document.readyState !== 'loading') return;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const INTRO_MIN = still ? 1200 : 3600;
+    const INTRO_MAX = 15000;
+    const el = document.createElement('div');
+    el.id = 'cur-intro';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-label', 'Orbit for Earth Engine is loading');
+    el.innerHTML = '<div class="cur-intro-stage"><div class="cur-intro-gee" role="img" aria-label="Earth Engine"></div>'
+      + '<svg class="cur-intro-orbit" viewBox="0 0 148 148" aria-hidden="true"><circle cx="74" cy="74" r="73.5" pathLength="1"/></svg><span class="cur-intro-sat"></span>'
+      + '<div class="cur-intro-brand"><span class="cur-intro-tile"><svg viewBox="0 0 24 24" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">'
+      + '<path fill="none" d="M20.03 8.92A8.6 8.6 0 1 1 15.08 3.97"/><circle cx="18.08" cy="5.92" r="2.5" stroke="none"/><circle cx="12" cy="12" r="3" stroke="none"/></svg></span>'
+      + '<span class="cur-intro-name">Orbit <span>for Earth Engine</span></span></div><div class="cur-intro-load"></div></div>'
+      + '<p class="cur-intro-note">Independent project, not affiliated with Google.</p>';
+    document.documentElement.appendChild(el);
+    const t0 = performance.now();
+    let done = false;
+    const ready = () => !!(document.getElementById('cur-rail') && document.querySelector('.ace_editor') && document.querySelector('.gm-style'));
+    const leave = () => {
+      if (done) return;
+      done = true;
+      clearInterval(poll);
+      clearTimeout(waiting);
+      removeEventListener('keydown', skipKey, true);
+      el.classList.add('is-out');
+      setTimeout(() => el.remove(), 650);
+    };
+    const skipKey = (e) => { e.preventDefault(); e.stopPropagation(); leave(); }; // the key is not typed into the page
+    addEventListener('keydown', skipKey, true);
+    el.addEventListener('pointerdown', leave);
+    const waiting = setTimeout(() => { if (!ready()) el.classList.add('is-waiting'); }, 2700);
+    const poll = setInterval(() => {
+      const t = performance.now() - t0;
+      if (t > INTRO_MAX || (t >= INTRO_MIN && ready())) leave();
+    }, 150);
+  };
+  initIntro();
 
   // Shadow roots: patch attachShadow (open AND closed roots). Lit assigns its own
   // adoptedStyleSheets right after attachShadow, so ours is (re)appended a tick later.
@@ -7295,6 +7392,7 @@
       preview: () => paintSyntax(key), run: () => setSyntax(key),
     })), leave: () => paintSyntax(savedSyntax()) },
     { label: 'Editor settings…', icon: 'type', run: () => openEditorSettings() },
+    { label: 'Opening animation', toggle: introOn(), run: (on) => { try { localStorage.setItem(INTRO_KEY, on ? 'on' : 'off'); } catch (_) { /* private mode */ } } },
     '-',
     { label: "What's new", icon: 'sparkles', run: () => openUrl(`${ORBIT_REPO}/commits/master`) },
     { label: 'Report a problem', icon: 'bug', run: () => openUrl(`${ORBIT_REPO}/issues/new`) },
