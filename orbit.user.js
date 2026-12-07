@@ -2356,9 +2356,24 @@
   .map-control-list.layer-list .cur-layers-toggle:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
   .map-control-list.layer-list.cur-collapsed .layers-list { display: none !important; }
   .map-control-list.layer-list.cur-collapsed .title { border-bottom-color: transparent !important; }
-  /* GEE's tile-loading canvas sits at the header's top right: move it left of the chevron */
-  .map-control-list.layer-list .tile-monitor { border-radius: 6px; left: auto !important; right: 38px !important; top: 4px !important; }
-  .map-control-list.layer-list:has(.cur-legends-all:not([hidden])) .tile-monitor { right: 64px !important; }
+  /* GEE's tile-loading canvas (one bar per layer, at the header's top right) is hidden: loading is
+     shown on each row instead (syncLayerLoading, DS LayersCard): a 2px accent glint slides under the
+     name and slider while that layer's map or tiles load, fading in after 150 ms */
+  .map-control-list.layer-list .tile-monitor { visibility: hidden !important; }
+  .map-control-list.layer-list .layers-list > .layer { position: relative; }
+  .map-control-list.layer-list .layers-list > .layer[cur-loading]::after {
+    content: ''; position: absolute; left: 54px; right: 12px; bottom: 3px; height: 2px; border-radius: 1px; pointer-events: none;
+    background: linear-gradient(90deg, transparent, var(--cur-accent), transparent) no-repeat; background-size: 40% 100%;
+    animation: cur-row-load 1.1s ease-in-out infinite, cur-row-load-in .2s .15s both;
+  }
+  @keyframes cur-row-load { from { background-position: -100% 0; } to { background-position: 200% 0; } }
+  @keyframes cur-row-load-in { from { opacity: 0; } to { opacity: .85; } }
+  @media (prefers-reduced-motion: reduce) {
+    .map-control-list.layer-list .layers-list > .layer[cur-loading]::after {
+      animation: cur-row-load-in .2s .15s both; background-size: 100% 100%;
+      background-image: linear-gradient(90deg, transparent, var(--cur-accent) 30% 70%, transparent);
+    }
+  }
   /* Layer legends (setupLegends, board page 24): a 16px disclosure chevron before each row's checkbox
      opens the layer's style under the row; the card grows to 280px while a legend is open */
   .map-control-list.layer-list.cur-legends-open { width: 280px !important; }
@@ -4474,7 +4489,9 @@
         if (/earthengine\.googleapis\.com\/.*\/maps(\?|$)/.test(u) && typeof body === 'string') {
           const j = JSON.parse(body);
           if (j && j.expression) {
-            const entry = { expression: j.expression };
+            const entry = { expression: j.expression, computing: true };
+            this.addEventListener('loadend', () => { entry.computing = false; queueLayerLoading(); });
+            queueLayerLoading();
             const rows = layerRows();
             const runN = LAYER_REQS.filter((x) => !x.edit).length;
             const ei = editRow && editRow.isConnected ? rows.indexOf(editRow) : -1;
@@ -4488,6 +4505,13 @@
               } catch (_) { /* not JSON */ }
             });
           }
+        }
+        // a tile of a layer's map: counted per map until it arrives (or fails, or is cancelled)
+        const tile = /earthengine\.googleapis\.com\/.*\/maps\/[^/]+\/tiles\//.test(u) && mapKey(u);
+        if (tile) {
+          TILES_LOADING.set(tile, (TILES_LOADING.get(tile) || 0) + 1);
+          this.addEventListener('loadend', () => { TILES_LOADING.set(tile, Math.max(0, (TILES_LOADING.get(tile) || 1) - 1)); queueLayerLoading(); });
+          queueLayerLoading();
         }
       } catch (_) { /* not a map request */ }
       return send.call(this, body);
@@ -4508,6 +4532,31 @@
   };
   const evaluate = (obj) => new Promise((ok, ko) => obj.evaluate((r, e) => (e ? ko(new Error(e)) : ok(r))));
   const layerRows = () => [...document.querySelectorAll('.gm-style .map-control-list.layer-list .layers-list > .layer')];
+  // Loading on each Layers row (DS LayersCard): a shown layer whose map is being computed or whose
+  // tiles are on their way gets cur-loading; GEE's own tile-loading canvas in the header is hidden.
+  const TILES_LOADING = new Map(); // map name -> tile requests in flight
+  let layerLoadingQueued = false;
+  const rowShown = (row) => {
+    const imgs = row.querySelectorAll('.map-control-checkbox-img');
+    return !imgs.length || [...imgs].some((im) => !/display:\s*none/.test(im.getAttribute('style') || ''));
+  };
+  const syncLayerLoading = () => {
+    layerLoadingQueued = false;
+    const rows = layerRows();
+    rows.forEach((row, i) => {
+      const req = reqForRow(rows, i);
+      const on = !!req && rowShown(row) && (req.computing || (!!req.mapName && TILES_LOADING.get(req.mapName) > 0));
+      if (row.hasAttribute('cur-loading') !== on) row.toggleAttribute('cur-loading', on);
+    });
+    // the rows appear after their requests, and reqForRow needs every row's request: check again
+    // while anything is in flight
+    if (LAYER_REQS.some((r) => r.computing) || [...TILES_LOADING.values()].some((n) => n > 0)) setTimeout(queueLayerLoading, 250);
+  };
+  const queueLayerLoading = () => {
+    if (layerLoadingQueued) return;
+    layerLoadingQueued = true;
+    requestAnimationFrame(syncLayerLoading);
+  };
   const openLabelMenu = async (anchor, name, req) => {
     if (menuEl) { const was = anchor.getAttribute('aria-expanded') === 'true'; closeMenu(); if (was) return; }
     const place = () => {
