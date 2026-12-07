@@ -972,20 +972,27 @@
   #cur-find:hover, #cur-find[aria-pressed="true"] { background: var(--cur-bg-hover); color: var(--cur-fg); }
   #cur-find:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
 
-  /* Easter egg ee-1 (initCreatorMark, DS CreatorMark): the creator's name, wherever it is written in
-     the code, gets an Ace text marker behind it in the Orbit mark's blue (the same in every theme):
-     a 16% ground, a 1.5px underline, a lighter band sweeping every 6 s, and the mark's moon as a dot */
-  .ace_editor .ace_marker-layer .cur-ee1 {
-    position: absolute; z-index: 3; border-radius: 3px; /* over the opaque active line (z-index 2) */
-    background: linear-gradient(100deg, rgba(58, 158, 246, .16) 0%, rgba(58, 158, 246, .16) 35%, rgba(120, 190, 255, .34) 50%, rgba(27, 116, 207, .16) 65%, rgba(27, 116, 207, .16) 100%) 0 0 / 300% 100%;
-    box-shadow: inset 0 -1.5px 0 rgba(58, 158, 246, .85); animation: cur-ee1 6s ease-in-out infinite;
+  /* Easter egg ee-1 (initCreatorMark, DS CreatorMark): the creator's name, wherever it is written in the
+     code, becomes a mention chip in the Orbit mark's blue: the name in UI type (600), blue on an 18%
+     blue ground, radius 6; the mark's moon orbits the chip once every 14 s. An Ace front marker: the box covers
+     the name's own characters with the editor's ground (or the active line's), the chip fits the name's width */
+  .ace_editor .ace_marker-layer .cur-ee1 { position: absolute; background: var(--cur-bg); --cur-ee1-fg: #6cb6ff; --cur-ee1-bg: rgba(58, 158, 246, .18); }
+  html:is([cur-theme="light"], [cur-theme="classic"]) .ace_editor .ace_marker-layer .cur-ee1 { --cur-ee1-fg: #1b6ac0; --cur-ee1-bg: rgba(58, 158, 246, .14); }
+  .ace_editor .ace_marker-layer .cur-ee1.is-active { background: var(--cur-active-line); }
+  .ace_editor .ace_marker-layer .cur-ee1 > b {
+    position: absolute; left: 0; right: 0; top: 50%; height: 22px; margin-top: -11px; box-sizing: border-box;
+    display: flex; align-items: center; justify-content: center; border-radius: 6px;
+    background: var(--cur-ee1-bg); color: var(--cur-ee1-fg);
+    font: 600 13px/1 var(--cur-font-ui) !important; white-space: nowrap; overflow: visible;
   }
-  .ace_editor .ace_marker-layer .cur-ee1::after {
-    content: ''; position: absolute; right: -3px; top: -2px; width: 5px; height: 5px; border-radius: 50%;
-    background: #3a9ef6; box-shadow: 0 0 6px rgba(58, 158, 246, .8);
+  .ace_editor .ace_marker-layer .cur-ee1 > b::after {
+    content: ''; position: absolute; left: 0; top: 0; width: 5px; height: 5px; border-radius: 50%; background: #3a9ef6;
+    box-shadow: 0 0 5px rgba(58, 158, 246, .7);
+    offset-path: inset(0 round 6px); offset-anchor: 50% 50%; offset-rotate: 0deg;
+    animation: cur-ee1 14s linear infinite; animation-delay: var(--cur-ee1-delay, 0s);
   }
-  @keyframes cur-ee1 { 0%, 60% { background-position: 100% 0; } 100% { background-position: 0 0; } }
-  @media (prefers-reduced-motion: reduce) { .ace_editor .ace_marker-layer .cur-ee1 { animation: none; background-position: 50% 0; } }
+  @keyframes cur-ee1 { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .ace_editor .ace_marker-layer .cur-ee1 > b::after { animation: none; offset-distance: 62%; } }
 
   /* Find and replace (DS FindWidget): Ace's .ace_search as a card at the editor's top right.
      initFindWidget moves Ace's own elements into rows (they keep their action attributes). */
@@ -8064,6 +8071,7 @@
   // Easter egg ee-1 (DS CreatorMark): the creator's name gets a marker wherever it is written in the
   // code (comments, strings, loose text): João / Joao Siqueira, a middle initial allowed, or the handle
   const CREATOR_RE = /jo(?:[aã]|a\u0303)o(?:[ \t]+[a-zà-ÿ]\.?)?[ \t]+siqueira|joaosiqueira/gi;
+  const EE1_LAP = 14000; // ms, the moon's orbit (CSS cur-ee1)
   const initCreatorMark = () => {
     const ed = aceEditor();
     if (!ed) { setTimeout(initCreatorMark, 1000); return; }
@@ -8071,6 +8079,17 @@
     ed.__orbitEe1 = true;
     let Range;
     try { ({ Range } = window.ace.require('ace/range')); } catch (_) { return; }
+    const esc = (t) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+    // Ace's custom marker renderer (html is its string builder); the pill steps aside while the cursor is in the
+    // name, so it can be edited. Ace redraws markers on every render: a negative delay from the clock keeps
+    // the moon's place in its orbit
+    const draw = (text, r) => (html, range, left, top, c) => {
+      const cur = ed.getCursorPosition();
+      if (cur.row === r.start.row && cur.column >= r.start.column && cur.column <= r.end.column) return;
+      const w = (range.end.column - range.start.column) * c.characterWidth;
+      const active = cur.row === r.start.row && ed.getHighlightActiveLine() ? ' is-active' : '';
+      html.push(`<div class="cur-ee1${active}" style="left:${Math.floor(left) - 1}px;top:${top}px;width:${Math.ceil(w) + 2}px;height:${c.lineHeight}px;--cur-ee1-delay:${-(performance.now() % EE1_LAP) / 1000}s"><b>${esc(text)}</b></div>`);
+    };
     let timer = 0;
     const scan = () => {
       timer = 0;
@@ -8081,13 +8100,19 @@
         const line = s.getLine(row);
         if (line.length > 4000 || !/siqueira/i.test(line)) continue;
         CREATOR_RE.lastIndex = 0;
-        for (let m; (m = CREATOR_RE.exec(line));) ids.push(s.addMarker(new Range(row, m.index, row, m.index + m[0].length), 'cur-ee1', 'text', false));
+        for (let m; (m = CREATOR_RE.exec(line));) {
+          const r = new Range(row, m.index, row, m.index + m[0].length);
+          ids.push(s.addMarker(r, 'cur-ee1', draw(m[0], r), true));
+        }
       }
       s.__orbitEe1 = ids;
     };
     const later = () => { if (!timer) timer = setTimeout(scan, 150); };
     ed.on('change', later);
     ed.on('changeSession', later); // GEE makes a session per opened script
+    ed.on('changeSelection', () => { // the active line's ground, and the pill stepping aside
+      if ((ed.getSession().__orbitEe1 || []).length) ed.renderer.updateFrontMarkers();
+    });
     scan();
   };
 
