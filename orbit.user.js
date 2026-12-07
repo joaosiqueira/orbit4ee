@@ -972,6 +972,21 @@
   #cur-find:hover, #cur-find[aria-pressed="true"] { background: var(--cur-bg-hover); color: var(--cur-fg); }
   #cur-find:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
 
+  /* Easter egg ee-1 (initCreatorMark, DS CreatorMark): the creator's name, wherever it is written in
+     the code, gets an Ace text marker behind it in the Orbit mark's blue (the same in every theme):
+     a 16% ground, a 1.5px underline, a lighter band sweeping every 6 s, and the mark's moon as a dot */
+  .ace_editor .ace_marker-layer .cur-ee1 {
+    position: absolute; z-index: 3; border-radius: 3px; /* over the opaque active line (z-index 2) */
+    background: linear-gradient(100deg, rgba(58, 158, 246, .16) 0%, rgba(58, 158, 246, .16) 35%, rgba(120, 190, 255, .34) 50%, rgba(27, 116, 207, .16) 65%, rgba(27, 116, 207, .16) 100%) 0 0 / 300% 100%;
+    box-shadow: inset 0 -1.5px 0 rgba(58, 158, 246, .85); animation: cur-ee1 6s ease-in-out infinite;
+  }
+  .ace_editor .ace_marker-layer .cur-ee1::after {
+    content: ''; position: absolute; right: -3px; top: -2px; width: 5px; height: 5px; border-radius: 50%;
+    background: #3a9ef6; box-shadow: 0 0 6px rgba(58, 158, 246, .8);
+  }
+  @keyframes cur-ee1 { 0%, 60% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+  @media (prefers-reduced-motion: reduce) { .ace_editor .ace_marker-layer .cur-ee1 { animation: none; background-position: 50% 0; } }
+
   /* Find and replace (DS FindWidget): Ace's .ace_search as a card at the editor's top right.
      initFindWidget moves Ace's own elements into rows (they keep their action attributes). */
   .ace_editor .ace_search.cur-find {
@@ -8046,6 +8061,36 @@
     ed.on('changeSelection', later);
   };
 
+  // Easter egg ee-1 (DS CreatorMark): the creator's name gets a marker wherever it is written in the
+  // code (comments, strings, loose text): João / Joao Siqueira, a middle initial allowed, or the handle
+  const CREATOR_RE = /jo(?:[aã]|a\u0303)o(?:[ \t]+[a-zà-ÿ]\.?)?[ \t]+siqueira|joaosiqueira/gi;
+  const initCreatorMark = () => {
+    const ed = aceEditor();
+    if (!ed) { setTimeout(initCreatorMark, 1000); return; }
+    if (ed.__orbitEe1) return;
+    ed.__orbitEe1 = true;
+    let Range;
+    try { ({ Range } = window.ace.require('ace/range')); } catch (_) { return; }
+    let timer = 0;
+    const scan = () => {
+      timer = 0;
+      const s = ed.getSession();
+      for (const id of s.__orbitEe1 || []) s.removeMarker(id);
+      const ids = [];
+      for (let row = 0, n = s.getLength(); row < n && ids.length < 500; row++) {
+        const line = s.getLine(row);
+        if (line.length > 4000 || !/siqueira/i.test(line)) continue;
+        CREATOR_RE.lastIndex = 0;
+        for (let m; (m = CREATOR_RE.exec(line));) ids.push(s.addMarker(new Range(row, m.index, row, m.index + m[0].length), 'cur-ee1', 'text', false));
+      }
+      s.__orbitEe1 = ids;
+    };
+    const later = () => { if (!timer) timer = setTimeout(scan, 150); };
+    ed.on('change', later);
+    ed.on('changeSession', later); // GEE makes a session per opened script
+    scan();
+  };
+
   const initToolbar = () => {
     const tools = geeTools();
     const header = tools && tools.parentElement;
@@ -8090,6 +8135,7 @@
     bar.append(find, run, more);
     header.appendChild(bar);
     initFindWidget();
+    initCreatorMark();
     document.documentElement.classList.add('cur-toolbar');
     document.addEventListener('mousedown', (e) => {
       if (menuEl && !menuEl.contains(e.target) && !(e.target.closest && e.target.closest('#cur-more, #cur-run, .cur-rail-account, .cur-rail-orbit, .cur-basemap button, .cur-side-head button'))) closeMenu();
