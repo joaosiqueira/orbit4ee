@@ -1,0 +1,65 @@
+<!doctype html>
+<!-- The extension's toolbar popup (design system: ExtensionPopup; board: 18.5). Built into dist/extension by scripts/build-extension.mjs. -->
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Orbit for Earth Engine</title>
+<link rel="stylesheet" href="icons.css">
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<main class="xp" id="xp">
+  <header class="xp-head">
+    <span class="xp-tile"><span class="ic" style="--i: var(--i-orbit)"></span></span>
+    <span class="xp-name"><b>Orbit for Earth Engine</b><small id="version"></small></span>
+    <button class="switch" id="enabled" role="switch" aria-checked="true" aria-label="Orbit on" title="Turn Orbit on or off"></button>
+  </header>
+  <p class="xp-status" id="status"></p>
+  <button class="btn btn-primary xp-open" id="open-big" hidden><span class="ic" style="--i: var(--i-external-link)"></span>Open the Code Editor</button>
+  <div class="sep"></div>
+  <section class="xp-sec" id="appearance">
+    <h2 class="overline">Appearance</h2>
+    <div class="xp-row">
+      <span>Theme</span>
+      <div class="seg" role="radiogroup" aria-label="Theme" id="theme">
+        <button role="radio" data-v="dark"><span class="ic" style="--i: var(--i-moon)"></span>Dark</button>
+        <button role="radio" data-v="light"><span class="ic" style="--i: var(--i-sun)"></span>Light</button>
+        <button role="radio" data-v="classic"><span class="ic" style="--i: var(--i-app-window)"></span>Classic</button>
+      </div>
+    </div>
+    <div class="xp-row">
+      <span>Map position</span>
+      <div class="layout" role="group" aria-label="Map position" id="layout">
+        <button data-v="map-bottom" aria-label="Map below the code" title="Map below the code"><span class="ic" style="--i: var(--i-panel-bottom)"></span></button>
+        <button data-v="map-top" aria-label="Map above the code" title="Map above the code"><span class="ic" style="--i: var(--i-panel-top)"></span></button>
+        <button data-v="map-right" aria-label="Map right of the code" title="Map right of the code"><span class="ic" style="--i: var(--i-panel-right)"></span></button>
+        <button data-v="map-left" aria-label="Map left of the code" title="Map left of the code"><span class="ic" style="--i: var(--i-panel-left)"></span></button>
+      </div>
+    </div>
+    <div class="xp-row">
+      <span>Editor colours</span>
+      <div class="select-wrap">
+        <button class="select" id="syntax" aria-haspopup="menu" aria-expanded="false"><span id="syntax-label"></span><span class="swatches" id="syntax-sw"></span><span class="ic" style="--i: var(--i-chevron-down)"></span></button>
+        <div class="menu" id="syntax-menu" role="menu" hidden></div>
+      </div>
+    </div>
+  </section>
+  <div class="sep"></div>
+  <div class="xp-list">
+    <button class="item" id="open"><span class="ic" style="--i: var(--i-external-link)"></span>Open the Code Editor</button>
+    <button class="item needs-tab" id="find"><span class="ic" style="--i: var(--i-search)"></span>Find and replace<kbd id="find-key">⌘F</kbd></button>
+    <button class="item needs-tab" id="settings"><span class="ic" style="--i: var(--i-type)"></span>Editor settings…</button>
+    <button class="item" id="shortcuts"><span class="ic" style="--i: var(--i-keyboard)"></span>Keyboard shortcuts</button>
+  </div>
+  <div class="sep"></div>
+  <footer class="xp-foot">
+    <button class="iconbtn" id="news" aria-label="What's new" title="What's new"><span class="ic" style="--i: var(--i-sparkles)"></span></button>
+    <button class="iconbtn" id="report" aria-label="Report a problem" title="Report a problem"><span class="ic" style="--i: var(--i-bug)"></span></button>
+    <button class="iconbtn" id="source" aria-label="Source code" title="Source code"><span class="ic" style="--i: var(--i-code-xml)"></span></button>
+    <p>Not affiliated with Google.</p>
+  </footer>
+</main>
+<script src="shared.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

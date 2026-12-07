@@ -51,6 +51,8 @@ Colours you set yourself in code (for example `ui.Label` backgrounds in a legend
 
 Run `node scripts/build-extension.mjs` (Node 18 or later). Then open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick `dist/extension`. Turn the Tampermonkey copy off while the extension is on, so the theme doesn't load twice. The build also writes `dist/orbit-for-earth-engine-<version>.zip` for the Chrome Web Store.
 
+The extension's button in Chrome's toolbar opens a popup: a switch that turns Orbit on or off (the open Code Editor tabs reload), the theme, map position and editor colours, and shortcuts to open the Code Editor, Find and replace, Editor settings and Chrome's keyboard shortcuts page, where you can give keys to "Turn Orbit on or off" and "Switch the theme". After changing the build, click the extension's reload button in `chrome://extensions`.
+
 If you use another extension that also darkens the Code Editor (for example the eeol dark mode), turn its dark mode off so the two themes don't conflict.
 
 ## Customising

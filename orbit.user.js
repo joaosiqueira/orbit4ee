@@ -8764,6 +8764,29 @@
     start();
   }
 
+  // The Chrome extension's popup (extension/popup.js) drives Orbit through `ext`, run in the
+  // page by chrome.scripting; the userscript never uses it. Values must be serialisable.
+  const ext = {
+    state: () => ({
+      version: orbitVersion(), theme: currentTheme, layout: currentLayout, syntax: savedSyntax(),
+      schemes: themeSchemes().map(([key, t]) => ({ key, label: t.label, swatches: t.colors.slice(0, 3) })),
+    }),
+    // { theme, syntax, layout }, each optional; the layout waits for GEE's panes (a tab still loading)
+    apply: (p = {}) => {
+      if (THEMES.includes(p.theme)) setTheme(p.theme);
+      if (SYNTAX_THEMES[p.syntax] && !!SYNTAX_THEMES[p.syntax].light === isLight()) setSyntax(p.syntax);
+      if (LAYOUTS[p.layout] && p.layout !== currentLayout) {
+        try { localStorage.setItem(LAYOUT_KEY, p.layout); } catch (_) { /* private mode */ }
+        let tries = 120;
+        const go = () => { if (!applyLayout(p.layout, { resetSplit: true }) && --tries > 0) setTimeout(go, 500); };
+        go();
+      }
+      return { ...ext.state(), layout: LAYOUTS[p.layout] ? p.layout : currentLayout };
+    },
+    find: () => { const ed = aceEditor(); if (ed) ed.execCommand('find'); },
+    editorSettings: () => { if (!edPanel) openEditorSettings(); },
+  };
+
   // Expose a tiny handle for debugging / live tweaking from DevTools.
-  window.__orbit = { CONFIG, pageSheet, shadowSheet, roots };
+  window.__orbit = { CONFIG, pageSheet, shadowSheet, roots, ext };
 })();
