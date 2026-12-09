@@ -925,6 +925,7 @@
   }
   #cur-editor-tabs .cur-etab[data-kind="new"]::before { background: var(--cur-fg-muted); }
   #cur-editor-tabs .cur-etab[data-kind="doc"]::before { background: var(--cur-syn-type); ${maskCss('book-open', '15px')} }
+  #cur-editor-tabs .cur-etab[data-kind="hist"]::before { background: var(--cur-accent); ${maskCss('history', '15px')} }
   /* a doc tab is not a script: the editor's find has nothing to search */
   .editor-panel.cur-doc-on #cur-find { display: none; }
   /* doc tabs (DS DocsPage): a method's reference over the editor; GEE's own popup is never shown */
@@ -1000,6 +1001,17 @@
   /* Revision history (DS RevisionHistory) */
   html.cur-hist-taking body > ee-history-dialog, html.cur-hist-taking iron-overlay-backdrop { opacity: 0 !important; }
   .cur-hist-scrim { position: fixed; inset: 0; z-index: 10050; display: grid; place-items: center; background: var(--cur-scrim); }
+  /* revision history tab (DS RevisionHistory): the history fills the editor pane, opaque, no card */
+  #cur-hist-view { display: none; }
+  .editor-panel.cur-hist-on > .content, .editor-panel.cur-hist-on > #cur-doc { display: none !important; }
+  .editor-panel.cur-hist-on #cur-find { display: none; }
+  .editor-panel.cur-hist-on > #cur-hist-view { display: flex; flex: 1 1 auto; min-height: 0; height: 100%; background: var(--cur-bg); }
+  #cur-hist-view > .cur-hist.is-tab { width: 100%; height: 100%; border: 0; border-radius: 0; box-shadow: none; background: var(--cur-bg); }
+  #cur-hist-view > .cur-hist.is-tab .cur-hist-head { height: 36px; padding: 0 16px; border-bottom-color: var(--cur-border); }
+  #cur-hist-view > .cur-hist.is-tab .cur-hist-list { width: 320px; }
+  #cur-hist-view > .cur-hist.is-tab.is-repo .cur-hist-list { width: 100%; max-width: 720px; }
+  #cur-hist-view > .cur-hist.is-tab .cur-hist-foot { border-top-color: var(--cur-border); }
+  #cur-hist-view .cur-hist-dot { background: var(--cur-bg); }
   .cur-hist { width: min(960px, calc(100vw - 64px)); height: min(640px, calc(100vh - 64px)); display: flex; flex-direction: column; overflow: hidden;
     background: var(--cur-dialog-bg); border: 1px solid var(--cur-border); border-radius: 12px; box-shadow: var(--cur-shadow-lg); color: var(--cur-fg); font: 400 13px/18px var(--cur-font-ui); }
   .cur-hist.is-repo { width: min(560px, calc(100vw - 64px)); }
@@ -3931,7 +3943,8 @@
   :host(ee-table) thead th { position: sticky; top: -16px; z-index: 1; background: var(--cur-dialog-bg) !important; }
   :host(ee-table) td { height: 32px; padding: 0 8px !important; border: 0 !important; vertical-align: middle; white-space: nowrap;
     background: transparent !important; font: 400 12px/16px var(--cur-font-ui) !important; color: var(--cur-fg) !important; font-variant-numeric: tabular-nums; }
-  :host(ee-table) td.ellipsis-left { max-width: 280px; overflow: hidden; text-overflow: ellipsis; font-family: var(--cur-font-code) !important; }
+  /* image IDs in the UI font too (DS AssetDetails), 13px, strong */
+  :host(ee-table) td.ellipsis-left { max-width: 280px; overflow: hidden; text-overflow: ellipsis; font-size: 13px !important; color: var(--cur-fg-strong) !important; }
   :host(ee-table) tr { background: transparent !important; }
   :host(ee-table) tbody tr:hover td { background: var(--cur-bg-hover) !important; }
   :host(ee-table) tbody td:first-child { border-radius: 6px 0 0 6px; }
@@ -8835,7 +8848,7 @@
     const live = scriptTitle();
     for (const t of tabs) {
       const loaded = t.id === activeId;
-      const isActive = loaded && !docActive;
+      const isActive = loaded && !docActive && !histActive;
       const el = document.createElement('div');
       el.className = 'cur-etab';
       el.setAttribute('role', 'tab');
@@ -8883,6 +8896,29 @@
       el.append(label, close);
       strip.appendChild(el);
       if (d.id === docActive) setTimeout(() => el.scrollIntoView({ block: 'nearest', inline: 'nearest' }), 0);
+    }
+    // the revision history tab (DS RevisionHistory): one at most, after the doc tab, never kept across reloads
+    if (histTab) {
+      const el = document.createElement('div');
+      el.className = 'cur-etab';
+      el.setAttribute('role', 'tab');
+      el.setAttribute('aria-selected', String(histActive));
+      el.dataset.kind = 'hist';
+      el.title = `Revision history: ${histTab.name}`;
+      const label = document.createElement('span');
+      label.className = 'cur-etab-label';
+      label.textContent = histTab.name;
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.className = 'cur-etab-close';
+      close.title = 'Close';
+      close.setAttribute('aria-label', 'Close');
+      close.addEventListener('click', (e) => { e.stopPropagation(); closeHistory(); });
+      el.addEventListener('click', () => showHist());
+      el.addEventListener('auxclick', (e) => { if (e.button === 1) closeHistory(); });
+      el.append(label, close);
+      strip.appendChild(el);
+      if (histActive) setTimeout(() => el.scrollIntoView({ block: 'nearest', inline: 'nearest' }), 0);
     }
     const plus = document.createElement('button');
     plus.type = 'button';
@@ -9054,7 +9090,7 @@
       const item = e.target.closest && e.target.closest('.tree-item.tree-file');
       if (!item || e.target.closest('.button')) return;
       const names = treePathOf(item);
-      if (docActive) { hideDoc(); renderTabs(); }
+      if (docActive || histActive) { hideDoc(); renderTabs(); }
       const cur2 = activeTab();
       if (cur2 && tabKey(cur2) === names.join('/')) return;
       stashActive();
@@ -9137,13 +9173,14 @@
       if (ed) setTimeout(() => ed.resize(true), 0);
     }
   };
-  const hideDoc = () => { if (docActive) { docActive = null; syncDocView(); markDocNav(); } };
+  const hideDoc = () => { hideHist(); if (docActive) { docActive = null; syncDocView(); markDocNav(); } };
   const showScript = (id) => {
-    if (docActive) { hideDoc(); renderTabs(); }
+    if (docActive || histActive) { hideDoc(); renderTabs(); }
     if (id !== activeId) activate(id);
   };
   const showDoc = (id) => {
     if (busy) return;
+    hideHist();
     docActive = id;
     syncDocView();
     renderTabs();
@@ -9547,7 +9584,7 @@
   };
   const snavCurrent = () => {
     const t = activeTab();
-    return { label: scriptTitle().label, key: t && tabKey(t), dirty: scriptTitle().dirty, doc: !!docActive };
+    return { label: scriptTitle().label, key: t && tabKey(t), dirty: scriptTitle().dirty, doc: !!docActive || histActive };
   };
   const snavAct = (icon, label, btn, danger) => {
     const b = dnEl('button', `cur-snav-act${danger ? ' is-danger' : ''}`);
@@ -10357,29 +10394,66 @@
     return ops;
   };
   const histEl = (tag, cls, text) => dnEl(tag, cls, text);
+  // the revision history is an editor tab (DS RevisionHistory): #cur-hist-view over the editor, like a doc tab
+  let histTab = null; // { name }
+  let histActive = false;
+  const histView = () => {
+    const panel = document.querySelector('.editor-panel');
+    if (!panel) return null;
+    let v = document.getElementById('cur-hist-view');
+    if (!v || v.parentElement !== panel) {
+      v = document.createElement('div');
+      v.id = 'cur-hist-view';
+      panel.appendChild(v);
+      // GEE cancels wheel events over the editor panel (they are Ace's): the list and the diff scroll themselves
+      v.addEventListener('wheel', (e) => {
+        const box = e.target.closest && e.target.closest('.cur-hist-list, .cur-hist-lines');
+        e.stopPropagation();
+        if (!box) return;
+        const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? box.clientHeight : 1;
+        box.scrollBy({ left: e.deltaX * k, top: e.deltaY * k });
+        e.preventDefault();
+      }, { passive: false });
+    }
+    return v;
+  };
+  const syncHistView = () => {
+    const panel = document.querySelector('.editor-panel');
+    if (!panel) return;
+    panel.classList.toggle('cur-hist-on', histActive);
+    if (!histActive) { const ed = aceEditor(); if (ed) setTimeout(() => ed.resize(true), 0); }
+  };
+  const hideHist = () => { if (histActive) { histActive = false; syncHistView(); } };
+  const showHist = () => {
+    if (!histTab || busy) return;
+    if (docActive) { docActive = null; syncDocView(); markDocNav(); }
+    histActive = true;
+    syncHistView();
+    renderTabs();
+    const l = document.querySelector('#cur-hist-view .cur-hist-list');
+    if (l) l.focus();
+  };
   const closeHistory = () => {
-    const sc = document.querySelector('.cur-hist-scrim');
-    if (!sc) return;
-    sc.remove();
+    if (!histTab) return;
+    histTab = null;
+    histActive = false;
+    const v = document.getElementById('cur-hist-view');
+    if (v) v.textContent = '';
+    syncHistView();
+    renderTabs();
     if (histOpener && histOpener.isConnected) histOpener.focus();
     histOpener = null;
   };
   const openHistory = async ({ type, repo, path, name, opener, entries }) => {
-    closeHistory();
+    const view = histView();
+    if (!view) return;
     if (opener) histOpener = opener;
     const isFile = type === 'FILE' && repo && path;
-    const scrim = histEl('div', 'cur-hist-scrim');
-    const dlg = histEl('div', `cur-hist${isFile ? '' : ' is-repo'}`);
-    dlg.setAttribute('role', 'dialog');
-    dlg.setAttribute('aria-modal', 'true');
+    const dlg = histEl('div', `cur-hist is-tab${isFile ? '' : ' is-repo'}`);
+    dlg.setAttribute('role', 'region');
     dlg.setAttribute('aria-label', `Revision history: ${name}`);
     const head = histEl('header', 'cur-hist-head');
-    const x = histEl('button', 'cur-hist-x');
-    x.type = 'button';
-    x.title = 'Close';
-    x.setAttribute('aria-label', 'Close');
-    x.addEventListener('click', closeHistory);
-    head.append(dnIcon('history', 'cur-hist-ic'), histEl('b', '', 'Revision history'), histEl('code', '', name), x);
+    head.append(dnIcon('history', 'cur-hist-ic'), histEl('b', '', 'Revision history'), histEl('code', '', name));
     const body = histEl('div', 'cur-hist-body');
     const list = histEl('div', 'cur-hist-list');
     list.setAttribute('role', 'listbox');
@@ -10400,16 +10474,17 @@
     if (isFile) foot.append(histEl('span', 'cur-hist-note', 'Restoring opens this version in the editor. Save it to keep it.'), copyBtn, restoreBtn);
     else foot.append(histEl('span', 'cur-hist-note', ''), fbtn('Close', 'is-ghost', closeHistory));
     dlg.append(head, body, foot);
-    scrim.append(dlg);
-    scrim.addEventListener('mousedown', (e) => { if (e.target === scrim) closeHistory(); });
     dlg.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeHistory(); }
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); hideHist(); renderTabs(); }
       if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && isFile && hist.length) {
         e.preventDefault();
         pick(Math.max(0, Math.min(hist.length - 1, sel + (e.key === 'ArrowDown' ? 1 : -1))));
       }
     });
-    document.body.appendChild(scrim);
+    view.textContent = '';
+    view.append(dlg);
+    histTab = { name };
+    showHist();
     list.focus();
     const drawDiff = (oldText, newText) => {
       lines.textContent = '';
@@ -10504,7 +10579,7 @@
     try {
       if (isFile) hist = await fileHistory(repo, path, true);
     } catch (err) { hist = []; }
-    if (!scrim.isConnected) return;
+    if (!dlg.isConnected) return;
     list.textContent = '';
     if (!hist.length) { list.append(histEl('div', 'cur-hist-empty', 'No history.')); return; }
     hist.forEach((c, i) => {
@@ -10632,7 +10707,7 @@
     }, 1000);
     document.addEventListener('keydown', (e) => {
       // ⌘W / Ctrl+W are the browser's; Escape on a doc tab goes back to the script
-      if (e.key === 'Escape' && docActive && !e.defaultPrevented && !document.querySelector('.cur-menu')) { hideDoc(); renderTabs(); }
+      if (e.key === 'Escape' && (docActive || histActive) && !e.defaultPrevented && !document.querySelector('.cur-menu')) { hideDoc(); renderTabs(); }
     });
   };
 
