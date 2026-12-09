@@ -73,6 +73,10 @@
     'panel-bottom': `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M3 15h18'/>`,
     'panel-top': `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M3 9h18'/>`,
     'panel-right': `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M15 3v18'/>`,
+    'panel-bottom-close': `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M3 15h18'/><path d='m15 8-3 3-3-3'/>`,
+    'panel-bottom-open': `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M3 15h18'/><path d='m9 10 3-3 3 3'/>`,
+    'panel-right-close': `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M15 3v18'/><path d='m8 9 3 3-3 3'/>`,
+    'panel-right-open': `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M15 3v18'/><path d='m10 15-3-3 3-3'/>`,
     'panel-left': `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M9 3v18'/>`,
     'chevron-down': `<path d='m6 9 6 6 6-6'/>`,
     check: `<path d='M20 6 9 17l-5-5'/>`,
@@ -1647,6 +1651,16 @@
     -webkit-mask: var(--i) center / 14px 14px no-repeat; mask: var(--i) center / 14px 14px no-repeat;
   }
   .cur-panel-bar button.cur-pb-icon { width: 24px; padding: 0; justify-content: center; }
+  /* minimize / restore the bottom panel (togglePanelMin, DS PanelToolbar): below the editor it keeps its bar;
+     right of the editor it is a 40px strip with the restore button alone */
+  .cur-panel-bar .cur-pb-div { flex: none; width: 1px; height: 16px; margin: 0 4px 0 auto; background: var(--cur-border-strong); }
+  .cur-panel-bar .cur-pb-sp ~ .cur-pb-div { margin-left: 4px; }
+  /* ee-tab leaves 23px for the tab strip (hidden on railed panels): minimized, it takes the whole pane */
+  ee-tab-panel[cur-min] > ee-tab { height: 100% !important; }
+  ee-tab-panel[cur-min] .cur-panel-bar { flex: none; }
+  ee-tab-panel[cur-min="side"] ee-tab > :not(.cur-panel-bar) { display: none !important; }
+  ee-tab-panel[cur-min="side"] .cur-panel-bar { height: auto; flex-direction: column; padding: 6px 0; border-bottom: 0; }
+  ee-tab-panel[cur-min="side"] .cur-panel-bar > :not(.cur-pb-min) { display: none !important; }
   .cur-panel-bar a:hover, .cur-panel-bar button:hover { background: var(--cur-bg-hover); color: var(--cur-fg); }
   .cur-panel-bar a:focus-visible, .cur-panel-bar button:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: -2px; }
   /* the Console's welcome, while nothing is printed (cur-empty: ee-console has no element children;
@@ -8465,6 +8479,69 @@
     bar.setAttribute('aria-label', label);
     return bar;
   };
+  // Minimize / restore the bottom panel (Console, Tasks, Inspector) from its bar: the code group's divider is
+  // moved through GEE's SplitPane (dragHandle), so GEE keeps the sizes. Right of the editor it becomes a 40px
+  // strip; below it keeps its 36px bar. Restore brings back the size it had. Dragging it out ends the state.
+  const PANEL_MIN = { side: 40, bottom: 40 };
+  const panelMin = { on: false, size: 0 };
+  const codeSplit = () => {
+    const code = document.querySelector('#main > .goog-splitpane > div > .goog-splitpane');
+    const handle = code && code.querySelector(':scope > .goog-splitpane-handle');
+    const second = code && code.querySelector(':scope > .goog-splitpane-second-container');
+    if (!handle || !second) return null;
+    const h = handle.getBoundingClientRect();
+    const below = h.width > h.height; // the panel sits below the editor (map right or left)
+    const r = second.getBoundingClientRect();
+    return { code, handle, h, below, size: below ? r.height : r.width };
+  };
+  const setPanelSize = (sp, size) => {
+    const box = sp.code.getBoundingClientRect();
+    const target = sp.below ? box.bottom - size - sp.h.height : box.right - size - sp.h.width;
+    dragHandle(sp.handle, sp.h, target, sp.below);
+    window.dispatchEvent(new Event('resize'));
+    const ed = aceEditor();
+    if (ed) setTimeout(() => ed.resize(true), 60);
+  };
+  const syncPanelMin = () => {
+    const sp = codeSplit();
+    const kind = sp && sp.below ? 'bottom' : 'side';
+    if (panelMin.on && sp && sp.size > PANEL_MIN[kind] + 30) panelMin.on = false; // dragged out, or a new layout
+    if (panels.panel) {
+      if (panelMin.on) panels.panel.setAttribute('cur-min', kind); else panels.panel.removeAttribute('cur-min');
+    }
+    const icon = `panel-${kind === 'bottom' ? 'bottom' : 'right'}-${panelMin.on ? 'open' : 'close'}`;
+    const label = panelMin.on ? 'Restore panel' : 'Minimize panel';
+    document.querySelectorAll('.cur-panel-bar .cur-pb-min').forEach((b) => {
+      if (b.title === label && b.dataset.icon === icon) return;
+      b.title = label;
+      b.setAttribute('aria-label', label);
+      b.setAttribute('aria-pressed', String(panelMin.on));
+      b.dataset.icon = icon;
+      b.style.setProperty('--i', `var(--cur-icon-${icon})`);
+    });
+  };
+  const togglePanelMin = () => {
+    const sp = codeSplit();
+    if (!sp) return;
+    if (!panelMin.on) {
+      panelMin.size = sp.size;
+      panelMin.on = true;
+      setPanelSize(sp, PANEL_MIN[sp.below ? 'bottom' : 'side']);
+    } else {
+      panelMin.on = false;
+      const box = sp.code.getBoundingClientRect();
+      const whole = sp.below ? box.height : box.width;
+      setPanelSize(sp, panelMin.size > 120 ? Math.min(panelMin.size, whole - 160) : Math.round(whole * 0.3));
+    }
+    syncPanelMin();
+  };
+  const panelMinButton = () => {
+    const b = iconBtn('panel-right-close', 'Minimize panel', togglePanelMin, 'cur-pb-min');
+    const d = document.createElement('span');
+    d.className = 'cur-pb-div';
+    d.setAttribute('aria-hidden', 'true');
+    return [d, b];
+  };
   const syncPanelBars = () => {
     for (const con of document.querySelectorAll('ee-console')) {
       const tab = con.parentElement;
@@ -8494,7 +8571,7 @@
         barLink('life-buoy', 'Help', 'https://developers.google.com/earth-engine/help'),
         barLink('book-open', 'Guides', 'https://developers.google.com/earth-engine/guides'),
         barLink('braces', 'API reference', 'https://developers.google.com/earth-engine/apidocs'),
-        sp, clear);
+        sp, clear, ...panelMinButton());
       const run = IS_MAC ? '<kbd>⌘</kbd><kbd>↵</kbd>' : '<kbd>Ctrl</kbd><kbd>Enter</kbd>';
       const keep = IS_MAC ? '<kbd>⇧</kbd><kbd>⌘</kbd><kbd>↵</kbd>' : '<kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>Enter</kbd>';
       const wl = document.createElement('div');
@@ -8519,7 +8596,8 @@
       const bar = panelBar('Tasks');
       bar.append(
         barLink('list-checks', 'Task Manager', href(/Task Manager/i, 'https://code.earthengine.google.com/tasks'), 'Search or cancel tasks in the Task Manager (opens in a new tab)'),
-        barLink('cloud', 'Cloud Console', href(/Cloud Console/i, 'https://console.cloud.google.com/earth-engine/tasks'), 'Tasks page in the Cloud Console (opens in a new tab)'));
+        barLink('cloud', 'Cloud Console', href(/Cloud Console/i, 'https://console.cloud.google.com/earth-engine/tasks'), 'Tasks page in the Cloud Console (opens in a new tab)'),
+        ...panelMinButton());
       tab.insertBefore(bar, tp);
     }
   };
@@ -8756,7 +8834,7 @@
       raw.title = INSP.raw ? 'Table view' : 'Earth Engine’s view';
       raw.setAttribute('aria-label', raw.title);
     });
-    bar.append(title, f, seg, raw);
+    bar.append(title, f, seg, raw, ...panelMinButton());
     return bar;
   };
   let inspTimer = 0;
@@ -8956,6 +9034,7 @@
       const syncEmptyStates = () => {
         for (const con of document.querySelectorAll('ee-console')) con.toggleAttribute('cur-empty', !con.children.length);
         syncPanelBars();
+        syncPanelMin();
         syncInspector();
         syncRunning();
         syncSideHeads();
