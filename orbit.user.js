@@ -2222,10 +2222,11 @@
   .gm-style .cur-kit-scale .cur-scale-text { font: 500 12px/16px var(--cur-font-ui); }
   .gm-style .cur-kit-scale .cur-scale-bar { height: 8px; border: 2px solid currentColor; border-top: 0; box-sizing: border-box; }
   .gm-style .cur-kit-scale .cur-scale-text, .gm-style .cur-kit-scale .cur-scale-bar { display: none; }
-  /* hover or focus opens the tile into the scale */
-  .gm-style .cur-basemap button.cur-kit-scale:is(:hover, :focus-visible) { padding-right: 12px; background: var(--cur-bg-active); color: var(--cur-fg-strong); }
-  .gm-style .cur-kit-scale:is(:hover, :focus-visible) .cur-scale-text { display: inline; }
-  .gm-style .cur-kit-scale:is(:hover, :focus-visible) .cur-scale-bar { display: block; }
+  /* a click opens the tile into the scale (no icon), another closes it */
+  .gm-style .cur-basemap button.cur-kit-scale[aria-expanded="true"] { padding: 0 12px; background: var(--cur-bg-active); color: var(--cur-fg-strong); }
+  .gm-style .cur-basemap button.cur-kit-scale[aria-expanded="true"]::before { display: none; }
+  .gm-style .cur-kit-scale[aria-expanded="true"] .cur-scale-text { display: inline; }
+  .gm-style .cur-kit-scale[aria-expanded="true"] .cur-scale-bar { display: block; }
   .gm-style .cur-kit-scale:not([data-ready]) { display: none !important; }
   /* Google's footer strip: shortcuts and scale move into the kit tiles (kept in the DOM, they still
      work); the attribution and Terms stay visible, as the Maps terms require, as a small glass strip.
@@ -3770,7 +3771,7 @@
     const text = label.textContent.trim();
     tile.querySelector('.cur-scale-text').textContent = text;
     tile.querySelector('.cur-scale-bar').style.width = (bar && bar.style.width) || '60px';
-    tile.setAttribute('aria-label', `Scale: ${text}. Click to switch units`);
+    tile.setAttribute('aria-label', `Scale: ${text}`);
     tile.setAttribute('data-ready', '');
   };
   // Map info (map kit): Google's keyboard shortcuts, map data and "open in Google Maps", run by
@@ -3783,6 +3784,14 @@
     const items = [{ header: 'Map' }];
     if (shortcutBtn) items.push({ label: 'Keyboard shortcuts', icon: 'keyboard', run: () => shortcutBtn.click() });
     if (dataBtn) items.push({ label: 'Map data', icon: 'info', run: () => dataBtn.click() });
+    // Google's scale switches between metric and imperial when clicked
+    const scaleText = f.scale && f.scale.querySelector('span') && f.scale.querySelector('span').textContent;
+    if (scaleText) {
+      items.push({ label: /\b(mi|ft)\b/.test(scaleText) ? 'Show the scale in kilometres' : 'Show the scale in miles', icon: 'arrow-left-right', run: () => {
+        f.scale.click();
+        [50, 250, 600].forEach((t) => setTimeout(() => syncMapFooter(map), t));
+      } });
+    }
     if (f.logo) items.push({ label: 'Open in Google Maps', icon: 'external-link', run: () => f.logo.click() });
     menuEl = buildMenu(items);
     menuEl.classList.add('cur-basemap-menu');
@@ -5354,12 +5363,17 @@
     const scale = document.createElement('button');
     scale.type = 'button';
     scale.className = 'cur-kit-scale';
-    scale.title = 'Scale: click to switch units';
+    scale.title = 'Scale';
     scale.innerHTML = '<span class="cur-scale-text"></span><span class="cur-scale-bar" aria-hidden="true"></span>';
+    // a click opens the tile into the scale and closes it again; kept in orbit.scaleOpen
+    const SCALE_KEY = 'orbit.scaleOpen';
+    const setScaleOpen = (on) => scale.setAttribute('aria-expanded', String(on));
+    try { setScaleOpen(localStorage.getItem(SCALE_KEY) === '1'); } catch (_) { setScaleOpen(false); }
     scale.addEventListener('click', (e) => {
       e.stopPropagation();
-      const f = mapFooter(map);
-      if (f.scale) { f.scale.click(); [50, 250, 600].forEach((t) => setTimeout(() => syncMapFooter(map), t)); }
+      const on = scale.getAttribute('aria-expanded') !== 'true';
+      setScaleOpen(on);
+      try { localStorage.setItem(SCALE_KEY, on ? '1' : '0'); } catch (_) { /* private mode */ }
     });
     const slot = document.createElement('div');
     slot.className = 'cur-kit-scale-slot';
