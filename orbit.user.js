@@ -782,6 +782,31 @@
     font: 600 11px/12px var(--cur-font-ui); text-align: center;
   }
   #cur-rail .cur-rail-badge:empty { display: none; }
+  #cur-rail button.processing:has(> .cur-rail-badge:not(:empty))::after { display: none; }
+  /* a new task: the Tasks button's badge pops and a ring pulses once */
+  #cur-rail button.cur-rail-pulse .cur-rail-badge { animation: cur-badge-pop .5s cubic-bezier(.3, 1.6, .5, 1); }
+  #cur-rail .cur-rail-ring { position: absolute; left: 50%; top: 50%; width: 32px; height: 32px; margin: -16px 0 0 -16px; border-radius: 999px;
+    box-shadow: 0 0 0 2px var(--cur-accent); animation: cur-rail-ring .9s ease-out both; pointer-events: none; }
+  @keyframes cur-badge-pop { 0% { transform: scale(.4); } 100% { transform: none; } }
+  @keyframes cur-rail-ring { 0% { opacity: .9; transform: scale(.6); } 100% { opacity: 0; transform: scale(1.3); } }
+  @media (prefers-reduced-motion: reduce) { #cur-rail button.cur-rail-pulse .cur-rail-badge { animation: none; } #cur-rail .cur-rail-ring { display: none; } }
+  /* toast: bottom left, beside the rail (a new task) */
+  .cur-toast { position: fixed; left: 56px; bottom: 16px; z-index: 100000; display: flex; align-items: center; gap: 10px; max-width: 420px; box-sizing: border-box;
+    padding: 8px 8px 8px 12px; border-radius: 10px; border: 1px solid var(--cur-border-strong); background: var(--cur-bg-elev); box-shadow: var(--cur-shadow-lg);
+    font: 400 13px/18px var(--cur-font-ui); color: var(--cur-fg); animation: cur-toast-in .2s ease-out both; }
+  .cur-toast.is-out { opacity: 0; transform: translateY(6px); transition: opacity .2s, transform .2s; }
+  @keyframes cur-toast-in { from { opacity: 0; transform: translateY(6px); } }
+  .cur-toast-ic { flex: none; width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center; background: var(--cur-accent-soft); }
+  .cur-toast-ic::before { content: ''; width: 16px; height: 16px; background: var(--cur-accent); ${maskCss('list-checks', '16px')} }
+  .cur-toast-txt { min-width: 0; display: flex; flex-direction: column; }
+  .cur-toast-txt b { font-weight: 600; color: var(--cur-fg-strong); }
+  .cur-toast-txt span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 16px; color: var(--cur-fg-muted); }
+  .cur-toast-btn { all: unset; flex: none; height: 28px; padding: 0 10px; border-radius: 6px; font: 500 13px/28px var(--cur-font-ui); color: #fff; background: var(--cur-accent-strong); cursor: pointer; }
+  .cur-toast-btn:hover { background: var(--cur-accent-strong-hover); }
+  .cur-toast-x { all: unset; flex: none; width: 24px; height: 24px; border-radius: 4px; display: grid; place-items: center; color: var(--cur-fg-muted); cursor: pointer; }
+  .cur-toast-x::before { content: ''; width: 14px; height: 14px; background: currentColor; ${maskCss('x', '14px')} }
+  .cur-toast-x:hover { background: var(--cur-bg-hover); color: var(--cur-fg-strong); }
+  :is(.cur-toast-btn, .cur-toast-x):focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
   /* something runs in that panel (tasks, a script): a dot instead of a count */
   #cur-rail button.processing::after {
     content: ''; position: absolute; top: 10px; right: 11px; width: 12px; height: 12px; box-sizing: border-box;
@@ -1080,7 +1105,7 @@
   .repo-manager.cur-snav-host { display: flex; flex-direction: column; height: 100%; min-height: 0; }
   .repo-manager.cur-snav-host > :is(.repo-list, .zippy.tree) { display: none !important; }
   .repo-manager.cur-snav-host > .top-elements input.search { display: none !important; }
-  .cur-snav.is-loading .cur-dnav-list { opacity: .5; }
+  .cur-snav.is-loading .cur-dnav-list:not(:has(> .cur-dnav-skel)) { opacity: .5; }
   /* loading: a glint under the panel header while a screen opens, skeleton rows before GEE lists anything */
   .cur-dnav { position: relative; }
   .cur-dnav.is-loading::before { content: ''; position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 2px; pointer-events: none;
@@ -1242,6 +1267,21 @@
   #cur-find::before { content: ''; width: 16px; height: 16px; background: currentColor; ${maskCss('search', '16px')} }
   #cur-find:hover, #cur-find[aria-pressed="true"] { background: var(--cur-bg-hover); color: var(--cur-fg); }
   #cur-find:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
+  /* save (between find and Run): GEE's Save; a dot in the accent while there are unsaved changes */
+  #cur-save {
+    all: unset; position: relative; box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px;
+    border-radius: var(--cur-radius); cursor: pointer; color: var(--cur-fg-muted); transition: background .12s, color .12s;
+  }
+  #cur-save::before { content: ''; width: 16px; height: 16px; background: currentColor; ${maskCss('save', '16px')} }
+  #cur-save::after { content: ''; position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--cur-accent);
+    box-shadow: 0 0 0 2px var(--cur-bg); opacity: 0; transform: scale(.4); transition: opacity .15s, transform .15s; }
+  #cur-save[data-dirty] { color: var(--cur-fg); }
+  #cur-save[data-dirty]::after { opacity: 1; transform: none; }
+  #cur-save:hover { background: var(--cur-bg-hover); color: var(--cur-fg-strong); }
+  #cur-save[aria-disabled] { opacity: .45; cursor: default; }
+  #cur-save[aria-disabled]:hover { background: none; }
+  #cur-save:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
+  .editor-panel:is(.cur-doc-on, .cur-hist-on) #cur-save { display: none; }
 
   /* Opening animation (initIntro, DS OpeningAnimation, board 1.3): the vignette over the page while the Code
      Editor loads. Earth Engine's own mark in its own colours at the centre, an orbit drawn round it by a
@@ -2682,9 +2722,10 @@
   .cur-grid .cur-grid-line { stroke: var(--cur-fg); stroke-opacity: .18; stroke-width: 1; fill: none; }
   .cur-grid .cur-grid-chip { fill: var(--cur-kit-bg); }
   .cur-grid text { font: 400 10px var(--cur-font-code); fill: var(--cur-fg-muted); }
-  /* overview map, bottom left above Google's logo */
+  /* overview map, bottom left above Google's logo; it sits in .gm-style after the tiles, so the map's
+     controls, menus and cards cover it */
   .cur-overview {
-    position: absolute; left: 10px; bottom: 30px; z-index: 1000001; width: 200px; height: 132px; box-sizing: border-box; overflow: hidden;
+    position: absolute; left: 10px; bottom: 30px; z-index: 0; width: 200px; height: 132px; box-sizing: border-box; overflow: hidden;
     border-radius: 10px; border: 1px solid var(--cur-glass-border); box-shadow: var(--cur-glass-shadow); background: var(--cur-kit-bg);
   }
   .cur-overview .cur-overview-map { position: absolute; inset: 0; }
@@ -5235,7 +5276,9 @@
         box.className = 'cur-overview-map';
         card.appendChild(box);
         ['mousedown', 'dblclick', 'click', 'contextmenu', 'wheel'].forEach((t) => card.addEventListener(t, (e) => e.stopPropagation()));
-        map.getDiv().appendChild(card);
+        // inside the main map's .gm-style, right after its tiles: under every control, menu and card
+        const gsMain = map.getDiv().querySelector('.gm-style');
+        if (gsMain && gsMain.firstElementChild) gsMain.firstElementChild.after(card); else map.getDiv().appendChild(card);
         buildingOwnMap = true;
         try {
           mini = new g.Map(box, {
@@ -8762,6 +8805,68 @@
     }, true);
   };
 
+  // Tasks: the rail's Tasks button counts the tasks waiting to be run (GEE's unsubmitted list) and, when
+  // a script emits a new one, pulses and shows a toast (DS ActivityRail, Toast)
+  let taskSeen = null; // names already announced
+  const taskToast = (names, open) => {
+    document.querySelectorAll('.cur-toast').forEach((t) => t.remove());
+    const t = document.createElement('div');
+    t.className = 'cur-toast';
+    t.setAttribute('role', 'status');
+    const ic = document.createElement('span');
+    ic.className = 'cur-toast-ic';
+    const txt = document.createElement('div');
+    txt.className = 'cur-toast-txt';
+    const b = document.createElement('b');
+    b.textContent = names.length > 1 ? `${names.length} new tasks` : 'New task';
+    const sm = document.createElement('span');
+    sm.textContent = names.length > 1 ? names.join(', ') : names[0];
+    sm.title = names.join('\n');
+    txt.append(b, sm);
+    const go = document.createElement('button');
+    go.type = 'button';
+    go.className = 'cur-toast-btn';
+    go.textContent = 'Open Tasks';
+    go.addEventListener('click', () => { t.remove(); open(); });
+    const x = document.createElement('button');
+    x.type = 'button';
+    x.className = 'cur-toast-x';
+    x.title = 'Dismiss';
+    x.setAttribute('aria-label', 'Dismiss');
+    x.addEventListener('click', () => t.remove());
+    t.append(ic, txt, go, x);
+    document.body.appendChild(t);
+    let left = 6000;
+    let since = Date.now();
+    let timer = setTimeout(function out() { t.classList.add('is-out'); setTimeout(() => t.remove(), 200); }, left);
+    t.addEventListener('mouseenter', () => { clearTimeout(timer); left -= Date.now() - since; });
+    t.addEventListener('mouseleave', () => { since = Date.now(); timer = setTimeout(() => { t.classList.add('is-out'); setTimeout(() => t.remove(), 200); }, Math.max(1500, left)); });
+  };
+  const syncTaskBadge = (rb, open) => {
+    const pane = document.querySelector('ee-task-pane');
+    const sr = pane && pane.shadowRoot;
+    if (!sr) return;
+    const waiting = [...sr.querySelectorAll('.client-task-list .task.awaiting-user-config')];
+    const names = waiting.map((t) => (t.querySelector('.content') || t).textContent.trim());
+    const badge = rb.querySelector('.cur-rail-badge');
+    const n = String(waiting.length || '');
+    if (badge.textContent !== n) badge.textContent = n;
+    const tip = rb.querySelector('.cur-rail-tip');
+    const tt = waiting.length ? `Tasks · ${waiting.length} to run` : 'Tasks';
+    if (tip && tip.textContent !== tt) tip.textContent = tt;
+    if (taskSeen === null) { taskSeen = new Set(names); return; } // tasks already there at load are not news
+    const fresh = names.filter((x) => !taskSeen.has(x));
+    taskSeen = new Set(names);
+    if (!fresh.length) return;
+    rb.classList.remove('cur-rail-pulse');
+    void rb.offsetWidth;
+    rb.classList.add('cur-rail-pulse');
+    const ring = document.createElement('span');
+    ring.className = 'cur-rail-ring';
+    rb.append(ring);
+    setTimeout(() => { ring.remove(); rb.classList.remove('cur-rail-pulse'); }, 1000);
+    if (!open) taskToast(fresh, () => rb.click());
+  };
   const updateRail = () => {
     const rail = document.getElementById('cur-rail');
     if (!rail || !panels.side) return;
@@ -8788,6 +8893,7 @@
         if (!src) return;
         pressed = src.classList.contains('selected') && !(group === 'side' && (collapsed || geoOpen));
         for (const cls of ['error', 'highlight', 'processing']) rb.classList.toggle(cls, src.classList.contains(cls));
+        if (group === 'panel' && /^Tasks$/i.test(tabLabel(src))) syncTaskBadge(rb, src.classList.contains('selected'));
       }
       rb.setAttribute('aria-pressed', String(pressed));
     });
@@ -9475,6 +9581,15 @@
     [62, 78, 54, 70, 46, 66, 58].forEach((pct) => { const r = dnEl('div', 'cur-dnav-skel-row'); r.style.setProperty('--w', `${pct}%`); w.append(r); });
     return w;
   };
+  // a screen that takes a while to open (GEE loads projects, repositories and folders lazily): after
+  // 250 ms the list gives way to skeleton rows, "Opening <name>…", while the header stays usable
+  const dnSlow = (nav, isCurrent, name) => setTimeout(() => {
+    if (!isCurrent() || !nav.classList.contains('is-loading')) return;
+    const list = nav.querySelector('.cur-dnav-list');
+    if (!list || list.querySelector(':scope > .cur-dnav-skel')) return;
+    list.textContent = '';
+    list.append(dnSkel(name ? `Opening ${name}…` : 'Loading…'));
+  }, 400);
   const dnSec = (label, count) => {
     const h = dnEl('div', 'cur-dnav-sec', label);
     if (count != null) h.append(' ', dnEl('span', '', String(count)));
@@ -9664,6 +9779,7 @@
   let snavPath = []; // [repository, folder, ...]
   let snavFilter = '';
   let snavSeq = 0;
+  let snavDirty = false;
   try { const p = JSON.parse(localStorage.getItem(SCRIPTS_PATH_KEY) || '[]'); if (Array.isArray(p)) snavPath = p.filter((x) => typeof x === 'string'); } catch (_) { /* ignore */ }
   const snavHost = () => document.querySelector('.repo-manager');
   const snavGroups = (host) => [...host.querySelectorAll(':scope > .repo-list')].map((l) => {
@@ -9864,12 +9980,15 @@
     }
     const need = snavPath.length && !snavRepo(host, snavPath[0]);
     if (need || (snavPath.length && moved)) nav.classList.add('is-loading');
-    if (need && !nav.firstChild) nav.append(dnSkel('Loading repositories…'));
+    if (!nav.firstChild) nav.classList.add('is-loading');
+    if (!nav.firstChild) nav.append(dnSkel(need || !snavPath.length ? 'Loading repositories…' : `Opening ${snavPath[snavPath.length - 1].split('/').pop()}…`));
+    if (moved && snavPath.length) dnSlow(nav, () => seq === snavSeq, snavPath[snavPath.length - 1].split('/').pop());
     // the access groups are opened once, so every repository is listed
     if (!snavPath.length) snavGroups(host).forEach((g) => { if (g.zippy && !g.zippy.hasAttribute('expanded') && g.head) g.head.click(); });
     const chain = await snavResolve(host, snavPath, seq);
     if (seq !== snavSeq) return;
     nav.classList.remove('is-loading');
+    if (snavDirty) { snavDirty = false; setTimeout(() => { if (seq === snavSeq) renderScriptNav(false); }, 250); }
     snavPath = chain.map((c) => c.name);
     try { localStorage.setItem(SCRIPTS_PATH_KEY, JSON.stringify(snavPath)); } catch (_) { /* ignore */ }
     const mine = snavMine(host);
@@ -10133,6 +10252,7 @@
   let anavPath = []; // [root, folder, ...]
   let anavFilter = '';
   let anavSeq = 0;
+  let anavDirty = false; // GEE changed the tree while a screen was opening: look again once it is open
   try { const p = JSON.parse(localStorage.getItem(ASSETS_PATH_KEY) || '[]'); if (Array.isArray(p)) anavPath = p.filter((x) => typeof x === 'string'); } catch (_) { /* ignore */ }
   const anavHost = () => document.querySelector('.asset-manager');
   const anavLists = (host) => [...host.querySelectorAll(':scope > .project-list')].map((pl) => {
@@ -10212,7 +10332,9 @@
     }
     const needRoot = anavPath.length && !anavRoot(host, anavPath[0]);
     if (needRoot || (anavPath.length && moved)) nav.classList.add('is-loading');
-    if (needRoot && !nav.firstChild) nav.append(dnSkel('Loading projects…'));
+    if (!nav.firstChild) nav.classList.add('is-loading');
+    if (!nav.firstChild) nav.append(dnSkel(needRoot || !anavPath.length ? 'Loading projects…' : `Opening ${anavPath[anavPath.length - 1]}…`));
+    if (moved && anavPath.length) dnSlow(nav, () => seq === anavSeq, anavPath[anavPath.length - 1]);
     if (needRoot) await waitFor(() => anavRoot(host, anavPath[0]), 10000);
     if (seq !== anavSeq) return;
     // walk the path in GEE's tree, opening each level (projects and folders load lazily)
@@ -10234,6 +10356,7 @@
     }
     if (seq !== anavSeq) return;
     nav.classList.remove('is-loading');
+    if (anavDirty) { anavDirty = false; setTimeout(() => { if (seq === anavSeq) renderAssetNav(false); }, 250); }
     anavPath = chain.map((c) => c.name);
     try { localStorage.setItem(ASSETS_PATH_KEY, JSON.stringify(anavPath)); } catch (_) { /* ignore */ }
     const owner = chain.length ? chain[chain.length - 1].el : null;
@@ -10241,6 +10364,18 @@
     const had = nav.querySelector('.cur-dnav-filter input');
     const focused = had && document.activeElement === had;
     const keepScroll = !moved && nav.querySelector('.cur-dnav-list') ? nav.querySelector('.cur-dnav-list').scrollTop : 0;
+    // GEE changes its tree all the time (loading, hover classes): a redraw that would show the same screen
+    // is skipped, so the panel never flickers while folders are opened
+    const kindOf = (i) => (i.classList.contains('tree-folder') ? 'f' : [...i.classList].find((c) => c.startsWith('file-type-')) || '');
+    const headLen = (el) => (el ? el.children.length : 0);
+    const sig = JSON.stringify([anavPath, anavFilter,
+      owner ? levelItems(owner).map((i) => `${itemName(i)}|${kindOf(i)}`) : anavLists(host).map((l) => l.roots.map((z) => repoName(z))),
+      owner && anavFilter.trim() ? owner.querySelectorAll('*').length : 0,
+      rootEl ? headLen(rootEl.querySelector(':scope > .header')) : 0,
+      owner && owner !== rootEl ? headLen(owner.querySelector(':scope > ee-zippy > [slot=header]')) : 0]);
+    const curList = nav.querySelector(':scope > .cur-dnav-list');
+    if (!moved && nav.__orbitSig === sig && curList && !curList.querySelector(':scope > .cur-dnav-skel')) return;
+    nav.__orbitSig = sig;
     nav.textContent = '';
     const legacy = rootEl ? anavIsLegacy(host, rootEl) : false;
     const short = (n) => n.replace(/^.*\//, '');
@@ -10382,12 +10517,15 @@
         watched = host;
         new MutationObserver((muts) => {
           if (muts.every((m) => m.target.closest && m.target.closest('.cur-anav'))) return;
+          // a screen that is opening redraws when it is ready: GEE's loading must not restart it
+          const nav = host.querySelector(':scope > .cur-anav');
+          if (nav && nav.classList.contains('is-loading')) { anavDirty = true; return; }
           clearTimeout(t);
           t = setTimeout(() => renderAssetNav(false), 250);
         }).observe(host, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'expanded'] });
       }
       if (!host.querySelector(':scope > .cur-anav')) renderAssetNav();
-    }, 1000);
+    }, 400);
   };
 
   // Asset details (asset-dialog; DS AssetDetails): GEE's title "Asset details: <name> (<Type>)" becomes a head
@@ -11034,6 +11172,8 @@
     let t = 0;
     const watch = (host) => new MutationObserver((muts) => {
       if (muts.every((m) => m.target.closest && m.target.closest('.cur-snav'))) return;
+      const nav = host.querySelector(':scope > .cur-snav');
+      if (nav && nav.classList.contains('is-loading')) { snavDirty = true; return; }
       clearTimeout(t);
       t = setTimeout(() => renderScriptNav(false), 250);
     }).observe(host, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'expanded'] });
@@ -11043,7 +11183,7 @@
       if (!host) return;
       if (host !== watched) { watched = host; watch(host); }
       if (!host.querySelector(':scope > .cur-snav')) renderScriptNav();
-    }, 1000);
+    }, 400);
     new MutationObserver((muts) => {
       for (const m of muts) for (const n of m.addedNodes) {
         if (n.nodeName === 'EE-COMMIT-CONFIG-DIALOG') { decorateCommit(n); prefillSave(n); }
@@ -11447,7 +11587,27 @@
     find.setAttribute('aria-pressed', 'false');
     find.addEventListener('mousedown', (e) => e.preventDefault());
     find.addEventListener('click', (e) => { e.stopPropagation(); toggleFind(); });
-    bar.append(find, run, more);
+    // Save (left of Run): GEE's own Save; the floppy carries a dot while the script has unsaved changes
+    const save = document.createElement('button');
+    save.type = 'button';
+    save.id = 'cur-save';
+    save.setAttribute('aria-label', 'Save');
+    save.addEventListener('mousedown', (e) => e.preventDefault());
+    save.addEventListener('click', (e) => { e.stopPropagation(); if (!origDisabled('save-button')) clickOrig('save-button'); });
+    const syncSave = () => {
+      const dirty = scriptTitle().dirty;
+      const off = origDisabled('save-button');
+      const hint = shortcutOf('save-button');
+      const t = `${dirty ? 'Save (unsaved changes)' : 'Save'}${hint ? ` (${hint})` : ''}`;
+      if (save.title !== t) save.title = t;
+      save.toggleAttribute('data-dirty', dirty);
+      save.toggleAttribute('aria-disabled', off);
+    };
+    syncSave();
+    const titleEl = document.querySelector('title');
+    if (titleEl) new MutationObserver(syncSave).observe(titleEl, { childList: true, characterData: true, subtree: true });
+    setInterval(syncSave, 1000);
+    bar.append(find, save, run, more);
     header.appendChild(bar);
     initFindWidget();
     initCreatorMark();
