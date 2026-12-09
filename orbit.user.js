@@ -3491,6 +3491,173 @@
   /* a dialog title can carry actions (Manage Apps' slot="title-actions") */
   :host(ee-dialog) .paper-dialog-title h2 { flex: 1; min-width: 0; }
 
+  /* ---------- Share (… > ee-share-dialog > ee-dialog[cur-share]; DS ShareDialog, board 6.9) ----------
+     syncShareDialog marks the parts: a head (users tile, "Share <kind>", the path), labels over 36px fields,
+     the role and app pickers as Orbit selects, outline buttons, Orbit's checkbox, the link as a copy field. */
+  :host(ee-dialog[cur-share]) paper-dialog { width: min(560px, calc(100vw - 64px)) !important; max-width: none !important; }
+  :host(ee-dialog[cur-share]) .cur-sh-path { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left;
+    font: 400 12px/18px var(--cur-font-code); color: var(--cur-fg-muted); }
+  :host(ee-share-dialog) .acl { display: flex; flex-direction: column; gap: 8px; margin: 0 !important; padding: 16px !important; font: 400 13px/18px var(--cur-font-ui); color: var(--cur-fg); }
+  :host(ee-share-dialog) .cur-sh-label { margin: 8px 0 -2px; font: 500 12px/16px var(--cur-font-ui); color: var(--cur-fg-muted); }
+  :host(ee-share-dialog) .cur-sh-label:first-child { margin-top: 0; }
+  :host(ee-share-dialog) .acl-row { display: flex !important; align-items: center; gap: 8px; margin: 0 !important; padding: 0 !important; height: auto !important; }
+  :host(ee-share-dialog) .acl-row > :is(paper-input, ee-dropdown-menu) { box-sizing: border-box; height: 36px; margin: 0 !important; padding: 0 !important; position: relative; top: 0 !important; transform: none !important;
+    background: var(--cur-field-bg); border: 1px solid var(--cur-field-border); border-radius: 6px; }
+  :host(ee-share-dialog) .acl-row > :is(paper-input, ee-dropdown-menu):hover { border-color: var(--cur-field-border-hover); }
+  :host(ee-share-dialog) .acl-row > :is(paper-input, ee-dropdown-menu):focus-within { border-color: var(--cur-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cur-accent) 18%, transparent); }
+  :host(ee-share-dialog) .acl-row > paper-input, :host(ee-share-dialog) .acl-row > ee-dropdown-menu.appPicker { flex: 1 1 auto; min-width: 0; width: auto !important; }
+  :host(ee-share-dialog) .acl-row > ee-dropdown-menu.accessType { flex: none; width: 112px !important; }
+  :host(ee-share-dialog) .acl-row > ee-button { flex: none; margin: 0 !important; padding: 0 !important; }
+  :host(ee-share-dialog) .acl-members:empty { display: none; }
+  :host(ee-share-dialog) .acl-members { border: 1px solid var(--cur-border); border-radius: 8px; overflow: hidden; }
+  :host(ee-share-dialog) .acl-members > * { box-sizing: border-box; min-height: 36px; padding: 0 6px 0 12px !important; margin: 0 !important; border-bottom: 1px solid var(--cur-border); }
+  :host(ee-share-dialog) .acl-members > :last-child { border-bottom: 0; }
+  :host(ee-share-dialog) .is-public-checkbox { margin: 4px 0 0 !important; padding: 0 !important; }
+  :host(ee-share-dialog) paper-checkbox { font: 400 13px/18px var(--cur-font-ui); --paper-checkbox-size: 16px; --paper-checkbox-label-color: var(--cur-fg);
+    --paper-checkbox-unchecked-color: var(--cur-field-border-hover); --paper-checkbox-checked-color: var(--cur-accent-strong); --paper-checkbox-checkmark-color: #fff;
+    --paper-checkbox-unchecked-ink-color: transparent; --paper-checkbox-checked-ink-color: transparent; --paper-checkbox-label-spacing: 8px; }
+  :host(ee-share-dialog) .share-link-wrapper { margin: 0 !important; padding: 16px !important; border-top: 1px solid var(--cur-border); }
+  :host(share-asset-dialog) ee-share-dialog > p { margin: 0 0 6px !important; font: 500 12px/16px var(--cur-font-ui) !important; color: var(--cur-fg-muted) !important; }
+  :host(ee-copy-box) .wrapper { position: relative; display: block !important; margin: 0 !important; padding: 0 !important; }
+  :host(ee-copy-box) paper-textarea { display: block; box-sizing: border-box; width: 100% !important; margin: 0 !important; padding: 7px 36px 7px 10px !important;
+    background: var(--cur-field-bg); border: 1px solid var(--cur-field-border); border-radius: 6px; font: 400 12px/18px var(--cur-font-code); color: var(--cur-fg); }
+  :host(paper-textarea[cur-field]) iron-autogrow-textarea { font: 400 12px/18px var(--cur-font-code) !important; color: var(--cur-fg) !important; word-break: break-all; }
+  :host(paper-textarea[cur-field]) label { display: none !important; }
+  :host(ee-copy-box) .wrapper > ee-icon { position: absolute !important; right: 6px; top: 6px; margin: 0 !important; width: 24px !important; height: 24px !important; border-radius: 4px;
+    display: grid !important; place-items: center; color: var(--cur-fg-muted); cursor: pointer; }
+  :host(ee-copy-box) .wrapper > ee-icon::before { content: ''; grid-area: 1 / 1; width: 14px; height: 14px; background: currentColor; ${maskCss('copy', '14px')} }
+  :host(ee-copy-box) .wrapper > ee-icon:hover { background: var(--cur-bg-hover); color: var(--cur-fg-strong); }
+  :host(paper-dropdown-menu-light[cur-field][cur-plain]) #input { font-family: var(--cur-font-ui) !important; }
+  /* an empty select shows its label as a placeholder (the app picker) */
+  :host(paper-dropdown-menu-light[cur-field]:not([has-value])) .dropdown-trigger { position: relative; }
+  :host(paper-dropdown-menu-light[cur-field][cur-plain]:not([has-value])) label { display: block !important; position: absolute !important; left: 10px; right: 30px; top: 50% !important;
+    transform: translateY(-50%) !important; margin: 0 !important; padding: 0 !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none;
+    font: 400 13px/18px var(--cur-font-ui) !important; color: var(--cur-fg-muted) !important; transition: none !important; }
+  :host(ee-dropdown-menu[cur-field][cur-plain]) paper-item { font-family: var(--cur-font-ui) !important; }
+  :host(ee-button[cur-btn="outline"]) paper-button { background: transparent !important; color: var(--cur-fg) !important; border: 1px solid var(--cur-field-border) !important; height: 36px !important; }
+  :host(ee-button[cur-btn="outline"]) paper-button:hover { background: var(--cur-bg-hover) !important; border-color: var(--cur-field-border-hover) !important; filter: none; }
+
+  /* ---------- Asset details (asset-dialog > ee-dialog[cur-asset]; DS AssetDetails, board 6.8) ----------
+     syncAssetDialog marks the dialog, puts a head (kind tile, name, kind pill) in place of the title text and
+     gives the header buttons icons. Left: thumbnail card, asset ID field, details list; right: text tabs. */
+  :host(ee-dialog[cur-asset]) paper-dialog { width: min(1040px, calc(100vw - 64px)) !important; max-width: none !important; }
+  :host(ee-dialog:is([cur-asset], [cur-share])) .paper-dialog-title { gap: 8px; padding: 0 12px 0 16px !important; }
+  :host(ee-dialog:is([cur-asset], [cur-share])) .paper-dialog-title h2 { display: none; }
+  :host(ee-dialog:is([cur-asset], [cur-share])) .cur-ad-head { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
+  :host(ee-dialog:is([cur-asset], [cur-share])) .cur-ad-tile { flex: none; width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center;
+    background: color-mix(in srgb, var(--k, var(--cur-accent)) 16%, transparent); }
+  :host(ee-dialog:is([cur-asset], [cur-share])) .cur-ad-tile::before { content: ''; width: 16px; height: 16px; background: var(--k, var(--cur-accent));
+    -webkit-mask: var(--i) center / 16px 16px no-repeat; mask: var(--i) center / 16px 16px no-repeat; }
+  :host(ee-dialog:is([cur-asset], [cur-share])) .cur-ad-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 14px/20px var(--cur-font-ui); color: var(--cur-fg-strong); }
+  :host(ee-dialog:is([cur-asset], [cur-share])) .cur-ad-kind { flex: none; padding: 0 6px; border-radius: 4px; background: var(--cur-ov-08); font: 500 11px/18px var(--cur-font-ui); color: var(--cur-fg-muted); }
+  :host(asset-dialog) .title-actions { display: flex; align-items: center; gap: 4px; margin: 0 !important; }
+  :host(asset-dialog) .title-actions ee-button { margin: 0 !important; padding: 0 !important; }
+  :host(ee-button[cur-ic]) paper-button::before { -webkit-mask-image: var(--cur-ic-mask) !important; mask-image: var(--cur-ic-mask) !important; }
+  :host(ee-button[cur-ic="import"]) { --cur-ic-mask: var(--cur-icon-import); }
+  :host(ee-button[cur-ic="users"]) { --cur-ic-mask: var(--cur-icon-users); }
+  :host(ee-button[cur-ic="trash"]) { --cur-ic-mask: var(--cur-icon-trash); }
+  :host(ee-button[cur-ic="plus"]) { --cur-ic-mask: var(--cur-icon-plus); }
+  :host(asset-dialog) #add-image-button { margin: 0 0 8px -8px !important; padding: 0 !important; }
+  :host(ee-button[cur-btn]) paper-button[disabled] { color: var(--cur-fg-subtle) !important; background: transparent !important; }
+  :host(ee-button[cur-ic="trash"]) paper-button:hover { color: var(--cur-error) !important; }
+  :host(asset-dialog) .edit-toggle { margin: 0 0 0 8px !important; padding: 0 4px 0 12px !important; height: 20px; border-left: 1px solid var(--cur-border);
+    font: 500 13px/20px var(--cur-font-ui); color: var(--cur-fg);
+    --paper-toggle-button-label-color: var(--cur-fg); --paper-toggle-button-unchecked-bar-color: var(--cur-ov-18);
+    --paper-toggle-button-unchecked-button-color: var(--cur-fg-muted); --paper-toggle-button-checked-bar-color: var(--cur-accent);
+    --paper-toggle-button-checked-button-color: var(--cur-accent); --paper-toggle-button-unchecked-ink-color: transparent; --paper-toggle-button-checked-ink-color: transparent; }
+  :host(asset-dialog) ee-dialog > div.panels { width: 100% !important; max-width: none !important; height: min(620px, calc(100vh - 164px)) !important; max-height: none !important; font: 400 13px/20px var(--cur-font-ui); color: var(--cur-fg); }
+  :host(asset-dialog) .metadata-panel { flex: none !important; width: 320px !important; min-width: 320px !important; max-width: none !important; box-sizing: border-box; overflow: auto !important; padding: 16px !important; border-right: 1px solid var(--cur-border); }
+  :host(asset-dialog) #asset-title:empty { display: none; }
+  :host(asset-dialog) .container { display: block !important; height: auto !important; margin: 0 !important; padding: 0 !important; }
+  :host(asset-dialog) .asset-metadata { display: flex; flex-direction: column; gap: 16px; margin: 0 !important; padding: 0 !important; }
+  /* the thumbnail card: the asset's footprint, the world locator as an inset (scaled, so GEE's extent box stays on it) */
+  :host(asset-dialog) .asset-thumbnail { position: relative !important; width: 100% !important; height: 200px !important; margin: 0 !important; padding: 0 !important; box-sizing: border-box;
+    border: 1px solid var(--cur-border); border-radius: 10px; background: var(--cur-ov-04); overflow: hidden; }
+  :host(asset-dialog) .asset-thumbnail img.main { position: absolute !important; left: 12px !important; top: 12px !important; width: calc(100% - 24px) !important; height: calc(100% - 24px) !important;
+    margin: 0 !important; object-fit: contain; border: 0 !important; }
+  :host(asset-dialog) .asset-thumbnail .bounding-thumbnail { position: absolute !important; left: 8px !important; bottom: 8px !important; top: auto !important; margin: 0 !important;
+    transform: scale(.58); transform-origin: 0 100%; border-radius: 8px; overflow: hidden; outline: 2px solid var(--cur-hairline); z-index: 1; }
+  :host(asset-dialog) .asset-thumbnail .bounding-thumbnail img.world { display: block; border: 0 !important; filter: saturate(.6); }
+  :host(asset-dialog) .asset-thumbnail > ee-icon { position: absolute !important; top: 6px; right: 6px; left: auto !important; bottom: auto !important; margin: 0 !important;
+    width: 24px; height: 24px; border-radius: 4px; display: grid; place-items: center; color: var(--cur-fg-muted); --cur-iron-size: 14px; z-index: 1; }
+  :host(asset-dialog) .asset-thumbnail > ee-icon:hover { background: var(--cur-bg-hover); color: var(--cur-fg-strong); }
+  /* the asset ID: a label over a field-like box with the copy button inside */
+  :host(asset-dialog) .asset-id { position: relative; margin: 0 !important; padding: 0 !important; }
+  :host(asset-dialog) .asset-id h4 { margin: 0 0 6px !important; font: 500 0/16px var(--cur-font-ui) !important; color: var(--cur-fg-muted) !important; }
+  :host(asset-dialog) .asset-id h4::after { content: 'Asset ID'; font-size: 12px; }
+  :host(asset-dialog) #asset-id { margin: 0 !important; padding: 8px 36px 8px 10px !important; box-sizing: border-box; width: 100%;
+    background: var(--cur-field-bg) !important; border: 1px solid var(--cur-field-border); border-radius: 6px;
+    font: 400 12px/18px var(--cur-font-code) !important; color: var(--cur-fg) !important; word-break: break-all; user-select: all; }
+  :host(asset-dialog) .asset-id ee-icon.copy-icon { position: absolute !important; right: 6px; top: 28px; margin: 0 !important; width: 24px !important; height: 24px !important; border-radius: 4px;
+    display: grid !important; place-items: center; color: var(--cur-fg-muted); cursor: pointer; z-index: 1; }
+  :host(asset-dialog) .asset-id ee-icon.copy-icon::before { content: ''; grid-area: 1 / 1; width: 14px; height: 14px; background: currentColor; ${maskCss('copy', '14px')} }
+  :host(ee-icon[cur-copy]) iron-icon { display: none !important; }
+  :host(asset-dialog) .asset-id ee-icon.copy-icon:hover { background: var(--cur-bg-hover); color: var(--cur-fg-strong); }
+  :host(asset-dialog) .copied-bar { position: absolute !important; right: 4px; top: -2px; margin: 0 !important; padding: 0 8px !important; height: 20px; border-radius: 6px;
+    background: var(--cur-tooltip-bg, var(--cur-bg-elev)) !important; border: 1px solid var(--cur-hairline); font: 500 12px/18px var(--cur-font-ui) !important; color: var(--cur-fg-strong) !important; }
+  :host(asset-dialog) .copied-bar.collapsed { opacity: 0; pointer-events: none; }
+  /* the details: a label column and the values */
+  :host(asset-dialog) .inline-metadata { display: grid !important; grid-template-columns: 112px minmax(0, 1fr); align-items: center; row-gap: 4px;
+    min-height: 28px; margin: 0 !important; padding: 0 !important; }
+  :host(asset-dialog) .asset-metadata > .inline-metadata + .inline-metadata { margin-top: -12px !important; }
+  :host(asset-dialog) .inline-metadata h4.inline-header { margin: 0 !important; font: 400 12px/16px var(--cur-font-ui) !important; color: var(--cur-fg-muted) !important; }
+  :host(asset-dialog) .inline-metadata p.inline-data { margin: 0 !important; font: 400 13px/20px var(--cur-font-ui) !important; color: var(--cur-fg) !important; font-variant-numeric: tabular-nums; }
+  :host(asset-dialog) .inline-metadata h4.block-header { display: none; }
+  :host(asset-dialog) .inline-metadata p.block-data { grid-column: 1 / -1; display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; margin: 0 !important;
+    font: 400 12px/16px var(--cur-font-ui) !important; color: var(--cur-fg-muted) !important; }
+  :host(asset-dialog) .inline-metadata p.error-message { grid-column: 1 / -1; margin: 0 !important; font: 400 12px/16px var(--cur-font-ui); color: var(--cur-error) !important; }
+  :host(asset-dialog) .inline-metadata p.error-message:empty { display: none; }
+  :host(asset-dialog) ee-date-input { display: block; min-width: 0; }
+  :host(ee-date-input) .date-container { display: flex; align-items: center; gap: 4px; }
+  :host(ee-date-input) input.date-input { box-sizing: border-box; flex: 1; min-width: 0; height: 28px; margin: 0; padding: 0 8px; border-radius: 6px;
+    border: 1px solid var(--cur-field-border); background: var(--cur-field-bg); color: var(--cur-fg); font: 400 12px/18px var(--cur-font-code); outline: none; }
+  :host(ee-date-input) input.date-input:focus { border-color: var(--cur-accent); }
+  :host(ee-date-input) input.date-input.edit-off { border-color: transparent; background: var(--cur-ov-04); color: var(--cur-fg); font-family: var(--cur-font-ui); font-size: 13px; }
+  :host(ee-date-input) input.date-input.edit-off + input.date-picker { display: none; }
+  :host(ee-date-input) input.date-picker::-webkit-datetime-edit { display: none; }
+  :host(ee-date-input) input.date-picker::-webkit-calendar-picker-indicator { margin: 0 auto; cursor: pointer; }
+  :host(ee-date-input) input.date-picker { flex: none; box-sizing: border-box; width: 28px; color: transparent; height: 28px; margin: 0; padding: 0; border: 1px solid var(--cur-field-border); border-radius: 6px; background: var(--cur-field-bg); color: var(--cur-fg); }
+  /* the tabs: text tabs on a 40px bar with an accent underline */
+  :host(asset-dialog) .details-panel { flex: 1 1 auto !important; width: auto !important; max-width: none !important; min-width: 0; min-height: 0; box-sizing: border-box; overflow: hidden !important; padding: 0 !important; display: flex; flex-direction: column; }
+  :host(asset-dialog) paper-tabs { flex: none; height: 40px !important; margin: 0 !important; padding: 0 8px; border-bottom: 1px solid var(--cur-border);
+    font-family: var(--cur-font-ui); --paper-tabs-selection-bar-color: var(--cur-accent); --paper-tab-ink: transparent; }
+  :host(asset-dialog) paper-tab { flex: none !important; padding: 0 10px !important; }
+  :host(asset-dialog) paper-tab h4 { margin: 0 !important; font: 500 13px/18px var(--cur-font-ui) !important; text-transform: none !important; letter-spacing: 0 !important; color: var(--cur-fg-muted) !important; }
+  :host(asset-dialog) paper-tab:hover h4 { color: var(--cur-fg) !important; }
+  :host(asset-dialog) paper-tab.iron-selected h4 { color: var(--cur-fg-strong) !important; }
+  :host(paper-tabs) #selectionBar { border-bottom-width: 2px !important; }
+  :host(paper-tabs) paper-icon-button.not-visible { display: none !important; }
+  :host(asset-dialog) .details-panel > div { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 16px; }
+  :host(asset-dialog) #marked-description { font: 400 13px/20px var(--cur-font-ui); color: var(--cur-fg); }
+  :host(asset-dialog) #marked-description p { margin: 0 0 8px; }
+  :host(asset-dialog) #marked-description p:only-child { color: var(--cur-fg-muted); }
+  :host(asset-dialog) #marked-description a { color: var(--cur-accent); }
+  :host(asset-dialog) #marked-description code { font: 400 12px/18px var(--cur-font-code); padding: 1px 4px; border-radius: 4px; background: var(--cur-ov-08); }
+  :host(asset-dialog) textarea.edit-description { box-sizing: border-box; width: 100% !important; min-height: 160px; margin: 0 !important; padding: 8px 10px !important; resize: vertical;
+    background: var(--cur-field-bg) !important; border: 1px solid var(--cur-field-border) !important; border-radius: 6px; outline: none;
+    font: 400 13px/20px var(--cur-font-ui) !important; color: var(--cur-fg) !important; }
+  :host(asset-dialog) textarea.edit-description:focus { border-color: var(--cur-accent) !important; }
+  :host(asset-dialog) .description-footnote { margin: 8px 0 0 !important; font: 400 12px/16px var(--cur-font-ui) !important; color: var(--cur-fg-muted) !important; }
+  :host(asset-dialog) .description-footnote a { color: var(--cur-accent) !important; }
+  :host(ee-table) > p { margin: 0 0 8px !important; font: 400 12px/16px var(--cur-font-ui) !important; color: var(--cur-fg-muted) !important; }
+  :host(ee-table) table { width: 100%; border-collapse: separate !important; border-spacing: 0 !important; font-family: var(--cur-font-ui); }
+  :host(ee-table) th { height: 28px; padding: 0 8px !important; border: 0 !important; border-bottom: 1px solid var(--cur-border) !important; text-align: left; vertical-align: middle; white-space: nowrap;
+    background: transparent !important; font: 600 11px/14px var(--cur-font-ui) !important; letter-spacing: .06em; text-transform: uppercase; color: var(--cur-fg-muted) !important; }
+  /* the header row stays while the table scrolls (the tab's pane scrolls; sticky works through the shadow root) */
+  :host(ee-table) thead th { position: sticky; top: -16px; z-index: 1; background: var(--cur-dialog-bg) !important; }
+  :host(ee-table) td { height: 32px; padding: 0 8px !important; border: 0 !important; vertical-align: middle; white-space: nowrap;
+    background: transparent !important; font: 400 12px/16px var(--cur-font-ui) !important; color: var(--cur-fg) !important; font-variant-numeric: tabular-nums; }
+  :host(ee-table) td.ellipsis-left { max-width: 280px; overflow: hidden; text-overflow: ellipsis; font-family: var(--cur-font-code) !important; }
+  :host(ee-table) tr { background: transparent !important; }
+  :host(ee-table) tbody tr:hover td { background: var(--cur-bg-hover) !important; }
+  :host(ee-table) tbody td:first-child { border-radius: 6px 0 0 6px; }
+  :host(ee-table) tbody td:last-child { border-radius: 0 6px 6px 0; }
+  :host(ee-table) iron-icon { --iron-icon-width: 14px; --iron-icon-height: 14px; width: 14px; height: 14px; padding: 5px; border-radius: 4px; color: var(--cur-fg-muted) !important; cursor: pointer; }
+  :host(ee-table) iron-icon:hover { background: var(--cur-ov-08); color: var(--cur-fg-strong) !important; }
+  :host(ee-table) iron-icon.delete-icon:hover { color: var(--cur-error) !important; }
+  :host(ee-property-list) p.no-property { margin: 0 !important; padding: 32px 0; text-align: center; font: 400 13px/18px var(--cur-font-ui) !important; color: var(--cur-fg-muted) !important; }
+  :host(ee-property-list) #row-container > * { box-sizing: border-box; min-height: 32px; border-bottom: 1px solid var(--cur-border); font: 400 13px/18px var(--cur-font-ui); color: var(--cur-fg); }
+
   /* ---------- Manage Apps (ee-app-management-dialog > ee-dialog; ee-app-table per project) ----------
      Header actions are marked cur-btn by syncAppsDialog: New app primary, Add Cloud project ghost.
      Projects are cards with a 36px header; rows are 36px; Update / Delete show on row hover. */
@@ -9474,6 +9641,108 @@
     }, 1000);
   };
 
+  // Asset details (asset-dialog; DS AssetDetails): GEE's title "Asset details: <name> (<Type>)" becomes a head
+  // with the kind's tile, the name and a kind pill; Delete / Share / Import become ghost icon buttons
+  const AD_KINDS = {
+    imagecollection: ['Image collection', 'square-stack', '--cur-syn-property'],
+    image: ['Image', 'image', '--cur-syn-constant'],
+    table: ['Table', 'table', '--cur-syn-function'],
+    featurecollection: ['Table', 'table', '--cur-syn-function'],
+    folder: ['Folder', 'folder', '--cur-syn-type'],
+  };
+  const syncAssetDialog = (ad) => {
+    const sr = ad.shadowRoot;
+    const ed = sr && sr.querySelector('ee-dialog');
+    const esr = ed && ed.shadowRoot;
+    if (!esr) return;
+    if (!ed.hasAttribute('cur-asset')) ed.setAttribute('cur-asset', '');
+    [['delete-button', 'trash'], ['share-button', 'users'], ['import-button', 'import'], ['add-image-button', 'plus']].forEach(([id, ic]) => {
+      const b = sr.getElementById(id);
+      if (b && b.getAttribute('cur-ic') !== ic) { b.setAttribute('cur-btn', 'ghost'); b.setAttribute('cur-ic', ic); }
+    });
+    const cp = sr.querySelector('.asset-id ee-icon.copy-icon');
+    if (cp && !cp.hasAttribute('cur-copy')) { cp.setAttribute('cur-copy', ''); cp.setAttribute('role', 'button'); cp.setAttribute('aria-label', 'Copy asset ID'); cp.title = 'Copy asset ID'; }
+    const bar = esr.querySelector('.paper-dialog-title');
+    const h2 = bar && bar.querySelector('h2');
+    if (!h2) return;
+    const text = h2.textContent.trim();
+    let head = bar.querySelector(':scope > .cur-ad-head');
+    if (head && head.dataset.src === text) return;
+    const m = /^(?:Asset details:\s*)?(.*?)(?:\s*\((\w+)\))?$/.exec(text) || [];
+    const [label, icon, color] = AD_KINDS[String(m[2] || '').toLowerCase()] || [m[2] || '', 'file-code', '--cur-accent'];
+    if (!head) { head = document.createElement('div'); head.className = 'cur-ad-head'; h2.before(head); }
+    head.dataset.src = text;
+    head.textContent = '';
+    const tile = document.createElement('span');
+    tile.className = 'cur-ad-tile';
+    tile.style.setProperty('--i', `var(--cur-icon-${icon})`);
+    tile.style.setProperty('--k', `var(${color})`);
+    const name = document.createElement('span');
+    name.className = 'cur-ad-name';
+    name.textContent = m[1] || text;
+    name.title = text;
+    head.append(tile, name);
+    if (label) { const k = document.createElement('span'); k.className = 'cur-ad-kind'; k.textContent = label; head.append(k); }
+  };
+
+  // Share (an ee-share-dialog in a host's shadow root, e.g. share-asset-dialog; DS ShareDialog)
+  const syncShareDialog = (sd) => {
+    const sr = sd.shadowRoot;
+    const ed = sr && sr.querySelector('ee-dialog');
+    const esr = ed && ed.shadowRoot;
+    if (!esr) return;
+    if (!ed.hasAttribute('cur-share')) ed.setAttribute('cur-share', '');
+    const field = (el, plain) => {
+      if (!el || el.hasAttribute('cur-field')) return;
+      el.setAttribute('cur-field', '');
+      if (plain) el.setAttribute('cur-plain', '');
+      const in1 = el.shadowRoot && el.shadowRoot.querySelector('paper-input, paper-dropdown-menu-light, paper-input-container');
+      if (in1) { in1.setAttribute('cur-field', ''); if (plain) in1.setAttribute('cur-plain', ''); }
+      const c = in1 && in1.shadowRoot && in1.shadowRoot.querySelector('paper-input-container');
+      if (c) c.setAttribute('cur-field', '');
+    };
+    sr.querySelectorAll('.acl-row > paper-input, .acl-row > ee-dropdown-menu').forEach((x) => field(x, true));
+    const pi = sr.querySelector('.acl-row-new > paper-input');
+    const inp = pi && pi.shadowRoot && pi.shadowRoot.querySelector('input');
+    if (inp && !inp.placeholder) inp.placeholder = 'Email, group or domain';
+    sr.querySelectorAll('.acl-row > ee-button').forEach((b) => { if (!b.hasAttribute('cur-btn')) b.setAttribute('cur-btn', 'outline'); });
+    [['.acl-row-new', 'Add people, groups or a domain'], ['.acl-row-new-app', 'Give an app read access']].forEach(([sel, text]) => {
+      const row = sr.querySelector(sel);
+      if (row && !(row.previousElementSibling && row.previousElementSibling.classList.contains('cur-sh-label'))) {
+        const l = document.createElement('div'); l.className = 'cur-sh-label'; l.textContent = text; row.before(l);
+      }
+    });
+    for (const cb of sd.parentNode.querySelectorAll('ee-copy-box')) {
+      const t = cb.shadowRoot && cb.shadowRoot.querySelector('paper-textarea');
+      if (t && !t.hasAttribute('cur-field')) {
+        t.setAttribute('cur-field', '');
+        const c = t.shadowRoot && t.shadowRoot.querySelector('paper-input-container');
+        if (c) c.setAttribute('cur-field', '');
+        const ic = cb.shadowRoot.querySelector('.wrapper > ee-icon');
+        if (ic) { ic.setAttribute('cur-copy', ''); ic.setAttribute('role', 'button'); ic.setAttribute('aria-label', 'Copy link'); ic.title = 'Copy link'; }
+      }
+    }
+    const bar = esr.querySelector('.paper-dialog-title');
+    const h2 = bar && bar.querySelector('h2');
+    if (!h2) return;
+    const text = h2.textContent.trim();
+    let head = bar.querySelector(':scope > .cur-ad-head');
+    if (head && head.dataset.src === text) return;
+    const m = /^Share\s+(\w+):\s*(.*)$/.exec(text) || [];
+    const kind = AD_KINDS[String(m[1] || '').toLowerCase()];
+    if (!head) { head = document.createElement('div'); head.className = 'cur-ad-head'; h2.before(head); }
+    head.dataset.src = text;
+    head.textContent = '';
+    const tile = document.createElement('span');
+    tile.className = 'cur-ad-tile';
+    tile.style.setProperty('--i', 'var(--cur-icon-users)');
+    const name = document.createElement('span');
+    name.className = 'cur-ad-name';
+    name.textContent = m[1] ? `Share ${kind ? kind[0].toLowerCase() : m[1]}` : text;
+    head.append(tile, name);
+    if (m[2]) { const p = document.createElement('span'); p.className = 'cur-sh-path'; p.textContent = m[2]; p.title = m[2]; head.append(p); }
+  };
+
   // ----- Revision history (DS RevisionHistory) -----
   // GEE's Revision history dialog is replaced: a file's commits come from /repo/file/history and
   // each version's text from /repo/file/load (base = the commit); the diff (this version → latest)
@@ -10902,6 +11171,9 @@
           const hb = apps.shadowRoot.querySelectorAll('[slot="title-actions"] ee-button');
           hb.forEach((b, i) => { if (!b.hasAttribute('cur-btn')) b.setAttribute('cur-btn', i === hb.length - 1 ? 'primary' : 'ghost'); });
         }
+        // Asset details: a head in place of the title text, icons on the header buttons
+        for (const ad of document.querySelectorAll('asset-dialog')) syncAssetDialog(ad);
+        for (const h of document.body.children) { const sd = h.shadowRoot && h.shadowRoot.querySelector('ee-share-dialog'); if (sd) syncShareDialog(sd); }
         // "Delete import" and other destructive confirmations: their OK becomes a danger button
         for (const dlg of document.querySelectorAll('ee-dialog')) {
           const sr = dlg.shadowRoot;
