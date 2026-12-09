@@ -74,6 +74,7 @@
     'panel-top': `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M3 9h18'/>`,
     'panel-right': `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M15 3v18'/>`,
     'chevron-left': `<path d='m15 18-6-6 6-6'/>`,
+    'copy-plus': `<line x1='15' x2='15' y1='12' y2='18'/><line x1='12' x2='18' y1='15' y2='15'/><rect width='14' height='14' x='8' y='8' rx='2' ry='2'/><path d='M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'/>`,
     folder: `<path d='M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z'/>`,
     package: `<path d='M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z'/><path d='M12 22V12'/><path d='m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7'/><path d='m7.5 4.27 9 5.15'/>`,
     history: `<path d='M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8'/><path d='M3 3v5h5'/><path d='M12 7v5l4 2'/>`,
@@ -162,6 +163,7 @@
     shapes: `<path d='M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z'/><rect x='3' y='14' width='7' height='7' rx='1'/><circle cx='17.5' cy='17.5' r='3.5'/>`,
     // workbench chrome: Run while running, account menu, ⋯ menu
     loader: `<path d='M21 12a9 9 0 1 1-6.219-8.56'/>`,
+    users: `<path d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/><circle cx='9' cy='7' r='4'/><path d='M22 21v-2a4 4 0 0 0-3-3.87'/><path d='M16 3.13a4 4 0 0 1 0 7.75'/>`,
     user: `<path d='M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2'/><circle cx='12' cy='7' r='4'/>`,
     moon: `<path d='M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z'/>`,
     sun: `<circle cx='12' cy='12' r='4'/><path d='M12 2v2'/><path d='M12 20v2'/><path d='m4.93 4.93 1.41 1.41'/><path d='m17.66 17.66 1.41 1.41'/><path d='M2 12h2'/><path d='M20 12h2'/><path d='m6.34 17.66-1.41 1.41'/><path d='m19.07 4.93-1.41 1.41'/>`,
@@ -1058,6 +1060,21 @@
   .repo-manager.cur-snav-host > :is(.repo-list, .zippy.tree) { display: none !important; }
   .repo-manager.cur-snav-host > .top-elements input.search { display: none !important; }
   .cur-snav.is-loading .cur-dnav-list { opacity: .5; }
+  /* loading: a glint under the panel header while a screen opens, skeleton rows before GEE lists anything */
+  .cur-dnav { position: relative; }
+  .cur-dnav.is-loading::before { content: ''; position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 2px; pointer-events: none;
+    background: linear-gradient(90deg, transparent, var(--cur-accent), transparent) no-repeat -100% 0 / 40% 100%;
+    animation: cur-row-load 1.1s ease-in-out infinite, cur-row-load-in .15s ease .15s both; }
+  .cur-dnav.is-loading .cur-dnav-list { pointer-events: none; }
+  .cur-dnav-skel { display: flex; flex-direction: column; gap: 4px; padding: 4px 0; }
+  .cur-dnav-skel-label { display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 8px; font: 600 11px/16px var(--cur-font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--cur-fg-muted); }
+  .cur-dnav-skel-ic { width: 14px; height: 14px; flex: none; background: currentColor; -webkit-mask: var(--i) center / 100% no-repeat; mask: var(--i) center / 100% no-repeat; animation: cur-spin 1s linear infinite; }
+  .cur-dnav-skel-row { height: 24px; margin: 0 8px; display: flex; align-items: center; gap: 8px; }
+  .cur-dnav-skel-row::before { content: ''; width: 16px; height: 16px; border-radius: 4px; flex: none; background: var(--cur-ov-08); }
+  .cur-dnav-skel-row::after { content: ''; width: var(--w); height: 10px; border-radius: 4px;
+    background: linear-gradient(90deg, var(--cur-ov-06), var(--cur-ov-12), var(--cur-ov-06)) 0 0 / 200% 100%; animation: cur-skel 1.4s ease-in-out infinite; }
+  @keyframes cur-skel { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+  @media (prefers-reduced-motion: reduce) { .cur-dnav-skel-ic, .cur-dnav-skel-row::after, .cur-dnav.is-loading::before { animation: none; } .cur-dnav.is-loading::before { background-position: 30% 0; } }
   .cur-dnav-ic.cur-snav-folder { color: var(--cur-syn-type); }
   .cur-dnav-ic.cur-snav-repo { color: var(--cur-fg-muted); }
   .cur-dnav-ic.cur-snav-file { color: var(--cur-js-icon); }
@@ -1085,6 +1102,13 @@
   .cur-snav-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
   .cur-snav-new { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 6px; border: 1px solid var(--cur-border); font: 500 12px/1 var(--cur-font-ui); color: var(--cur-fg); cursor: pointer; }
   .cur-snav-new:hover { background: var(--cur-bg-hover); }
+  /* Assets navigator (DS AssetsNavigator): GEE's project lists hidden, the .cur-snav look */
+  .asset-manager.cur-anav-host { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+  .asset-manager.cur-anav-host > .project-list { display: none !important; }
+  .cur-dnav-ic.cur-anav-image-collection { color: var(--cur-syn-property); }
+  .cur-dnav-ic.cur-anav-image { color: var(--cur-syn-constant); }
+  .cur-dnav-ic.cur-anav-table { color: var(--cur-syn-function); }
+  .cur-anav .cur-dnav-row:not(.is-group) code { flex: 1; }
   #cur-doc .cur-doc-kind { flex: none; display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px;
     background: var(--cur-bg-hover); color: var(--cur-fg-muted); font: 500 11px/1 var(--cur-font-ui); }
   #cur-doc .cur-doc-btn { all: unset; box-sizing: border-box; flex: none; width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center;
@@ -7912,10 +7936,10 @@
     if (s < 60) return 'now';
     if (s < 3600) return `${Math.floor(s / 60)}m`;
     if (s < 86400) return `${Math.floor(s / 3600)}h`;
-    if (s < 30 * 86400) return `${Math.floor(s / 86400)}d`;
-    const d = new Date(ts * 1000);
+    if (s < 7 * 86400) return `${Math.floor(s / 86400)}d`;
+    if (s < 35 * 86400) return `${Math.floor(s / (7 * 86400))}w`;
     if (s < 365 * 86400) return `${Math.max(1, Math.floor(s / (30 * 86400)))}mo`;
-    return `${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+    return `${Math.floor(s / (365 * 86400))}y`;
   };
   const authorName = (a) => String(a || '').replace(/\s*<[^>]*>\s*$/, '');
   const fullTime = (ts) => {
@@ -8286,6 +8310,7 @@
     if (ed2) ed2.on('change', () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => { if (!busy) save(); }, 800); });
     initDocTabs();
     initScriptNav();
+    initAssetNav();
   };
 
   // ----- doc tabs (DS DocsPage, board 6.3): a method's reference opened as an editor tab -----
@@ -8509,6 +8534,16 @@
   };
   const dnEl = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const dnIcon = (icon, cls = 'cur-dnav-ic') => { const e = dnEl('span', cls); e.style.setProperty('--i', `var(--cur-icon-${icon})`); return e; };
+  // loading: skeleton rows while GEE has not listed anything yet (DS DocsNavigator / ScriptsNavigator / AssetsNavigator)
+  const dnSkel = (label) => {
+    const w = dnEl('div', 'cur-dnav-skel');
+    w.setAttribute('role', 'status');
+    const t = dnEl('div', 'cur-dnav-skel-label');
+    t.append(dnIcon('loader', 'cur-dnav-skel-ic'), label);
+    w.append(t);
+    [62, 78, 54, 70, 46, 66, 58].forEach((pct) => { const r = dnEl('div', 'cur-dnav-skel-row'); r.style.setProperty('--w', `${pct}%`); w.append(r); });
+    return w;
+  };
   const dnSec = (label, count) => {
     const h = dnEl('div', 'cur-dnav-sec', label);
     if (count != null) h.append(' ', dnEl('span', '', String(count)));
@@ -8552,12 +8587,17 @@
     const host = docNavHost();
     if (!host) return;
     if (!docTree) docTree = buildDocTree();
-    if (!docTree) return;
+    if (docTree && !docTree.groups.length) docTree = null;
     let nav = host.querySelector(':scope > .cur-dnav');
     if (!nav) {
       nav = dnEl('div', 'cur-dnav');
       host.appendChild(nav);
       host.classList.add('cur-dnav-host');
+    }
+    if (!docTree) { // GEE has not built the API list yet: the 1 s check draws it when it has
+      nav.textContent = '';
+      nav.append(dnSkel('Loading the API reference…'));
+      return;
     }
     const chain = docGroupAt(docPath);
     docPath = chain.map((g) => g.title);
@@ -8716,7 +8756,7 @@
   const snavRepo = (host, name) => snavRepos(host).find((z) => repoName(z) === name) || null;
   const snavLoaded = (owner) => (owner.classList.contains('zippy')
     ? !owner.classList.contains('collapsed') && levelItems(owner).length > 0
-    : levelItems(owner).length > 0);
+    : levelItems(owner).length > 0 || owner.classList.contains('empty'));
   const snavOpen = (owner) => {
     if (owner.classList.contains('zippy')) {
       if (owner.classList.contains('collapsed')) { const h = owner.querySelector(':scope > .header'); if (h) h.click(); }
@@ -8851,17 +8891,17 @@
     more.addEventListener('click', (e) => {
       e.stopPropagation();
       const gb = (cls) => item.querySelector(`:scope > .${cls}`);
-      const req = `require('${repo}:${file}')`;
+      const req = `require('${repo}:${file.replace(/\.js$/, '')}')`;
       snavMenu(more, [
         { label: 'Open', icon: 'file-code', run: () => b.click() },
         { label: 'Revision history…', icon: 'history', run: () => openHistory({ type: 'FILE', repo, path: file, name, opener: more }) },
         '-',
-        { label: 'Copy require(…)', icon: 'code-xml', hint: 'module', run: () => copyText(req) },
+        { label: 'Copy require(…)', icon: 'braces', run: () => copyText(req) },
         gb('import-button') && { label: 'Import into script', icon: 'import', run: () => press(gb('import-button'), ['mousedown', 'mouseup', 'click']) },
         { label: 'Copy link', icon: 'link', run: () => copyText(scriptLink(repo, file)) },
         { label: 'Open in Google Source', icon: 'external-link', run: () => window.open(gitWeb(repo, file), '_blank', 'noopener') },
         '-',
-        { label: 'Duplicate…', icon: 'files', run: () => duplicateScript(item, name) },
+        { label: 'Duplicate…', icon: 'copy-plus', run: () => duplicateScript(item, name) },
         gb('rename-button') && { label: 'Rename', icon: 'pencil', run: () => renameRow(item, b) },
         gb('delete-button') && { label: 'Delete', icon: 'trash', danger: true, run: () => press(gb('delete-button'), ['mousedown', 'mouseup', 'click']) },
       ].filter(Boolean));
@@ -8903,6 +8943,7 @@
     }
     const need = snavPath.length && !snavRepo(host, snavPath[0]);
     if (need || (snavPath.length && moved)) nav.classList.add('is-loading');
+    if (need && !nav.firstChild) nav.append(dnSkel('Loading repositories…'));
     // the access groups are opened once, so every repository is listed
     if (!snavPath.length) snavGroups(host).forEach((g) => { if (g.zippy && !g.zippy.hasAttribute('expanded') && g.head) g.head.click(); });
     const chain = await snavResolve(host, snavPath, seq);
@@ -9022,6 +9063,7 @@
           rs.forEach((z) => { list.append(repoRow(z)); shown++; });
         }
         const ex = host.querySelector(':scope > .zippy.tree.examples');
+        if (!q && !groups.some((g) => g.repos.length)) { list.textContent = ''; list.append(dnSkel('Loading repositories…')); return; }
         if (ex && (!q || 'examples'.includes(q))) { list.append(dnSec('Examples'), repoRow(ex)); shown++; }
         if (q && !shown) list.append(dnEl('div', 'cur-dnav-empty', 'No repositories match.'));
         return;
@@ -9162,6 +9204,276 @@
     }
   };
 
+
+  // ----- Assets navigator (DS AssetsNavigator, board 6.7) -----
+  // The Assets panel as screens, like Scripts: the Cloud projects and the legacy root first, then one
+  // project or folder per screen, its assets grouped by kind. GEE's tree (.project-list) stays in the
+  // DOM, hidden, and is driven the same way (lazy projects and folders are opened in GEE and read);
+  // a click on an asset opens GEE's asset details; actions click GEE's own buttons.
+  const ASSETS_PATH_KEY = 'orbit.assetsPath';
+  let anavPath = []; // [root, folder, ...]
+  let anavFilter = '';
+  let anavSeq = 0;
+  try { const p = JSON.parse(localStorage.getItem(ASSETS_PATH_KEY) || '[]'); if (Array.isArray(p)) anavPath = p.filter((x) => typeof x === 'string'); } catch (_) { /* ignore */ }
+  const anavHost = () => document.querySelector('.asset-manager');
+  const anavLists = (host) => [...host.querySelectorAll(':scope > .project-list')].map((pl) => {
+    const t = pl.querySelector(':scope > .title');
+    const title = t ? t.textContent.trim() : '';
+    return { title, legacy: /legacy/i.test(title), roots: [...pl.querySelectorAll('.roots-list .zippy.tree')] };
+  });
+  const anavRoot = (host, name) => [...host.querySelectorAll('.project-list .zippy.tree')].find((z) => repoName(z) === name) || null;
+  const anavIsLegacy = (host, z) => anavLists(host).some((l) => l.legacy && l.roots.includes(z));
+  const assetId = (host, path) => {
+    const z = anavRoot(host, path[0]);
+    const base = z && !anavIsLegacy(host, z) && !path[0].includes('/') ? `projects/${path[0]}/assets` : path[0];
+    return [base, ...path.slice(1)].join('/');
+  };
+  const ASSET_KINDS = [
+    ['image-collection', 'Image collections', 'square-stack', 'ee.ImageCollection'],
+    ['image', 'Images', 'image', 'ee.Image'],
+    ['table', 'Tables', 'table', 'ee.FeatureCollection'],
+  ];
+  const assetKind = (item) => ASSET_KINDS.find(([k]) => item.classList.contains(`file-type-${k}`)) || null;
+  const anavGo = (path) => { anavPath = path; anavFilter = ''; renderAssetNav(true); };
+  const anavTool = (icon, label, run) => {
+    const t = dnEl('button', 'cur-snav-act');
+    t.type = 'button';
+    t.title = label;
+    t.setAttribute('aria-label', label);
+    t.style.setProperty('--i', `var(--cur-icon-${icon})`);
+    t.addEventListener('click', (e) => { e.stopPropagation(); run(t); });
+    return t;
+  };
+  const anavPress = (el) => { if (el) press(el, ['mousedown', 'mouseup', 'click']); };
+  const anavAssetRow = (host, item, path, hit, where) => {
+    const name = itemName(item);
+    const kind = assetKind(item);
+    const id = assetId(host, path);
+    const wrap = dnEl('div', 'cur-snav-item');
+    const b = dnEl('button', `cur-dnav-row${hit ? ' cur-dnav-hit' : ''}`);
+    b.type = 'button';
+    b.title = id;
+    const code = dnEl('code');
+    const at = hit ? name.toLowerCase().indexOf(hit.toLowerCase()) : -1;
+    if (at >= 0) code.append(name.slice(0, at), dnEl('mark', '', name.slice(at, at + hit.length)), name.slice(at + hit.length));
+    else code.append(name);
+    b.append(dnIcon(kind ? kind[2] : 'file-code', `cur-dnav-ic cur-anav-${kind ? kind[0] : 'file'}`), code);
+    if (where) b.append(dnEl('small', '', where));
+    b.addEventListener('click', () => anavPress(item.querySelector(':scope > drag-and-drop') || item));
+    wrap.append(b);
+    const gb = (cls) => item.querySelector(`:scope > .${cls}`);
+    const acts = dnEl('div', 'cur-snav-acts');
+    if (gb('import-button')) acts.append(anavTool('import', 'Import into script', () => anavPress(gb('import-button'))));
+    const more = anavTool('ellipsis', 'More actions', () => snavMenu(more, [
+      { label: 'Open details', icon: 'info', run: () => b.click() },
+      gb('import-button') && { label: 'Import into script', icon: 'import', run: () => anavPress(gb('import-button')) },
+      '-',
+      { label: 'Copy asset ID', icon: 'copy', run: () => copyText(id) },
+      kind && { label: `Copy as ${kind[3]}(…)`, icon: 'braces', run: () => copyText(`${kind[3]}('${id}')`) },
+      '-',
+      gb('share-button') && { label: 'Share…', icon: 'users', run: () => anavPress(gb('share-button')) },
+      gb('rename-button') && { label: 'Rename', icon: 'pencil', run: () => renameRow(item, b) },
+      gb('delete-button') && { label: 'Delete', icon: 'trash', danger: true, run: () => anavPress(gb('delete-button')) },
+    ].filter(Boolean)));
+    more.setAttribute('aria-haspopup', 'menu');
+    acts.append(more);
+    wrap.append(acts);
+    return wrap;
+  };
+  const renderAssetNav = async (moved = false) => {
+    const host = anavHost();
+    if (!host) return;
+    const seq = ++anavSeq;
+    let nav = host.querySelector(':scope > .cur-anav');
+    if (!nav) {
+      nav = dnEl('div', 'cur-dnav cur-snav cur-anav');
+      const head = host.querySelector(':scope > .cur-side-head');
+      if (head) head.after(nav); else host.prepend(nav);
+      host.classList.add('cur-anav-host');
+    }
+    const needRoot = anavPath.length && !anavRoot(host, anavPath[0]);
+    if (needRoot || (anavPath.length && moved)) nav.classList.add('is-loading');
+    if (needRoot && !nav.firstChild) nav.append(dnSkel('Loading projects…'));
+    if (needRoot) await waitFor(() => anavRoot(host, anavPath[0]), 10000);
+    if (seq !== anavSeq) return;
+    // walk the path in GEE's tree, opening each level (projects and folders load lazily)
+    const chain = [];
+    if (anavPath.length) {
+      const root = anavRoot(host, anavPath[0]);
+      if (root) {
+        chain.push({ name: anavPath[0], el: root });
+        let owner = root;
+        for (let i = 1; i <= anavPath.length; i++) {
+          if (!snavLoaded(owner)) { snavOpen(owner); await waitFor(() => snavLoaded(owner), 6000); }
+          if (seq !== anavSeq || i === anavPath.length) break;
+          const next = levelItems(owner).find((it) => it.classList.contains('tree-folder') && itemName(it) === anavPath[i]);
+          if (!next) break;
+          chain.push({ name: anavPath[i], el: next });
+          owner = next;
+        }
+      }
+    }
+    if (seq !== anavSeq) return;
+    nav.classList.remove('is-loading');
+    anavPath = chain.map((c) => c.name);
+    try { localStorage.setItem(ASSETS_PATH_KEY, JSON.stringify(anavPath)); } catch (_) { /* ignore */ }
+    const owner = chain.length ? chain[chain.length - 1].el : null;
+    const rootEl = chain.length ? chain[0].el : null;
+    const had = nav.querySelector('.cur-dnav-filter input');
+    const focused = had && document.activeElement === had;
+    const keepScroll = !moved && nav.querySelector('.cur-dnav-list') ? nav.querySelector('.cur-dnav-list').scrollTop : 0;
+    nav.textContent = '';
+    const legacy = rootEl ? anavIsLegacy(host, rootEl) : false;
+    const short = (n) => n.replace(/^.*\//, '');
+    if (owner) {
+      const title = dnEl('div', 'cur-dnav-title');
+      const crumbs = dnEl('div', 'cur-dnav-crumbs');
+      const back = dnEl('button', 'cur-dnav-back');
+      back.type = 'button';
+      back.title = 'Back';
+      back.setAttribute('aria-label', 'Back');
+      back.addEventListener('click', () => anavGo(anavPath.slice(0, -1)));
+      const home = dnEl('button', 'cur-dnav-home');
+      home.type = 'button';
+      home.title = 'All projects';
+      home.setAttribute('aria-label', 'All projects');
+      home.addEventListener('click', () => anavGo([]));
+      crumbs.append(back, home);
+      if (chain.length === 1) crumbs.append(dnEl('i', '', '/'), dnEl('span', 'cur-dnav-crumb is-text', legacy ? 'Legacy assets' : 'Cloud projects'));
+      else chain.slice(0, -1).forEach((c, i) => {
+        const cb = dnEl('button', 'cur-dnav-crumb', i ? c.name : short(c.name));
+        cb.type = 'button';
+        cb.addEventListener('click', () => anavGo(anavPath.slice(0, i + 1)));
+        crumbs.append(dnEl('i', '', '/'), cb);
+      });
+      const id = assetId(host, anavPath);
+      const tools = dnEl('span', 'cur-snav-tools');
+      tools.append(anavTool('copy', 'Copy asset path', (t) => { copyText(id); flashCopied(t); }));
+      const hb = (cls) => (chain.length === 1 ? rootEl.querySelector(`:scope > .header > .${cls}`) : owner.querySelector(`:scope > ee-zippy > [slot=header] > .${cls}`));
+      if (hb('quota-button')) tools.append(anavTool('gauge', 'Quota usage', () => anavPress(hb('quota-button'))));
+      if (hb('share-button')) tools.append(anavTool('users', chain.length === 1 ? 'Share project' : 'Share', () => anavPress(hb('share-button'))));
+      if (hb('home-button')) tools.append(anavTool('external-link', 'Open the Cloud project', () => anavPress(hb('home-button'))));
+      crumbs.append(tools);
+      const head = dnEl('div', 'cur-dnav-head');
+      const tile = dnEl('span', 'cur-dnav-tile');
+      tile.append(dnIcon(chain.length === 1 ? (legacy ? 'database' : 'cloud') : 'folder-open', 'cur-dnav-tile-ic'));
+      const name = dnEl('div', 'cur-dnav-name');
+      const b = dnEl('b');
+      const cut = id.lastIndexOf('/');
+      if (cut > 0) b.append(dnEl('span', '', id.slice(0, cut + 1)));
+      b.append(id.slice(cut + 1));
+      const items = levelItems(owner);
+      const plural = (k, one, many) => `${k} ${k === 1 ? one : many}`;
+      const nf = items.filter((i) => i.classList.contains('tree-folder')).length;
+      const counts = ASSET_KINDS.map(([k, label]) => [items.filter((i) => i.classList.contains(`file-type-${k}`)).length, label]);
+      const meta = [nf && plural(nf, 'folder', 'folders'), ...counts.filter(([n]) => n).map(([n, label]) => `${n} ${n === 1 ? label.toLowerCase().replace(/s$/, '').replace(/image collection$/, 'collection') : label.toLowerCase().replace(/^image collections$/, 'collections')}`)].filter(Boolean).join(' · ');
+      name.append(b, dnEl('small', '', meta || 'Empty'));
+      head.append(tile, name);
+      title.append(crumbs, head);
+      nav.append(title);
+    }
+    const fwrap = dnEl('label', 'cur-dnav-filter');
+    const input = dnEl('input');
+    input.type = 'search';
+    input.placeholder = owner ? `Filter in ${short(anavPath[anavPath.length - 1])}` : 'Filter projects';
+    input.setAttribute('aria-label', input.placeholder);
+    input.spellcheck = false;
+    input.value = anavFilter;
+    fwrap.append(input);
+    nav.append(fwrap);
+    const list = dnEl('div', 'cur-dnav-list');
+    nav.append(list);
+    const rootRow = (z, leg) => {
+      const rb = dnEl('button', 'cur-dnav-row is-group');
+      rb.type = 'button';
+      const full = repoName(z);
+      rb.title = leg ? full : `projects/${full}`;
+      rb.append(dnIcon(leg ? 'database' : 'cloud', 'cur-dnav-ic cur-snav-repo'), dnEl('code', '', full), dnIcon('chevron', 'cur-dnav-go'));
+      rb.addEventListener('click', () => anavGo([full]));
+      return rb;
+    };
+    const fill = () => {
+      list.textContent = '';
+      const q = anavFilter.trim().toLowerCase();
+      if (!owner) {
+        let shown = 0;
+        if (!q && !anavLists(host).some((l) => l.roots.length)) { list.append(dnSkel('Loading projects…')); return; }
+        for (const l of anavLists(host)) {
+          const rs = l.roots.filter((z) => !q || repoName(z).toLowerCase().includes(q));
+          if (!rs.length) continue;
+          list.append(dnSec(l.legacy ? 'Legacy assets' : 'Cloud projects', rs.length));
+          rs.forEach((z) => { list.append(rootRow(z, l.legacy)); shown++; });
+        }
+        if (q && !shown) list.append(dnEl('div', 'cur-dnav-empty', 'No projects match.'));
+        return;
+      }
+      if (q) {
+        const hits = [];
+        const walk = (o, rel) => levelItems(o).forEach((it) => {
+          const n = itemName(it);
+          if (it.classList.contains('tree-folder')) walk(it, [...rel, n]);
+          else if (n.toLowerCase().includes(q)) hits.push([it, rel]);
+        });
+        walk(owner, []);
+        list.append(dnSec('Results', hits.length));
+        if (!hits.length) list.append(dnEl('div', 'cur-dnav-empty', 'No assets match.'));
+        hits.slice(0, 200).forEach(([it, rel]) => list.append(anavAssetRow(host, it, [...anavPath, ...rel, itemName(it)], anavFilter.trim(), rel.join('/'))));
+        return;
+      }
+      const items = levelItems(owner);
+      const folders = items.filter((i) => i.classList.contains('tree-folder'));
+      if (folders.length) {
+        list.append(dnSec('Folders', folders.length));
+        folders.forEach((f) => list.append(snavFolderRow(f, () => anavGo([...anavPath, itemName(f)]))));
+      }
+      for (const [k, label] of ASSET_KINDS) {
+        const xs = items.filter((i) => i.classList.contains(`file-type-${k}`));
+        if (!xs.length) continue;
+        list.append(dnSec(label, xs.length));
+        xs.forEach((x) => list.append(anavAssetRow(host, x, [...anavPath, itemName(x)])));
+      }
+      if (!items.length) {
+        const empty = dnEl('div', 'cur-dnav-empty cur-snav-empty', 'This folder is empty.');
+        const nb = dnEl('button', 'cur-snav-new');
+        nb.type = 'button';
+        nb.append(dnIcon('plus', 'cur-dnav-ic'), 'New…');
+        nb.addEventListener('click', () => { const add = host.querySelector('.cur-side-head button[aria-label="New asset"]'); if (add) add.click(); });
+        empty.append(nb);
+        list.append(empty);
+      }
+    };
+    input.addEventListener('input', () => { anavFilter = input.value; fill(); });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && input.value) { e.preventDefault(); e.stopPropagation(); input.value = ''; anavFilter = ''; fill(); }
+      if (e.key === 'Enter') { const first = list.querySelector('.cur-dnav-row'); if (first) first.click(); }
+    });
+    fill();
+    if (focused) input.focus();
+    if (moved) {
+      list.scrollTop = 0;
+      nav.classList.remove('cur-dnav-in');
+      void nav.offsetWidth;
+      nav.classList.add('cur-dnav-in');
+    } else list.scrollTop = keepScroll;
+  };
+  const initAssetNav = () => {
+    let t = 0;
+    let watched = null;
+    setInterval(() => {
+      const host = anavHost();
+      if (!host) return;
+      if (host !== watched) {
+        watched = host;
+        new MutationObserver((muts) => {
+          if (muts.every((m) => m.target.closest && m.target.closest('.cur-anav'))) return;
+          clearTimeout(t);
+          t = setTimeout(() => renderAssetNav(false), 250);
+        }).observe(host, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'expanded'] });
+      }
+      if (!host.querySelector(':scope > .cur-anav')) renderAssetNav();
+    }, 1000);
+  };
+
   // ----- Revision history (DS RevisionHistory) -----
   // GEE's Revision history dialog is replaced: a file's commits come from /repo/file/history and
   // each version's text from /repo/file/load (base = the commit); the diff (this version → latest)
@@ -9279,12 +9591,13 @@
         while (e < ops.length && ops[e][0] === 'eq') e++;
         const run = ops.slice(k, e);
         const headKeep = k === 0 ? 0 : 3, tailKeep = e === ops.length ? 0 : 3;
-        if (showAll || run.length <= headKeep + tailKeep + 2) run.forEach((o) => frag.append(row(o)));
+        if (showAll || run.length - headKeep - tailKeep <= 6) run.forEach((o) => frag.append(row(o)));
         else {
           run.slice(0, headKeep).forEach((o) => frag.append(row(o)));
           const hidden = run.slice(headKeep, run.length - tailKeep);
           const fold = histEl('button', 'cur-hist-fold', `⋯ ${hidden.length} unchanged lines`);
           fold.type = 'button';
+          fold.setAttribute('aria-label', `Show ${hidden.length} unchanged lines`);
           fold.addEventListener('click', () => { const f2 = document.createDocumentFragment(); hidden.forEach((o) => f2.append(row(o))); fold.replaceWith(f2); });
           frag.append(fold);
           run.slice(run.length - tailKeep).forEach((o) => frag.append(row(o)));
@@ -9469,7 +9782,7 @@
     // the navigator takes the Docs panel once GEE's list is filled (and again if GEE rebuilds it)
     setInterval(() => {
       const host = docNavHost();
-      if (host && !host.querySelector(':scope > .cur-dnav')) { docTree = null; renderDocNav(); }
+      if (host && (!host.querySelector(':scope > .cur-dnav') || host.querySelector(':scope > .cur-dnav > .cur-dnav-skel'))) { docTree = null; renderDocNav(); }
     }, 1000);
     document.addEventListener('keydown', (e) => {
       // ⌘W / Ctrl+W are the browser's; Escape on a doc tab goes back to the script
@@ -9933,7 +10246,6 @@
     if (b) b.click();
   };
   // every open folder closes, deepest first (GEE toggles a folder with a click on its header)
-  const collapseTree = (root) => [...root.querySelectorAll('.zippy.expanded > .header')].reverse().forEach((h) => h.click());
   // Assets' +: GEE's NEW menu as an Orbit menu (its disabled rows are section headers)
   const openAssetMenu = (anchor) => {
     if (menuEl) { const was = anchor.getAttribute('aria-expanded') === 'true'; closeMenu(); if (was) return; }
@@ -9979,7 +10291,6 @@
       project.classList.add('cur-add-project');
       assets.prepend(sideHead('Assets', [add, project,
         sideButton('rotate-cw', 'Refresh', () => pressRefresh(assets)),
-        sideButton('copy-minus', 'Collapse folders', () => collapseTree(assets)),
       ]));
     }
     // "Add a project" only when GEE offers it
