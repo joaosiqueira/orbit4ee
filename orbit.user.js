@@ -1116,6 +1116,11 @@
   .cur-dnav-ic.cur-anav-image { color: var(--cur-syn-constant); }
   .cur-dnav-ic.cur-anav-table { color: var(--cur-syn-function); }
   .cur-anav .cur-dnav-row:not(.is-group) code { flex: 1; }
+  /* script and asset names and paths are interface text (DS ScriptsNavigator, AssetsNavigator): the UI font,
+     not the code font Docs uses for API names */
+  :is(.cur-snav, .cur-anav) .cur-dnav-name b { font-family: var(--cur-font-ui); letter-spacing: -.01em; }
+  :is(.cur-snav, .cur-anav) .cur-dnav-row code { font: 400 13px/28px var(--cur-font-ui); }
+  :is(.cur-snav, .cur-anav) .cur-dnav-hit small { font-family: var(--cur-font-ui); }
   #cur-doc .cur-doc-kind { flex: none; display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px;
     background: var(--cur-bg-hover); color: var(--cur-fg-muted); font: 500 11px/1 var(--cur-font-ui); }
   #cur-doc .cur-doc-btn { all: unset; box-sizing: border-box; flex: none; width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center;
@@ -9394,17 +9399,7 @@
       const b = dnEl('b');
       if (parts.length > 1) b.append(dnEl('span', '', `${parts.slice(0, -1).join('.')}.`));
       b.append(parts[parts.length - 1]);
-      const ctor = g.members.filter((n) => n.name === g.title);
-      const stat = g.members.filter((n) => n.name !== g.title && n.isStatic);
-      const inst = g.members.filter((n) => n.name !== g.title && !n.isStatic);
-      const plural = (k, one, many) => `${k} ${k === 1 ? one : many}`;
-      const meta = [
-        g.groups.length && plural(g.groups.length, 'group', 'groups'),
-        ctor.length && plural(ctor.length, 'constructor', 'constructors'),
-        stat.length && (inst.length || ctor.length ? `${stat.length} static` : plural(stat.length, 'function', 'functions')),
-        inst.length && plural(inst.length, 'method', 'methods'),
-      ].filter(Boolean).join(' · ');
-      name.append(b, dnEl('small', '', meta));
+      name.append(b); // no member count under the name (DS DocsNavigator)
       head.append(tile, name);
       title.append(crumbs, head);
       nav.append(title);
@@ -9765,11 +9760,9 @@
       if (chain.length === 1) { if (pre) b.append(dnEl('span', '', pre)); b.append(short); } else {
         b.append(dnEl('span', '', `${[short, ...snavPath.slice(1, -1)].join('/')}/`), snavPath[snavPath.length - 1]);
       }
-      const items = levelItems(owner);
-      const nf = items.filter((i) => i.classList.contains('tree-folder')).length;
-      const ns = items.filter((i) => i.classList.contains('tree-file')).length;
-      const plural = (k, one, many) => `${k} ${k === 1 ? one : many}`;
-      name.append(b, dnEl('small', '', nf + ns ? [nf && plural(nf, 'folder', 'folders'), ns && plural(ns, 'script', 'scripts')].filter(Boolean).join(' · ') : 'Empty'));
+      // no folder / script count under the name (DS ScriptsNavigator); an empty one says so
+      name.append(b);
+      if (!levelItems(owner).length) name.append(dnEl('small', '', 'Empty'));
       head.append(tile, name);
       title.append(crumbs, head);
       if (snavWritable(repoEl)) {
@@ -10116,12 +10109,9 @@
       const cut = id.lastIndexOf('/');
       if (cut > 0) b.append(dnEl('span', '', id.slice(0, cut + 1)));
       b.append(id.slice(cut + 1));
-      const items = levelItems(owner);
-      const plural = (k, one, many) => `${k} ${k === 1 ? one : many}`;
-      const nf = items.filter((i) => i.classList.contains('tree-folder')).length;
-      const counts = ASSET_KINDS.map(([k, label]) => [items.filter((i) => i.classList.contains(`file-type-${k}`)).length, label]);
-      const meta = [nf && plural(nf, 'folder', 'folders'), ...counts.filter(([n]) => n).map(([n, label]) => `${n} ${n === 1 ? label.toLowerCase().replace(/s$/, '').replace(/image collection$/, 'collection') : label.toLowerCase().replace(/^image collections$/, 'collections')}`)].filter(Boolean).join(' · ');
-      name.append(b, dnEl('small', '', meta || 'Empty'));
+      // no item count under the name (DS AssetsNavigator); an empty one says so
+      name.append(b);
+      if (!levelItems(owner).length) name.append(dnEl('small', '', 'Empty'));
       head.append(tile, name);
       title.append(crumbs, head);
       nav.append(title);
