@@ -94,6 +94,8 @@
     'panel-right-open': `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M15 3v18'/><path d='m10 15-3-3 3-3'/>`,
     'panel-left': `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M9 3v18'/>`,
     'chevron-down': `<path d='m6 9 6 6 6-6'/>`,
+    'cloud-upload': `<path d='M12 13v8'/><path d='M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2'/><path d='m8 17 4-4 4 4'/>`,
+    file: `<path d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/><path d='M14 2v4a2 2 0 0 0 2 2h4'/>`,
     check: `<path d='M20 6 9 17l-5-5'/>`,
     'land-plot': `<path d='m12 8 6-3-6-3v10'/><path d='m8 11.99-5.5 3.14a1 1 0 0 0 0 1.74l8.5 4.86a2 2 0 0 0 2 0l8.5-4.86a1 1 0 0 0 0-1.74L16 12'/><path d='m6.49 12.85 11.02 6.3'/><path d='M17.51 12.85 6.5 19.15'/>`,
     'navigation-2': `<path d='M12 2 19 21 12 17 5 21 12 2' fill='black' stroke='none'/>`,
@@ -3833,19 +3835,150 @@
   :host(ee-button[cur-btn="outline"]) paper-button { background: transparent !important; color: var(--cur-fg) !important; border: 1px solid var(--cur-field-border) !important; height: 36px !important; }
   :host(ee-button[cur-btn="outline"]) paper-button:hover { background: var(--cur-bg-hover) !important; border-color: var(--cur-field-border-hover) !important; filter: none; }
 
+  /* ---------- Upload (body > ee-upload-dialog > ee-dialog[cur-upload]; DS UploadDialog) ----------
+     syncUploadDialog marks the parts: a head (upload tile, "Upload image"), overline sections, the file
+     picker as a dropzone, the asset ID as one field locked to the Assets workspace, the properties as a
+     table, Advanced options as a disclosure, Learn more in the footer. */
+  :host(ee-dialog[cur-upload]) paper-dialog { width: min(560px, calc(100vw - 64px)) !important; max-width: none !important; }
+  :host(ee-dialog[cur-upload]) .cur-up-x { all: unset; flex: none; width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center; color: var(--cur-fg-muted); cursor: pointer; }
+  :host(ee-dialog[cur-upload]) .cur-up-x::before { content: ''; width: 16px; height: 16px; background: currentColor; ${maskCss('x', '16px')} }
+  :host(ee-dialog[cur-upload]) .cur-up-x:hover { background: var(--cur-bg-hover); color: var(--cur-fg-strong); }
+  :host(ee-dialog[cur-upload]) .cur-up-x:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: -2px; }
+  :host(ee-upload-dialog) ee-dialog > :not([slot]) { margin-left: 16px !important; margin-right: 16px !important; }
+  :host(ee-upload-dialog) #drag-and-drop-field { margin-top: 16px !important; padding: 0 !important; border: 0 !important; background: none !important; }
+  :host(ee-upload-dialog) h3 { margin: 20px 0 8px; padding: 0; font: 600 11px/16px var(--cur-font-ui) !important; letter-spacing: .06em; text-transform: uppercase; color: var(--cur-fg-muted) !important; }
+  :host(ee-upload-dialog) #drag-and-drop-field > h3 { margin: 0 0 8px !important; }
+  /* Advanced options: a disclosure row with a summary on the right */
+  :host(ee-upload-dialog) h3[data-cur="adv"] { display: flex; align-items: center; gap: 6px; height: 28px; margin-top: 16px; margin-bottom: 0; padding: 0 4px 0 2px; border-radius: 6px; cursor: pointer; user-select: none; }
+  :host(ee-upload-dialog) h3[data-cur="adv"]::before { content: ''; flex: none; width: 14px; height: 14px; background: currentColor; ${maskCss('chevron', '14px')} transition: transform .15s; }
+  :host(ee-upload-dialog) h3[data-cur="adv"][aria-expanded="true"]::before { transform: rotate(90deg); }
+  :host(ee-upload-dialog) h3[data-cur="adv"]:hover { background: var(--cur-bg-hover); color: var(--cur-fg) !important; }
+  :host(ee-upload-dialog) h3[data-cur="adv"]:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 0; }
+  :host(ee-upload-dialog) h3[data-cur="adv"] .cur-up-sum { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font: 400 12px/16px var(--cur-font-ui); letter-spacing: 0; text-transform: none; color: var(--cur-fg-muted); font-variant-numeric: tabular-nums; }
+  :host(ee-upload-dialog) h3[data-cur="adv"][aria-expanded="true"] .cur-up-sum { visibility: hidden; }
+  :host(ee-upload-dialog) h3[data-cur="adv"][aria-expanded="false"] + * { display: none; }
+  :host(ee-upload-dialog) h3[data-cur="adv"][aria-expanded="false"] { margin-bottom: 16px; }
+  :host(ee-upload-dialog) h3[data-cur="adv"][aria-expanded="true"] + * { margin-top: 8px !important; margin-bottom: 16px !important; }
+  /* the asset ID: one 36px field (the project select + the path), or the workspace + the name */
+  :host(ee-upload-dialog) .row[cur-up-id] { display: flex; align-items: stretch; height: 36px; box-sizing: border-box; overflow: clip; padding: 0 !important;
+    border: 1px solid var(--cur-field-border); border-radius: 6px; background: var(--cur-field-bg); }
+  :host(ee-upload-dialog) .row[cur-up-id]:hover { border-color: var(--cur-field-border-hover); }
+  :host(ee-upload-dialog) .row[cur-up-id]:focus-within { border-color: var(--cur-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cur-accent) 18%, transparent); }
+  :host(ee-upload-dialog) .row[cur-up-id] > ee-dropdown-menu { flex: 0 1 auto; min-width: 0; max-width: calc(100% - 150px); margin: 0 !important; display: flex; align-items: center;
+    background: var(--cur-ov-04); border-right: 1px solid var(--cur-field-border); }
+  :host(ee-upload-dialog) .row[cur-up-id] > ee-input { flex: 1 1 auto; min-width: 0; width: auto !important; margin: 0 !important; display: flex; align-items: center; }
+  :host(ee-upload-dialog) .row[cur-up-id][cur-ws] > ee-dropdown-menu { display: none; }
+  :host(ee-upload-dialog) .cur-ws-path { flex: 0 1 auto; min-width: 0; max-width: calc(100% - 150px); display: flex; align-items: center; gap: 8px; margin: 0; padding: 0 0 0 10px;
+    box-sizing: border-box; font: 400 13px/34px var(--cur-font-ui); color: var(--cur-fg-muted); }
+  :host(ee-upload-dialog) .cur-ws-path::before { content: ''; flex: none; width: 14px; height: 14px; background: var(--cur-accent); ${maskCss('folder-check', '14px')} }
+  :host(ee-upload-dialog) .cur-ws-path > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  :host(ee-upload-dialog) .cur-ws-hint { margin-top: 8px !important; font: 400 12px/16px var(--cur-font-ui); color: var(--cur-fg-muted); }
+  :host(ee-upload-dialog) .cur-ws-change { all: unset; font-weight: 500; color: var(--cur-accent); cursor: pointer; }
+  :host(ee-upload-dialog) .cur-ws-change:hover { text-decoration: underline; }
+  :host(ee-upload-dialog) .cur-ws-change:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 2px; border-radius: 2px; }
+  :host(ee-upload-dialog) .cur-up-full { margin-top: 4px !important; font: 400 12px/16px var(--cur-font-ui); color: var(--cur-fg-muted); word-break: break-all; }
+  :host(ee-upload-dialog) .cur-up-full:empty { display: none; }
+  /* footer: Learn more on the left, Upload with its icon */
+  :host(ee-upload-dialog) .cur-up-learn { margin: 0 auto 0 0 !important; padding: 0 !important; font: 400 12px/16px var(--cur-font-ui); color: var(--cur-fg-muted); }
+  :host(ee-upload-dialog) .cur-up-learn a { color: var(--cur-accent) !important; text-decoration: none; }
+  :host(ee-upload-dialog) .cur-up-learn a:hover { text-decoration: underline; }
+  :host(ee-button[cur-up-ok]) paper-button { display: inline-flex !important; align-items: center; gap: 6px; text-transform: capitalize !important; }
+  :host(ee-button[cur-up-ok][cur-up-wait]) { opacity: .45; pointer-events: none; }
+  :host(ee-button[cur-up-ok]) paper-button::before { content: ''; flex: none; width: 14px; height: 14px; background: currentColor; ${maskCss('upload', '14px')} }
+  /* source files: GEE's picker under a dropzone (its label covers the zone, so a click browses) */
+  :host(file-list[cur-up]) .file-button-wrapper { position: relative; display: block !important; margin: 0 !important; padding: 0 !important; }
+  :host(file-list[cur-up]) .file-explanation { display: none !important; }
+  :host(file-list[cur-up]) label.file-type-input { position: absolute !important; inset: 0; z-index: 1; display: block !important; margin: 0 !important; opacity: 0; overflow: hidden; cursor: pointer; }
+  :host(file-list[cur-up]) .cur-up-drop { display: grid; justify-items: center; gap: 4px; padding: 18px 16px; box-sizing: border-box; text-align: center;
+    border: 1px dashed var(--cur-field-border); border-radius: 8px; background: var(--cur-field-bg); transition: border-color .12s, background-color .12s; }
+  :host(file-list[cur-up]) .file-button-wrapper:hover .cur-up-drop { border-color: var(--cur-field-border-hover); }
+  :host(file-list[cur-up]) .file-button-wrapper:focus-within .cur-up-drop { border-color: var(--cur-accent); }
+  :host(file-list[cur-up][cur-drag]) .cur-up-drop { border-style: solid; border-color: var(--cur-accent); background: var(--cur-accent-soft); }
+  :host(file-list[cur-up][cur-has]) .cur-up-drop { grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 8px; padding: 10px 16px; }
+  :host(file-list[cur-up][cur-has]) .cur-up-drop-ext { grid-column: 1 / -1; }
+  :host(file-list[cur-up]) .cur-up-drop-ic { width: 20px; height: 20px; background: var(--cur-fg-muted); ${maskCss('cloud-upload', '20px')} }
+  :host(file-list[cur-up][cur-drag]) .cur-up-drop-ic { background: var(--cur-accent); }
+  :host(file-list[cur-up]) .cur-up-drop-t { font: 400 13px/18px var(--cur-font-ui); color: var(--cur-fg); }
+  :host(file-list[cur-up]) .cur-up-drop-t b { font-weight: 500; color: var(--cur-accent); }
+  :host(file-list[cur-up]) .cur-up-drop-ext { font: 400 12px/16px var(--cur-font-ui); color: var(--cur-fg-muted); }
+  :host(file-list[cur-up]) .file-list { margin: 0 !important; padding: 0 !important; }
+  :host(file-list[cur-up][cur-has]) .file-list { margin-top: 8px !important; border: 1px solid var(--cur-border); border-radius: 8px; overflow: hidden; }
+  :host(file-list[cur-up]) .file-table-container, :host(file-list[cur-up]) paper-listbox { margin: 0 !important; padding: 0 !important; background: none !important; max-height: 180px; overflow: auto; }
+  :host(file-list[cur-up]) paper-item { display: flex !important; align-items: center; gap: 8px; min-height: 32px !important; height: 32px; padding: 0 4px 0 10px !important; box-sizing: border-box;
+    border-bottom: 1px solid var(--cur-border); background: none !important; font: 400 13px/18px var(--cur-font-ui) !important; color: var(--cur-fg) !important; }
+  :host(file-list[cur-up]) paper-item:last-child { border-bottom: 0; }
+  :host(file-list[cur-up]) paper-item::before { content: ''; flex: none; position: static !important; width: 14px; height: 14px; background: var(--cur-fg-muted) !important; opacity: 1 !important; ${maskCss('file', '14px')} }
+  :host(file-list[cur-up]) paper-item:hover { background: var(--cur-bg-hover) !important; }
+  :host(file-list[cur-up]) .file-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  :host(:is(file-list, ee-property-list)[cur-up]) iron-icon.remove { flex: none; width: 14px !important; height: 14px !important; padding: 5px; margin: 0 !important; border-radius: 4px; cursor: pointer;
+    color: var(--cur-fg-muted) !important; --iron-icon-width: 14px; --iron-icon-height: 14px; }
+  :host(:is(file-list, ee-property-list)[cur-up]) iron-icon.remove:hover { background: var(--cur-bg-hover); color: var(--cur-error) !important; }
+  /* properties: a table (PROPERTY / VALUE), borderless cells, ghost buttons under it */
+  :host(ee-property-list[cur-up]) > p, :host(ee-property-list[cur-up]) p { margin: 0 0 8px !important; font: 400 12px/16px var(--cur-font-ui) !important; color: var(--cur-fg-muted) !important; }
+  :host(ee-property-list[cur-up]) .header-container { display: flex; align-items: center; height: 28px; margin: 0 !important; padding: 0 28px 0 0; border-bottom: 1px solid var(--cur-border); }
+  :host(ee-property-list[cur-up]:not([cur-rows])) .header-container { display: none !important; }
+  :host(ee-property-list[cur-up]) .header-container h4 { flex: 1 1 0; margin: 0 !important; padding: 0 10px !important; font: 600 11px/16px var(--cur-font-ui) !important; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--cur-fg-muted) !important; }
+  :host(ee-property-list[cur-up]) .property-row { display: flex !important; align-items: center; height: 36px; margin: 0 !important; padding: 0 !important; border-bottom: 1px solid var(--cur-border); }
+  :host(ee-property-list[cur-up]) .property-row > :is(input, ee-date-input) { flex: 1 1 0; min-width: 0; width: auto !important; height: 100%; box-sizing: border-box; margin: 0 !important; padding: 0 10px !important;
+    border: 0 !important; border-radius: 0; outline: none; background: transparent !important; font: 400 13px/18px var(--cur-font-ui) !important; color: var(--cur-fg) !important; caret-color: var(--cur-accent); }
+  :host(ee-property-list[cur-up]) .property-row > ee-date-input { padding: 0 !important; display: flex; align-items: center; }
+  :host(ee-property-list[cur-up]) .property-row > input.property { border-right: 1px solid var(--cur-border) !important; }
+  :host(ee-property-list[cur-up]) .property-row > :is(input, ee-date-input):hover { background: var(--cur-ov-04) !important; }
+  :host(ee-property-list[cur-up]) .property-row > :is(input, ee-date-input):focus-within { background: var(--cur-field-bg) !important; box-shadow: inset 0 0 0 1px var(--cur-accent); }
+  :host(ee-property-list[cur-up]) .property-row > input::placeholder { color: var(--cur-fg-muted); }
+  :host(ee-property-list[cur-up]) .add-button-container { display: flex !important; flex-wrap: wrap; justify-content: flex-start !important; gap: 4px; margin: 8px 0 0 -4px !important; padding: 0 !important; }
+  :host(ee-property-list[cur-up]) .add-button-container paper-button { display: inline-flex !important; align-items: center; gap: 6px; height: 24px; min-width: 0 !important; margin: 0 !important; padding: 0 8px !important;
+    border-radius: 6px; background: transparent !important; box-shadow: none !important; font: 500 12px/16px var(--cur-font-ui) !important; letter-spacing: 0 !important; text-transform: none !important;
+    color: var(--cur-fg-muted) !important; }
+  :host(ee-property-list[cur-up]) .add-button-container paper-button:hover { background: var(--cur-bg-hover) !important; color: var(--cur-fg-strong) !important; }
+  :host(ee-property-list[cur-up]) .add-button-container paper-button::before { content: ''; flex: none; width: 14px; height: 14px; background: currentColor; ${maskCss('plus', '14px')} }
+  :host(ee-property-list[cur-up]) .add-button-container paper-button:is(.start-time, .end-time)::before { ${maskCss('calendar', '14px')} }
+  :host(ee-property-list[cur-up]) .add-button-container paper-button.main { order: 0; }
+  :host(ee-property-list[cur-up]) .add-button-container paper-button.start-time { order: 1; }
+  :host(ee-property-list[cur-up]) .add-button-container paper-button.end-time { order: 2; }
+  :host(ee-property-list[cur-up]) paper-ripple { display: none !important; }
+  :host(ee-date-input[cur-up]) .date-container { display: flex !important; align-items: center; width: 100%; height: 36px; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; }
+  :host(ee-date-input[cur-up]) input.date-input { flex: 1; min-width: 0; height: 100%; box-sizing: border-box; margin: 0 !important; padding: 0 10px !important; border: 0 !important; outline: none;
+    background: transparent !important; font: 400 13px/18px var(--cur-font-ui) !important; color: var(--cur-fg) !important; font-variant-numeric: tabular-nums; caret-color: var(--cur-accent); }
+  :host(ee-date-input[cur-up]) input.date-input::placeholder { color: var(--cur-fg-muted); }
+  /* the native date picker: only its (invisible) indicator, drawn as a calendar mask in the muted colour */
+  :host(ee-date-input[cur-up]) input.date-picker { position: static !important; flex: none; align-self: center !important; width: 16px !important; height: 16px !important; margin: 0 10px 0 0 !important; padding: 0 !important; border: 0 !important;
+    background: var(--cur-fg-muted) !important; color: transparent !important; cursor: pointer; ${maskCss('calendar', '16px')} }
+  :host(ee-date-input[cur-up]) input.date-picker:hover { background: var(--cur-fg-strong) !important; }
+  :host(ee-date-input[cur-up]) input.date-picker::-webkit-calendar-picker-indicator { opacity: 0; width: 100%; height: 100%; margin: 0; padding: 0; cursor: pointer; }
+  :host(ee-date-input[cur-up]) input.date-picker::-webkit-datetime-edit { display: none; }
+  /* advanced options: a two-column grid of labelled 36px fields, help icons after the labels */
+  :host(:is(image-advanced-options, table-advanced-options, csv-advanced-options)[cur-up]) { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+  :host([cur-up]) .option-container { display: grid !important; grid-template-columns: auto 1fr; align-items: center; gap: 6px; margin: 0 !important; padding: 0 !important; min-width: 0; }
+  :host([cur-up]) .option-container > .cur-up-label { grid-column: 1; grid-row: 1; font: 500 12px/16px var(--cur-font-ui); color: var(--cur-fg-muted); }
+  :host([cur-up]) .option-container > ee-icon { grid-column: 2; grid-row: 1; justify-self: start; margin: 0 !important; --cur-iron-size: 14px; color: var(--cur-fg-muted); }
+  :host([cur-up]) .option-container > :is(paper-input, ee-dropdown-menu) { grid-column: 1 / -1; grid-row: 2; width: auto !important; height: 36px; box-sizing: border-box; margin: 0 !important; padding: 0 !important;
+    display: flex; align-items: center; background: var(--cur-field-bg); border: 1px solid var(--cur-field-border); border-radius: 6px; }
+  :host([cur-up]) .option-container > :is(paper-input, ee-dropdown-menu):hover { border-color: var(--cur-field-border-hover); }
+  :host([cur-up]) .option-container > :is(paper-input, ee-dropdown-menu):focus-within { border-color: var(--cur-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cur-accent) 18%, transparent); }
+  :host([cur-up]) .option-container > iron-icon.charset-search { display: none !important; }
+  :host(paper-dropdown-menu-light[cur-up-sel]) #input { font-family: var(--cur-font-ui) !important; }
+  :host(ee-dropdown-menu[cur-field]) paper-dropdown-menu-light[cur-up-sel] ~ * paper-item, :host(ee-dropdown-menu[cur-field]:has(paper-dropdown-menu-light[cur-up-sel])) paper-item { font-family: var(--cur-font-ui) !important; }
+  :host([cur-up]) .option-container > paper-checkbox { grid-column: 1; grid-row: 1; margin: 0 !important; font: 400 13px/18px var(--cur-font-ui); --paper-checkbox-size: 16px; --paper-checkbox-label-color: var(--cur-fg);
+    --paper-checkbox-unchecked-color: var(--cur-field-border-hover); --paper-checkbox-checked-color: var(--cur-accent-strong); --paper-checkbox-checkmark-color: #fff;
+    --paper-checkbox-unchecked-ink-color: transparent; --paper-checkbox-checked-ink-color: transparent; --paper-checkbox-label-spacing: 8px; }
+  :host([cur-up]) .option-container:has(> paper-checkbox) { align-self: end; height: 36px; }
+
   /* ---------- Asset details (asset-dialog > ee-dialog[cur-asset]; DS AssetDetails, board 6.8) ----------
      syncAssetDialog marks the dialog, puts a head (kind tile, name, kind pill) in place of the title text and
      gives the header buttons icons. Left: thumbnail card, asset ID field, details list; right: text tabs. */
   :host(ee-dialog[cur-asset]) paper-dialog { width: min(1040px, calc(100vw - 64px)) !important; max-width: none !important; }
-  :host(ee-dialog:is([cur-asset], [cur-share])) .paper-dialog-title { gap: 8px; padding: 0 12px 0 16px !important; }
-  :host(ee-dialog:is([cur-asset], [cur-share])) .paper-dialog-title h2 { display: none; }
-  :host(ee-dialog:is([cur-asset], [cur-share])) .cur-ad-head { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
-  :host(ee-dialog:is([cur-asset], [cur-share])) .cur-ad-tile { flex: none; width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center;
+  :host(ee-dialog:is([cur-asset], [cur-share], [cur-upload])) .paper-dialog-title { gap: 8px; padding: 0 12px 0 16px !important; }
+  :host(ee-dialog:is([cur-asset], [cur-share], [cur-upload])) .paper-dialog-title h2 { display: none; }
+  :host(ee-dialog:is([cur-asset], [cur-share], [cur-upload])) .cur-ad-head { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
+  :host(ee-dialog:is([cur-asset], [cur-share], [cur-upload])) .cur-ad-tile { flex: none; width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center;
     background: color-mix(in srgb, var(--k, var(--cur-accent)) 16%, transparent); }
-  :host(ee-dialog:is([cur-asset], [cur-share])) .cur-ad-tile::before { content: ''; width: 16px; height: 16px; background: var(--k, var(--cur-accent));
+  :host(ee-dialog:is([cur-asset], [cur-share], [cur-upload])) .cur-ad-tile::before { content: ''; width: 16px; height: 16px; background: var(--k, var(--cur-accent));
     -webkit-mask: var(--i) center / 16px 16px no-repeat; mask: var(--i) center / 16px 16px no-repeat; }
-  :host(ee-dialog:is([cur-asset], [cur-share])) .cur-ad-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 14px/20px var(--cur-font-ui); color: var(--cur-fg-strong); }
-  :host(ee-dialog:is([cur-asset], [cur-share])) .cur-ad-kind { flex: none; padding: 0 6px; border-radius: 4px; background: var(--cur-ov-08); font: 500 11px/18px var(--cur-font-ui); color: var(--cur-fg-muted); }
+  :host(ee-dialog:is([cur-asset], [cur-share], [cur-upload])) .cur-ad-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 14px/20px var(--cur-font-ui); color: var(--cur-fg-strong); }
+  :host(ee-dialog:is([cur-asset], [cur-share], [cur-upload])) .cur-ad-kind { flex: none; padding: 0 6px; border-radius: 4px; background: var(--cur-ov-08); font: 500 11px/18px var(--cur-font-ui); color: var(--cur-fg-muted); }
   :host(asset-dialog) .title-actions { display: flex; align-items: center; gap: 4px; margin: 0 !important; }
   :host(asset-dialog) .title-actions ee-button { margin: 0 !important; padding: 0 !important; }
   :host(ee-button[cur-ic]) paper-button::before { -webkit-mask-image: var(--cur-ic-mask) !important; mask-image: var(--cur-ic-mask) !important; }
@@ -4116,6 +4249,8 @@
     font: 400 12px var(--cur-font-code) !important; color: var(--cur-syn-function, var(--cur-accent)) !important;
     background: var(--cur-bg-hover); padding: 1px 5px; border-radius: 4px;
   }
+  /* each entry is separated by Orbit's border-bottom on ee-console-log: GEE's own <hr> would draw a second line */
+  :host(ee-console-log) hr { display: none !important; }
   :host(ee-console-log) .explorer, :host(ee-console-log) .explorer .header, :host(ee-console-log) .explorer .trivial,
   :host(ee-console-log) .explorer .label, :host(ee-console-log) .explorer .value, :host(ee-console-log) .explorer .message {
     font-family: var(--cur-font-code) !important; font-size: 12px !important; line-height: 1.6 !important; font-weight: 400 !important;
@@ -10357,6 +10492,247 @@
     if (m[2]) { const p = document.createElement('span'); p.className = 'cur-sh-path'; p.textContent = m[2]; p.title = m[2]; head.append(p); }
   };
 
+  // Upload (body > ee-upload-dialog > ee-dialog[cur-upload]; DS UploadDialog). GEE's sections stay and are
+  // marked: a head (upload tile, "Upload image"), overline section labels, the file picker as a dropzone,
+  // the asset ID locked to the Assets navigator's workspace (like the Save dialog), the properties as a
+  // table, Advanced options behind a disclosure, "Learn more" in the footer. Run by syncEmptyStates.
+  const upMark = (el, ...attrs) => { if (el) attrs.forEach((a) => { if (!el.hasAttribute(a)) el.setAttribute(a, ''); }); };
+  const upField = (el, plain) => {
+    if (!el) return;
+    upMark(el, 'cur-field');
+    if (plain) upMark(el, 'cur-plain');
+    const in1 = el.tagName === 'PAPER-INPUT' ? el : el.shadowRoot && el.shadowRoot.querySelector('paper-input, paper-dropdown-menu-light');
+    if (!in1) return;
+    upMark(in1, 'cur-field');
+    if (plain) upMark(in1, 'cur-plain');
+    const c = in1.shadowRoot && in1.shadowRoot.querySelector('paper-input-container');
+    if (c) upMark(c, 'cur-field');
+  };
+  // the workspace: the Assets navigator's project / folder screen, as [root item of GEE's select, folders]
+  const uploadWorkspace = (items) => {
+    const host = anavHost();
+    if (!host || !anavPath.length) return null;
+    const full = `${assetId(host, anavPath)}/`;
+    const at = items.findIndex((it) => full.startsWith(String(it)));
+    if (at < 0) return null;
+    const rest = full.slice(String(items[at]).length);
+    return { at, prefix: rest, label: `${anavPath.join(' / ')} /`, full };
+  };
+  const lockUpload = (d, sr) => {
+    const dd = sr.querySelector('#root-id-select');
+    const tr = sr.querySelector('#asset-id-trailer');
+    const row = dd && dd.parentElement;
+    if (!dd || !tr || !row || row.querySelector('.cur-ws-path')) return;
+    const ws = uploadWorkspace(dd.items || []);
+    if (!ws) return;
+    dd.selectedIndex = ws.at;
+    tr.value = String(tr.value || '').replace(/^.*\//, '');
+    row.setAttribute('cur-ws', '');
+    const path = document.createElement('span');
+    path.className = 'cur-ws-path';
+    const tx = document.createElement('span');
+    tx.textContent = ws.label;
+    path.append(tx);
+    path.title = ws.full;
+    tr.before(path);
+    const hint = document.createElement('div');
+    hint.className = 'cur-ws-hint';
+    hint.append('Saved in your workspace. ');
+    const change = document.createElement('button');
+    change.type = 'button';
+    change.className = 'cur-ws-change';
+    change.textContent = 'Change location';
+    hint.append(change);
+    row.after(hint);
+    const locked = () => row.hasAttribute('cur-ws');
+    const compose = () => { if (locked() && ws.prefix && !String(tr.value).startsWith(ws.prefix)) tr.value = ws.prefix + String(tr.value).replace(/^\/+/, ''); };
+    const isOk = (e) => e.composedPath().some((el) => el.classList && el.classList.contains('ok-button'));
+    for (const type of ['pointerdown', 'mousedown', 'click']) sr.addEventListener(type, (e) => { if (isOk(e)) compose(); }, true);
+    sr.addEventListener('keydown', (e) => { if (e.key === 'Enter') compose(); }, true);
+    const back = document.createElement('div');
+    back.className = 'cur-ws-hint';
+    back.append('Saving outside your workspace. ');
+    const use = document.createElement('button');
+    use.type = 'button';
+    use.className = 'cur-ws-change';
+    use.textContent = 'Use workspace';
+    back.append(use);
+    change.addEventListener('click', () => {
+      row.removeAttribute('cur-ws');
+      tr.value = ws.prefix + String(tr.value);
+      path.remove();
+      hint.replaceWith(back);
+      try { tr.focus(); } catch (_) { /* ignore */ }
+    });
+    use.addEventListener('click', () => {
+      dd.selectedIndex = ws.at;
+      tr.value = String(tr.value || '').replace(/^.*\//, '');
+      row.setAttribute('cur-ws', '');
+      tr.before(path);
+      back.replaceWith(hint);
+    });
+  };
+  const UPLOAD_KINDS = { image: ['Upload image', 'image'], shapefile: ['Upload shapefile', 'table'], csv: ['Upload CSV', 'table'] };
+  const syncUploadDialog = (d) => {
+    const sr = d.shadowRoot;
+    const ed = sr && sr.querySelector('ee-dialog');
+    const esr = ed && ed.shadowRoot;
+    const pd = esr && esr.querySelector('paper-dialog');
+    if (!pd) return;
+    if (!pd.opened) { d.__orbitOpen = false; return; }
+    upMark(ed, 'cur-upload');
+    // head: tile + name, an × that cancels
+    const bar = esr.querySelector('.paper-dialog-title');
+    const h2 = bar && bar.querySelector('h2');
+    if (h2) {
+      const text = h2.textContent.trim();
+      let head = bar.querySelector(':scope > .cur-ad-head');
+      if (!head || head.dataset.src !== text) {
+        const kind = (/upload a new (\w+)/i.exec(text) || [])[1] || '';
+        const [label, icon] = UPLOAD_KINDS[kind.toLowerCase()] || [text, 'upload'];
+        if (!head) { head = document.createElement('div'); head.className = 'cur-ad-head'; h2.before(head); }
+        head.dataset.src = text;
+        head.textContent = '';
+        const tile = document.createElement('span');
+        tile.className = 'cur-ad-tile';
+        tile.style.setProperty('--i', 'var(--cur-icon-upload)');
+        const name = document.createElement('span');
+        name.className = 'cur-ad-name';
+        name.textContent = label;
+        head.append(tile, name);
+        head.dataset.kind = icon;
+      }
+      if (!bar.querySelector(':scope > .cur-up-x')) {
+        const x = document.createElement('button');
+        x.type = 'button';
+        x.className = 'cur-up-x';
+        x.title = 'Close';
+        x.setAttribute('aria-label', 'Close');
+        x.addEventListener('click', () => { const c = esr.querySelector('ee-button.cancel-button'); if (c) c.click(); });
+        bar.append(x);
+      }
+    }
+    // the footer: Learn more on the left (GEE's additional-buttons slot), Upload with an icon
+    const lm = sr.querySelector('.learn-more');
+    const lmRow = lm && lm.parentElement;
+    if (lmRow && lmRow.getAttribute('slot') !== 'additional-buttons') { lmRow.setAttribute('slot', 'additional-buttons'); lmRow.classList.add('cur-up-learn'); }
+    const ok = esr.querySelector('ee-button.ok-button');
+    upMark(ok, 'cur-up-ok');
+    // sections
+    const fl = sr.querySelector('file-list');
+    upMark(fl, 'cur-up');
+    const flr = fl && fl.shadowRoot;
+    if (flr && !flr.querySelector('.cur-up-drop')) {
+      const expl = flr.querySelector('.file-explanation');
+      const ext = expl ? (/Allowed extensions:\s*(.*)$/i.exec(expl.textContent.replace(/\s+/g, ' ').trim()) || [])[1] || '' : '';
+      const drop = document.createElement('div');
+      drop.className = 'cur-up-drop';
+      const ic = document.createElement('span');
+      ic.className = 'cur-up-drop-ic';
+      const t1 = document.createElement('div');
+      t1.className = 'cur-up-drop-t';
+      t1.append('Drop files here or ');
+      const b = document.createElement('b');
+      b.textContent = 'browse';
+      t1.append(b);
+      drop.append(ic, t1);
+      if (ext) { const t2 = document.createElement('div'); t2.className = 'cur-up-drop-ext'; t2.textContent = ext.replace(/\.$/, '').replace(/\s+or\s+/g, ', ').split(/,\s*/).map((x) => (x.startsWith('.') ? x : `.${x}`)).join(', '); drop.append(t2); }
+      const wrap = flr.querySelector('.file-button-wrapper');
+      if (wrap) wrap.prepend(drop);
+    }
+    const dnd = sr.querySelector('#drag-and-drop-field');
+    if (dnd && !dnd.__orbitDrag) {
+      dnd.__orbitDrag = true;
+      let n = 0;
+      const set = (on) => { if (fl) fl.toggleAttribute('cur-drag', on); };
+      dnd.addEventListener('dragenter', () => { n++; set(true); });
+      dnd.addEventListener('dragleave', () => { n = Math.max(0, n - 1); if (!n) set(false); });
+      dnd.addEventListener('drop', () => { n = 0; set(false); });
+    }
+    const files = flr ? flr.querySelectorAll('.file-list paper-item').length : 0;
+    if (fl) fl.toggleAttribute('cur-has', files > 0);
+    if (ok) ok.toggleAttribute('cur-up-wait', !files);
+    sr.querySelectorAll('h3').forEach((h) => {
+      const k = h.textContent.trim().toLowerCase();
+      if (!h.dataset.cur) h.dataset.cur = k.startsWith('source') ? 'source' : k.startsWith('asset') ? 'id' : k.startsWith('prop') ? 'props' : k.startsWith('adv') ? 'adv' : '';
+    });
+    const row = sr.querySelector('#root-id-select') && sr.querySelector('#root-id-select').parentElement;
+    if (row) upMark(row, 'cur-up-id');
+    upField(sr.querySelector('#root-id-select'), true);
+    upField(sr.querySelector('#asset-id-trailer'), true);
+    const tri = sr.querySelector('#asset-id-trailer');
+    const tpi = tri && tri.shadowRoot && tri.shadowRoot.querySelector('paper-input');
+    const tf = tpi && tpi.shadowRoot && tpi.shadowRoot.querySelector('input');
+    if (tf && tf.placeholder !== 'Asset name') tf.placeholder = 'Asset name';
+    if (tpi && row) tpi.toggleAttribute('cur-tight', row.hasAttribute('cur-ws'));
+    if (!d.__orbitOpen) { d.__orbitOpen = true; lockUpload(d, sr); }
+    // the full asset ID under the field
+    const dd = sr.querySelector('#root-id-select');
+    if (row && dd && tri) {
+      let full = sr.querySelector('.cur-up-full');
+      if (!full) { full = document.createElement('div'); full.className = 'cur-up-full'; row.after(full); }
+      const hint = sr.querySelector('.cur-ws-hint');
+      if (hint && hint.previousElementSibling !== full) full.after(hint);
+      const locked = row.hasAttribute('cur-ws');
+      const ws = locked ? uploadWorkspace(dd.items || []) : null;
+      const name = String(tri.value || '');
+      const id = `${dd.selectedLabel || (dd.items || [])[dd.selectedIndex] || ''}${ws && !name.startsWith(ws.prefix) ? ws.prefix : ''}${name}`;
+      const txt = name ? id : '';
+      if (full.textContent !== txt) full.textContent = txt;
+    }
+    // properties
+    const pl = sr.querySelector('ee-property-list');
+    upMark(pl, 'cur-up');
+    const plr = pl && pl.shadowRoot;
+    if (plr) {
+      pl.toggleAttribute('cur-rows', !!plr.querySelector('.property-row'));
+      plr.querySelectorAll('.property-row > ee-date-input').forEach((x) => upMark(x, 'cur-up'));
+      plr.querySelectorAll('.property-row > input.property').forEach((x) => { if (!x.placeholder) x.placeholder = 'Name'; });
+      plr.querySelectorAll('.property-row > input.value').forEach((x) => { if (!x.placeholder) x.placeholder = 'Value'; });
+    }
+    // advanced options: a disclosure, closed at first
+    const adv = sr.querySelector('image-advanced-options, table-advanced-options, csv-advanced-options, [id$="advanced-options"]');
+    const advH = [...sr.querySelectorAll('h3')].find((h) => h.dataset.cur === 'adv');
+    if (adv && advH) {
+      upMark(adv, 'cur-up');
+      if (!advH.hasAttribute('role')) {
+        advH.setAttribute('role', 'button');
+        advH.tabIndex = 0;
+        advH.setAttribute('aria-expanded', 'false');
+        const flip = () => advH.setAttribute('aria-expanded', String(advH.getAttribute('aria-expanded') !== 'true'));
+        advH.addEventListener('click', flip);
+        advH.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+        const sum = document.createElement('span');
+        sum.className = 'cur-up-sum';
+        advH.append(sum);
+      }
+      const ar = adv.shadowRoot;
+      if (ar) {
+        const parts = [];
+        ar.querySelectorAll('.option-container').forEach((oc) => {
+          const f = oc.querySelector('paper-input, ee-dropdown-menu, paper-checkbox');
+          if (!f) return;
+          if (f.tagName !== 'PAPER-CHECKBOX') {
+            upField(f, f.tagName !== 'EE-DROPDOWN-MENU');
+            const pdm = f.tagName === 'EE-DROPDOWN-MENU' && f.shadowRoot && f.shadowRoot.querySelector('paper-dropdown-menu-light');
+            upMark(pdm, 'cur-up-sel');
+            if (!oc.querySelector(':scope > .cur-up-label')) {
+              const l = document.createElement('label');
+              l.className = 'cur-up-label';
+              l.textContent = f.label || '';
+              oc.prepend(l);
+            }
+            const v = f.tagName === 'EE-DROPDOWN-MENU' ? f.selectedLabel || (f.items || [])[f.selectedIndex] : f.value;
+            if (v != null && v !== '') parts.push(f.tagName === 'EE-DROPDOWN-MENU' ? `${String(f.label || '').split(' ')[0]}: ${v}` : String(v));
+          } else if (f.checked) parts.push(f.textContent.trim());
+        });
+        const sum = advH.querySelector('.cur-up-sum');
+        const s = parts.join(' · ');
+        if (sum && sum.textContent !== s) sum.textContent = s;
+      }
+    }
+  };
+
   // ----- Revision history (DS RevisionHistory) -----
   // GEE's Revision history dialog is replaced: a file's commits come from /repo/file/history and
   // each version's text from /repo/file/load (base = the commit); the diff (this version → latest)
@@ -11826,6 +12202,7 @@
         }
         // Asset details: a head in place of the title text, icons on the header buttons
         for (const ad of document.querySelectorAll('asset-dialog')) syncAssetDialog(ad);
+        for (const ud of document.querySelectorAll('body > ee-upload-dialog')) syncUploadDialog(ud);
         // script panels on the map: clear of Orbit's map controls (also on map resizes)
         watchMapPanels();
         layoutMapPanels();
