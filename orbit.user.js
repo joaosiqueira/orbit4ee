@@ -973,8 +973,8 @@
   #cur-find:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
 
   /* Opening animation (initIntro, DS OpeningAnimation, board 1.3): the vignette over the page while the Code
-     Editor loads. Earth Engine's own mark in its own colours at the centre, an orbit drawn round it with a
-     satellite going round; Orbit's mark and name below; the not-affiliated note at the bottom.
+     Editor loads. Earth Engine's own mark in its own colours at the centre, an orbit drawn round it by a
+     satellite that then keeps going round, slowly; Orbit's mark and name below; the not-affiliated note at the bottom.
      Orbit menu > Opening animation turns it off */
   #cur-intro {
     position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; cursor: default;
@@ -994,7 +994,7 @@
   #cur-intro .cur-intro-orbit circle { fill: none; stroke: rgba(58, 158, 246, .32); stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: 1;
     transform: rotate(-90deg); transform-origin: 74px 74px; animation: cur-intro-draw 1.4s cubic-bezier(.65, 0, .35, 1) .5s forwards; }
   #cur-intro .cur-intro-sat { position: absolute; left: 50%; top: 32px; width: 148px; height: 148px; margin: -74px 0 0 -74px; opacity: 0;
-    animation: cur-intro-fade .3s ease 1.8s forwards, cur-intro-spin 10s linear 1.8s infinite; }
+    animation: cur-intro-fade .15s ease .5s forwards, cur-intro-spin 1.4s cubic-bezier(.65, 0, .35, 1) .5s, cur-intro-spin 10s linear 1.9s infinite; }
   #cur-intro .cur-intro-sat::after { content: ''; position: absolute; left: 50%; top: -3.5px; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%;
     background: #3a9ef6; box-shadow: 0 0 8px rgba(58, 158, 246, .85); }
 
@@ -3574,7 +3574,7 @@
   const initIntro = () => {
     if (!introOn() || window.top !== window || document.readyState !== 'loading') return;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const INTRO_MIN = still ? 1200 : 3600;
+    const INTRO_MIN = still ? 1200 : 3500;
     const INTRO_MAX = 15000;
     const el = document.createElement('div');
     el.id = 'cur-intro';
