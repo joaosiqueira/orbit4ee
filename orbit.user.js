@@ -57,6 +57,10 @@
   // ---------------------------------------------------------------------------
   const svgIcon = (body) => `url("data:image/svg+xml;utf8,${encodeURIComponent(
     `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'>${body}</svg>`)}")`;
+  // the map divider's grip (ui.SplitPanel wipe): a 6×40 rounded pill with ‹ › 5px either side, one mask
+  const WIPE_GRIP = `url("data:image/svg+xml;utf8,${encodeURIComponent(
+    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 48'><rect x='17' y='4' width='6' height='40' rx='3' fill='black'/>`
+    + `<path d='M12 18l-6 6 6 6M28 18l6 6-6 6' fill='none' stroke='black' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'/></svg>`)}")`;
   const ICONS = {
     chevron: `<path d='m9 18 6-6-6-6'/>`,
     'file-code': `<path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/><path d='M14 2v6h6'/><path d='m10 13-2 2 2 2'/><path d='m14 17 2-2-2-2'/>`,
@@ -74,6 +78,9 @@
     'panel-top': `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M3 9h18'/>`,
     'panel-right': `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M15 3v18'/>`,
     'chevron-left': `<path d='m15 18-6-6 6-6'/>`,
+    'chevrons-left-right': `<path d='m9 7-5 5 5 5'/><path d='m15 7 5 5-5 5'/>`,
+    'chevron-up': `<path d='m18 15-6-6-6 6'/>`,
+    calendar: `<path d='M8 2v4'/><path d='M16 2v4'/><rect width='18' height='18' x='3' y='4' rx='2'/><path d='M3 10h18'/>`,
     'copy-plus': `<line x1='15' x2='15' y1='12' y2='18'/><line x1='12' x2='18' y1='15' y2='15'/><rect width='14' height='14' x='8' y='8' rx='2' ry='2'/><path d='M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'/>`,
     folder: `<path d='M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z'/>`,
     package: `<path d='M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z'/><path d='M12 22V12'/><path d='m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7'/><path d='m7.5 4.27 9 5.15'/>`,
@@ -2031,6 +2038,50 @@
   .jfk-slideToggle-on { background: var(--cur-accent-strong) !important; color: #fff !important; }
   .jfk-slideToggle-thumb { background: var(--cur-fg) !important; border-color: transparent !important; }
 
+  /* calendar (DS Calendar): Orbit's popover for date fields in ui.* widgets (openCalendar) */
+  .cur-cal {
+    position: fixed; z-index: 1000200; width: 264px; padding: 8px; box-sizing: border-box;
+    background: var(--cur-dialog-bg); border: 1px solid var(--cur-border-strong); border-radius: 10px;
+    box-shadow: var(--cur-shadow-lg); font: 400 13px/18px var(--cur-font-ui); color: var(--cur-fg);
+    backdrop-filter: blur(20px) saturate(1.2); animation: cur-pop .14s ease-out;
+  }
+  .cur-cal-head { display: flex; align-items: center; height: 32px; margin-bottom: 4px; }
+  .cur-cal-title { flex: 1; text-align: center; font: 600 14px/20px var(--cur-font-ui); letter-spacing: -.01em; color: var(--cur-fg-strong); }
+  .cur-cal-nav {
+    width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--cur-fg-muted); cursor: pointer;
+    display: grid; place-items: center;
+  }
+  .cur-cal-nav::before { content: ''; width: 14px; height: 14px; background: currentColor; ${maskCss('chevron-left', '14px')} }
+  .cur-cal-nav[data-step="1"]::before { ${maskCss('chevron', '14px')} }
+  .cur-cal-nav:hover:not(:disabled) { background: var(--cur-bg-hover); color: var(--cur-fg-strong); }
+  .cur-cal-nav:disabled { opacity: .45; cursor: default; }
+  .cur-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 2px; }
+  .cur-cal-wd { height: 28px; display: grid; place-items: center; font: 500 11px/1 var(--cur-font-ui); color: var(--cur-fg-muted); }
+  .cur-cal-day {
+    position: relative; height: 32px; padding: 0; border: 0; border-radius: 6px; background: none; cursor: pointer;
+    font: 500 13px/1 var(--cur-font-ui); font-variant-numeric: tabular-nums; letter-spacing: -.01em; color: var(--cur-fg);
+  }
+  .cur-cal-day.is-other { color: var(--cur-fg-subtle); }
+  .cur-cal-day.in-band { background: var(--cur-accent-soft); border-radius: 0; }
+  .cur-cal-day.in-band.band-start { border-top-left-radius: 6px; border-bottom-left-radius: 6px; }
+  .cur-cal-day.in-band.band-end { border-top-right-radius: 6px; border-bottom-right-radius: 6px; }
+  .cur-cal-day:hover:not(:disabled):not(.is-sel) { background: var(--cur-bg-hover); border-radius: 6px; }
+  .cur-cal-day.is-today { box-shadow: inset 0 0 0 1px var(--cur-accent); border-radius: 6px; }
+  .cur-cal-day.is-sel { background: var(--cur-accent-strong); color: #fff; font-weight: 600; border-radius: 6px; }
+  .cur-cal-day.is-sel:hover { background: var(--cur-accent-strong-hover); }
+  .cur-cal-day.is-out { color: var(--cur-fg-subtle); text-decoration: line-through; cursor: default; opacity: .7; }
+  .cur-cal-day:focus { outline: none; }
+  .cur-cal-day:focus-visible, .cur-cal-nav:focus-visible, .cur-cal-today:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: -2px; }
+  .cur-cal-foot {
+    display: flex; align-items: center; justify-content: space-between; height: 36px; margin: 6px -8px -8px; padding: 0 8px;
+    border-top: 1px solid var(--cur-border);
+  }
+  .cur-cal-today {
+    height: 24px; padding: 0 8px; border: 0; border-radius: 6px; background: none; cursor: pointer;
+    font: 600 12px var(--cur-font-ui); color: var(--cur-accent);
+  }
+  .cur-cal-today:hover { background: var(--cur-bg-hover); }
+  .cur-cal-hint { font: 500 11px var(--cur-font-ui); color: var(--cur-fg-muted); font-variant-numeric: tabular-nums; }
   /* ---------- ui.* widgets (apps & map panels) ----------
      GEE writes "background-color: white" inline on every widget by default; only that
      default is replaced, so colours set in user code (legends, swatches) survive. */
@@ -2039,18 +2090,22 @@
   .ui-widget[style*="background-color: rgb(255, 255, 255)"],
   .ui-widget[style*="background-color: #fff"],
   .ui-widget[style*="background-color: rgba(255, 255, 255"] { background-color: var(--cur-bg-elev) !important; }
-  /* floating map panels: glassy cards */
-  .ui-panel.positioned-in-map, .ui-widget.positioned-in-map {
+  /* a panel the script gives a border (style: {border: ...}) is a card: rounded like Orbit's cards */
+  .ui-panel.ui-widget:is([style*="border:"], [style*="border-top:"], [style*="border-width:"]):not([style*="border: 0"]):not([style*="border: none"]) { border-radius: 8px; }
+  /* floating map panels: glassy cards. GEE draws them two ways: inside Google's control containers
+     (.positioned-in-map, when Map is ui.root's only widget) or, when the root holds other panels too, as
+     .positioned widgets in the ui.Map's own absolute layout */
+  :is(.positioned-in-map, .ui-map > .layout-absolute > .positioned).ui-widget {
     border: 1px solid var(--cur-ov-08); border-radius: 10px !important;
     box-shadow: var(--cur-shadow-panel) !important;
   }
-  .ui-panel.positioned-in-map[style*="background-color: white"],
-  .ui-panel.positioned-in-map[style*="background-color: rgb(255, 255, 255)"] {
+  .ui-panel:is(.positioned-in-map, .ui-map > .layout-absolute > .positioned)[style*="background-color: white"],
+  .ui-panel:is(.positioned-in-map, .ui-map > .layout-absolute > .positioned)[style*="background-color: rgb(255, 255, 255)"] {
     background-color: var(--cur-glass) !important; backdrop-filter: blur(12px) saturate(1.2);
   }
   /* children of a glassy panel inherit its surface instead of painting their own */
-  .ui-panel.positioned-in-map .ui-widget[style*="background-color: white"],
-  .ui-panel.positioned-in-map .ui-widget[style*="background-color: rgb(255, 255, 255)"] { background-color: transparent !important; }
+  .ui-panel:is(.positioned-in-map, .ui-map > .layout-absolute > .positioned) .ui-widget[style*="background-color: white"],
+  .ui-panel:is(.positioned-in-map, .ui-map > .layout-absolute > .positioned) .ui-widget[style*="background-color: rgb(255, 255, 255)"] { background-color: transparent !important; }
 
   .ui-widget { color: var(--cur-fg); font-family: var(--cur-font-ui) !important; font-size: 13px; letter-spacing: -.005em; }
   .ui-label a.label { color: inherit; line-height: 1.45; }
@@ -2094,34 +2149,69 @@
   .ui-textbox .jfk-textinput:hover { border-color: var(--cur-field-border-hover) !important; }
   .ui-textbox .jfk-textinput:focus { border-color: var(--cur-accent) !important; box-shadow: 0 0 0 3px var(--cur-accent-soft) !important; }
 
-  /* checkbox */
-  .ui-checkbox { display: flex; align-items: center; gap: 8px; }
+  /* checkbox (DS ScriptWidgets): a 28px row, the label is part of the hit target; the check pops in */
+  .ui-checkbox { display: flex; align-items: center; gap: 8px; min-height: 28px; }
   .ui-checkbox .jfk-checkbox {
     width: 16px !important; height: 16px !important; margin: 0 !important; border-radius: 4px !important;
-    background: var(--cur-field-bg) !important; border: 1px solid var(--cur-field-border-hover) !important; box-sizing: border-box; flex: none;
-    position: relative !important;
+    background: var(--cur-field-bg) !important; border: 1.5px solid var(--cur-field-border-hover) !important; box-sizing: border-box; flex: none;
+    position: relative !important; cursor: pointer; transition: background .12s, border-color .12s, box-shadow .12s;
   }
   .ui-checkbox .jfk-checkbox-checked { background: var(--cur-accent-strong) !important; border-color: var(--cur-accent-strong) !important; }
   .ui-checkbox .jfk-checkbox-checkmark { display: none !important; }
-  .ui-checkbox .jfk-checkbox-checked::after {
-    content: ''; position: absolute; inset: 1px; background: #fff; ${maskCss('check', '12px')}
+  .ui-checkbox .jfk-checkbox::after {
+    content: ''; position: absolute; inset: -1.5px; background: #fff; ${maskCss('check', '12px')}
+    transform: scale(.6); opacity: 0; transition: transform .12s ease-out, opacity .12s;
   }
-  .ui-checkbox .label { font-size: 13px; color: var(--cur-fg); cursor: pointer; }
+  .ui-checkbox .jfk-checkbox-checked::after { transform: none; opacity: 1; }
+  .ui-checkbox .label { font-size: 13px; line-height: 18px; color: var(--cur-fg); cursor: pointer; transition: color .12s; }
+  .ui-checkbox:hover .jfk-checkbox:not(.jfk-checkbox-checked):not(.jfk-checkbox-disabled) { border-color: var(--cur-fg-muted) !important; }
+  .ui-checkbox:hover:not(:has(.jfk-checkbox-disabled)) .label { color: var(--cur-fg-strong); }
+  @media (prefers-reduced-motion: reduce) { .ui-checkbox .jfk-checkbox::after { transition: none; } }
 
-  /* slider */
-  .ui-slider .goog-slider-scale {
-    border: 0 !important; height: 4px !important; top: 7px !important; border-radius: 4px; background: var(--cur-field-border) !important;
+  /* slider (DS ScriptWidgets): 4px track, the part left of the thumb in the accent (a gradient on the track up to
+     --cur-fill, the thumb's centre, set by the map-panel observer; no clip, so the thumb's ring is never cut),
+     14px white thumb, value in the UI font (tabular) */
+  /* GEE clips the 18px-high widget (overflow: hidden), which cut the thumb's ring: clip with an 8px margin instead */
+  .ui-widget.ui-slider { overflow: clip !important; overflow-clip-margin: 8px; }
+  .ui-slider .goog-slider-horizontal .goog-slider-scale {
+    border: 0 !important; height: 4px !important; top: 7px !important; border-radius: 4px;
+    background: linear-gradient(90deg, var(--cur-accent) var(--cur-fill, 0px), var(--cur-field-border) var(--cur-fill, 0px)) !important;
   }
   .ui-slider .goog-slider-thumb {
-    width: 14px !important; height: 14px !important; top: 2px !important; margin-left: 1px;
+    width: 14px !important; height: 14px !important; margin-left: 1px;
     background: #fff !important; border-radius: 50% !important; cursor: grab;
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--cur-accent) 35%, transparent), 0 1px 3px rgba(0,0,0,.5) !important;
+    transition: box-shadow .12s;
   }
-  .ui-slider .goog-slider-thumb:hover { box-shadow: 0 0 0 5px color-mix(in srgb, var(--cur-accent) 35%, transparent), 0 1px 3px rgba(0,0,0,.5) !important; }
+  .ui-slider .goog-slider-horizontal .goog-slider-thumb { top: 2px !important; }
+  .ui-slider .goog-slider-thumb:hover, .ui-slider .goog-slider-thumb:active { box-shadow: 0 0 0 5px color-mix(in srgb, var(--cur-accent) 35%, transparent), 0 1px 3px rgba(0,0,0,.5) !important; }
+  .ui-slider .goog-slider-thumb:active { cursor: grabbing; }
+  .ui-slider .goog-slider:focus { outline: none; }
+  .ui-slider .goog-slider:focus-visible .goog-slider-thumb { box-shadow: 0 0 0 2px var(--cur-bg-elev), 0 0 0 4px var(--cur-accent) !important; }
+  /* vertical: the track stands in the middle of the 18px column */
+  .ui-slider .goog-slider-vertical .goog-slider-scale {
+    border: 0 !important; width: 4px !important; height: 100% !important; left: 7px !important; top: 0 !important; border-radius: 4px; background: var(--cur-field-border) !important;
+  }
+  .ui-slider .goog-slider-vertical .goog-slider-thumb { left: 2px !important; margin-left: 0; }
   .ui-slider .ui-slider-label, .ee-labeled-slider-label {
-    color: var(--cur-fg-muted) !important; font: 500 12px/18px var(--cur-font-code) !important; font-variant-numeric: tabular-nums;
+    color: var(--cur-fg-muted) !important; font: 500 12px/18px var(--cur-font-ui) !important; font-variant-numeric: tabular-nums;
   }
-  .ui-slider .goog-slider-disabled .ui-slider-label { color: var(--cur-fg-subtle) !important; }
+  .ui-slider .goog-slider-disabled { opacity: .45; }
+  .ui-slider .goog-slider-disabled .goog-slider-thumb { cursor: default; }
+
+  /* disabled widgets: 45% like every disabled control */
+  .ui-select .goog-flat-menu-button-disabled, .ui-checkbox .jfk-checkbox-disabled, .ui-checkbox:has(.jfk-checkbox-disabled) .label,
+  .ui-textbox .jfk-textinput:disabled { opacity: .45; cursor: default !important; }
+  .ui-checkbox .jfk-checkbox:focus { outline: none; }
+  .ui-checkbox .jfk-checkbox:focus-visible, .ui-checkbox .jfk-checkbox.jfk-checkbox-focused { box-shadow: 0 0 0 3px var(--cur-accent-soft) !important; }
+  .ui-select .jfk-select:focus { outline: none; }
+  .ui-select .jfk-select.goog-flat-menu-button-focused { box-shadow: 0 0 0 3px var(--cur-accent-soft) !important; border-color: var(--cur-accent) !important; }
+  .ui-textbox .jfk-textinput::placeholder { color: var(--cur-fg-muted); }
+  .ui-textbox .jfk-textinput.label-input-label { color: var(--cur-fg-muted) !important; }
+
+  /* thumbnail: a rounded image with a hairline; still loading = a skeleton block */
+  .ui-thumbnail img { border-radius: 6px; outline: 1px solid var(--cur-hairline); outline-offset: -1px; display: block; }
+  .ui-thumbnail.loading { min-width: 64px; min-height: 64px; border-radius: 6px; background: var(--cur-ov-04) !important; }
   .ui-chart, .ui-chart .chart-table-header { color: var(--cur-fg); }
   .ui-chart .chart-table-header { background: var(--cur-bg-elev) !important; border-color: var(--cur-border) !important; }
   .ui-chart.loading::before, .ui-thumbnail.loading::before { color: var(--cur-fg-muted) !important; }
@@ -2167,7 +2257,7 @@
   .cur-cm-head .cur-cm-zoom button::before { width: 14px; height: 14px; ${maskCss('minus', '14px')} }
   .cur-cm-head .cur-cm-zoom button[data-z="1"]::before { ${maskCss('plus', '14px')} }
   .cur-cm-head .cur-cm-zoom button.cur-cm-zv { width: auto; min-width: 44px; padding: 0 4px; border-radius: 0; color: var(--cur-fg);
-    border-left: 1px solid var(--cur-border); border-right: 1px solid var(--cur-border); font: 500 12px/16px var(--cur-font-code); }
+    border-left: 1px solid var(--cur-border); border-right: 1px solid var(--cur-border); font: 500 12px/16px var(--cur-font-ui); font-variant-numeric: tabular-nums; }
   .cur-cm-head .cur-cm-zoom button.cur-cm-zv::before { content: none; }
   .cur-cm-head .cur-cm-zoom button:disabled { opacity: .4; cursor: default; background: none; }
   .cur-cm-sep { width: 1px; height: 16px; margin: 0 6px; background: var(--cur-hairline); }
@@ -2181,14 +2271,113 @@
   html body ee-console-log > .ui-chart.ui-widget, html body ee-console-log > .ui-chart.ui-widget[style] { background: var(--cur-bg) !important; }
   ee-console-log > .ui-chart svg rect[fill="#ffffff"], ee-console-log > .ui-chart svg rect[fill="white"] { fill: transparent; }
   ee-console-log > .ui-chart svg text[font-weight="bold"] { font-size: 12px; font-weight: 600; }
-  .ui-split-panel.wipe > .goog-splitpane > .goog-splitpane-handle { box-shadow: none !important; background: var(--cur-accent) !important; }
+  /* ui.SplitPanel wipe (DS ScriptWidgets, map divider): GEE draws its line in two halves (the handle above,
+     its ::before below) round a 64px grip (::after). Orbit draws one 2px accent line (the handle, from
+     the top, carries it the whole way down with a box-shadow) and the grip is the editor dividers' rounded
+     pill with ‹ › either side (WIPE_GRIP), no circle. A soft dark shadow keeps both legible on any imagery. The handle and the grip's box stay
+     hit targets: they are what people drag. */
+  .ui-split-panel.wipe > .goog-splitpane > .goog-splitpane-handle.goog-splitpane-handle {
+    background: transparent !important; border: 0 !important; overflow: visible !important; margin: 0 !important; box-shadow: none !important;
+  }
+  .ui-split-panel.wipe > .goog-splitpane > .goog-splitpane-handle.goog-splitpane-handle::before {
+    content: ''; position: absolute; margin: 0 !important; opacity: 1 !important; transform: none !important; pointer-events: auto;
+    background: var(--cur-accent) !important; box-shadow: 0 0 4px rgba(0, 0, 0, .55) !important; transition: width .12s, height .12s, margin .12s !important;
+  }
+  /* GEE's handle is the upper half only: the line spans the whole pane from the handle's top */
+  .ui-split-panel.wipe > .goog-splitpane > .goog-splitpane-handle-horizontal.goog-splitpane-handle-horizontal { height: 100% !important; width: 24px !important; margin-left: -12px !important; cursor: ew-resize; }
+  .ui-split-panel.wipe > .goog-splitpane > .goog-splitpane-handle-horizontal.goog-splitpane-handle-horizontal::before { left: 11px; width: 2px; top: 0; bottom: auto; height: 100%; }
+  .ui-split-panel.wipe > .goog-splitpane > .goog-splitpane-handle-vertical.goog-splitpane-handle-vertical { width: 100% !important; height: 24px !important; margin-top: -12px !important; cursor: ns-resize; }
+  .ui-split-panel.wipe > .goog-splitpane > .goog-splitpane-handle-vertical.goog-splitpane-handle-vertical::before { top: 11px; height: 2px; left: 0; right: auto; width: 100%; }
+  .ui-split-panel.wipe > .goog-splitpane > .goog-splitpane-handle.goog-splitpane-handle::after {
+    content: ''; position: absolute; width: 40px; height: 48px; margin: 0 !important; opacity: 1 !important; pointer-events: auto;
+    border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: var(--cur-accent) !important;
+    -webkit-mask: ${WIPE_GRIP} center / 40px 48px no-repeat; mask: ${WIPE_GRIP} center / 40px 48px no-repeat;
+    filter: drop-shadow(0 0 2px rgba(0, 0, 0, .55)); transition: transform .12s !important;
+  }
+  @media (prefers-reduced-motion: reduce) { .ui-split-panel.wipe > .goog-splitpane > .goog-splitpane-handle::after { transition: none !important; } }
+  /* the grip is centred on the line (the handle is 24px wide, the line at its middle) */
+  .ui-split-panel.wipe > .goog-splitpane > .goog-splitpane-handle-horizontal.goog-splitpane-handle-horizontal::after { top: calc(50% - 24px) !important; left: -8px !important; transform: none !important; }
+  .ui-split-panel.wipe > .goog-splitpane > .goog-splitpane-handle-vertical.goog-splitpane-handle-vertical::after { left: calc(50% - 20px) !important; top: -12px !important; transform: rotate(90deg) !important; }
+  /* hover / drag: the grip grows to 110% */
+  .ui-split-panel.wipe > .goog-splitpane > .goog-splitpane-handle-horizontal.goog-splitpane-handle-horizontal:is(:hover, :active)::after { transform: scale(1.1) !important; }
+  .ui-split-panel.wipe > .goog-splitpane > .goog-splitpane-handle-vertical.goog-splitpane-handle-vertical:is(:hover, :active)::after { transform: rotate(90deg) scale(1.1) !important; }
+  /* ui.SplitPanel (plain): the editor's own divider look (one hairline, accent grip on hover) */
 
-  /* date slider */
-  .ee-time-slider .track, .ee-time-slider .valid-period { background-color: var(--cur-bg-hover) !important; border-color: var(--cur-border) !important; }
-  .ee-time-slider .valid-period-selected { background-color: var(--cur-accent) !important; box-shadow: none !important; }
-  .ee-time-slider .goog-timeslider-value-thumb { background: var(--cur-bg-elev) !important; color: var(--cur-fg) !important; border-color: var(--cur-border-strong) !important; }
-  .ee-time-slider .date-label, .ee-time-slider .readout, .ee-time-slider .major-label { color: var(--cur-fg-muted) !important; }
-  .ee-time-slider .jfk-button { color: var(--cur-fg) !important; }
+  /* date slider = the timeline (DS ScriptWidgets): GEE's Closure time slider places the ruler, the periods
+     and the thumb by JS from their widths, so only colours, borders and vertical sizes change here.
+     Ruler (labels + track) on top, its ends fading out (it scrolls); then a pager row, ‹ readout ›; then
+     the date field, which opens Orbit's calendar (openCalendar) instead of Chrome's picker. */
+  .ee-time-slider .goog-timeslider-wrapper {
+    /* only the labels row fades at the ends (it scrolls); the track and the thumb are never faded or cut */
+    border-color: transparent !important; height: 66px !important;
+    -webkit-mask: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 12px), transparent) 0 0 / 100% 16px no-repeat, linear-gradient(#000, #000) 0 16px / 100% 100% no-repeat;
+    mask: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 12px), transparent) 0 0 / 100% 16px no-repeat, linear-gradient(#000, #000) 0 16px / 100% 100% no-repeat;
+  }
+  /* the ruler is ui.Slider's anatomy (DS ScriptWidgets): a 4px track, the range up to the thumb in the
+     accent (a bar the thumb draws, clipped to the range by .inner), the slider's 14px white thumb at the
+     middle of the chosen period; the periods are invisible click targets that preview on hover */
+  .ee-time-slider .track {
+    border: 0 !important; border-radius: 0; height: 16px !important;
+    background: linear-gradient(var(--cur-field-border), var(--cur-field-border)) 0 6px / 100% 4px no-repeat !important;
+  }
+  .ee-time-slider .inner { clip-path: inset(-40px 0 -40px 0); }
+  .ee-time-slider .valid-period, .ee-time-slider .valid-period-selected { background: transparent !important; box-shadow: none !important; cursor: pointer; }
+  .ee-time-slider .valid-period:hover, .ee-time-slider .valid-period-selected:hover {
+    background: linear-gradient(var(--cur-field-border-hover), var(--cur-field-border-hover)) 0 50% / 100% 4px no-repeat !important;
+  }
+  .ee-time-slider .goog-timeslider-value-thumb {
+    background: transparent !important; color: transparent !important; border: 0 !important; box-shadow: none !important;
+    box-sizing: border-box; cursor: grab; overflow: visible !important;
+  }
+  .ee-time-slider .goog-timeslider-value-thumb::before {
+    content: ''; position: absolute; right: 50%; top: calc(50% - 2px); width: 4000px; height: 4px; border-radius: 4px 0 0 4px;
+    background: var(--cur-accent); pointer-events: none;
+  }
+  .ee-time-slider .goog-timeslider-value-thumb::after {
+    content: ''; position: absolute; left: calc(50% - 7px); top: calc(50% - 7px); width: 14px; height: 14px; border-radius: 50%;
+    background: #fff; pointer-events: none; transition: box-shadow .12s;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--cur-accent) 35%, transparent), 0 1px 3px rgba(0,0,0,.5);
+  }
+  .ee-time-slider .goog-timeslider-value-thumb:is(:hover, :active)::after { box-shadow: 0 0 0 5px color-mix(in srgb, var(--cur-accent) 35%, transparent), 0 1px 3px rgba(0,0,0,.5); }
+  .ee-time-slider .goog-timeslider-value-thumb:active { cursor: grabbing; }
+  @media (prefers-reduced-motion: reduce) { .ee-time-slider .goog-timeslider-value-thumb::after { transition: none; } }
+  .ee-time-slider .date-label { color: var(--cur-fg-muted) !important; font: 500 11px/12px var(--cur-font-ui) !important; font-variant-numeric: tabular-nums; border-left-color: transparent !important; border-left-width: 0 !important; padding-left: 0 !important; }
+  .ee-time-slider .date-label.major-label { color: var(--cur-fg-strong) !important; font-weight: 700 !important; top: 0 !important; }
+  /* the chosen period's label in the accent; a readout that only repeats it ("2012") is hidden (its row stays: ‹ ›) */
+  .ee-time-slider .date-label.cur-sel { color: var(--cur-accent) !important; font-weight: 700 !important; }
+  .ee-time-slider .readout.cur-same { visibility: hidden; }
+  /* pager row: ‹ readout ›, the readout centred between GEE's scroll buttons */
+  .ee-time-slider .scroll-button-left, .ee-time-slider .scroll-button-right { top: 42px !important; height: 24px !important; }
+  .ee-time-slider .scroll-button-left .jfk-button, .ee-time-slider .scroll-button-right .jfk-button {
+    width: 24px !important; height: 24px !important; min-width: 0 !important; padding: 0 !important; margin: 0 !important; box-sizing: border-box;
+    border: 0 !important; border-radius: 6px !important; background: transparent !important; box-shadow: none !important;
+    color: transparent !important; font-size: 0 !important; display: inline-grid !important; place-items: center; cursor: pointer;
+  }
+  .ee-time-slider .scroll-button-left .jfk-button::before, .ee-time-slider .scroll-button-right .jfk-button::before {
+    content: ''; width: 14px; height: 14px; background: var(--cur-fg-muted);
+  }
+  .ee-time-slider .scroll-button-left .jfk-button::before { ${maskCss('chevron-left', '14px')} }
+  .ee-time-slider .scroll-button-right .jfk-button::before { ${maskCss('chevron', '14px')} }
+  .ee-time-slider .scroll-button-left .jfk-button:hover, .ee-time-slider .scroll-button-right .jfk-button:hover { background: var(--cur-bg-hover) !important; }
+  .ee-time-slider .scroll-button-left .jfk-button:hover::before, .ee-time-slider .scroll-button-right .jfk-button:hover::before { background: var(--cur-fg-strong); }
+  .ee-time-slider .details { flex-direction: column; align-items: stretch; gap: 8px; margin-top: -24px; position: relative; }
+  .ee-time-slider .readout {
+    height: 24px; padding: 0 28px; box-sizing: border-box; text-align: center !important; width: auto !important; margin: 0 !important;
+    color: var(--cur-fg-strong) !important; font: 600 13px/24px var(--cur-font-ui) !important; font-variant-numeric: tabular-nums; letter-spacing: -.01em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
+  }
+  /* the date field: the value in mono, a calendar button at its right (the native indicator, recoloured) */
+  .ee-time-slider .details input {
+    align-self: flex-start; width: 148px; height: 28px; box-sizing: border-box; padding: 0 4px 0 10px; border-radius: 6px; margin: 0 !important;
+    border: 1px solid var(--cur-field-border) !important; background: var(--cur-field-bg) !important; color: var(--cur-fg-strong) !important;
+    font: 500 13px var(--cur-font-ui) !important; font-variant-numeric: tabular-nums; outline: none; cursor: pointer;
+  }
+  .ee-time-slider .details input:hover { border-color: var(--cur-field-border-hover) !important; }
+  .ee-time-slider .details input:focus, .ee-time-slider .details input[cur-cal-open] { border-color: var(--cur-accent) !important; box-shadow: 0 0 0 3px var(--cur-accent-soft); }
+  .ee-time-slider .details input::-webkit-calendar-picker-indicator {
+    width: 16px; height: 16px; padding: 3px; border-radius: 4px; cursor: pointer; background: var(--cur-fg-muted); ${maskCss('calendar', '14px')}
+  }
+  .ee-time-slider .details input:hover::-webkit-calendar-picker-indicator { background: var(--cur-fg-strong); }
 
   /* charts drawn by Google Visualization (SVG) */
   /* only Google Charts' default colours are remapped, user-set series colours survive */
@@ -2199,12 +2388,102 @@
   .ui-chart svg text[fill="#222222"], .ui-chart svg text[fill="#000000"] { fill: var(--cur-fg); }
   .ui-chart svg text[fill="#444444"], .ui-chart svg text[fill="#5c5c5c"], .ui-chart svg text[fill="#757575"] { fill: var(--cur-fg-muted); }
   .ui-chart svg path[stroke="#ffffff"] { stroke: var(--cur-bg-elev); }
-  .google-visualization-table-table { background: var(--cur-bg-elev) !important; color: var(--cur-fg) !important; }
-  .google-visualization-table-tr-head, .google-visualization-table-th { background: var(--cur-bg-hover) !important; color: var(--cur-fg) !important; border-color: var(--cur-border) !important; background-image: none !important; }
-  .google-visualization-table-tr-even, .google-visualization-table-tr-odd { background: var(--cur-bg-elev) !important; }
+  /* tables (ui.Chart of type Table = Google Visualization Table; DS ScriptWidgets "Table"): a chart card
+     (like ChartNext): a 36px head ("TABLE · 14 ROWS", a .cur-table-head hookTable adds) with the expand button, which
+     opens Orbit's chart modal; then the overline column header (sticky in its scroller), 32px rows split by
+     hairlines, numbers in mono, hover and selection rows, sort chevrons, and the pager as the footer.
+     Nothing here may give the table's container a fixed or clipped box: Google sizes the table from its
+     container when it draws (an overflow: hidden container shrank it to the header). */
+  .ui-chart.table, html body ee-console-log > .ui-chart.table {
+    position: relative; display: block; padding: 0 !important; height: auto !important; border: 0 !important;
+    border-radius: 8px;
+  }
+  .ui-chart.table::after { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; border: 1px solid var(--cur-border); border-radius: 8px; }
+  /* the head is a real element hookTable puts in after Google has drawn (a pseudo-element or padding on the
+     card while it draws makes Google size the table too short) */
+  .ui-chart.table > .cur-table-head {
+    height: 36px; padding: 0 40px 0 12px; box-sizing: border-box; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font: 600 11px/36px var(--cur-font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--cur-fg-muted);
+  }
+  /* Google sizes the table from its container when it draws, which is unreliable here (rows stretched,
+     or only the header): the table takes its content's height instead, and long tables scroll inside the
+     card under the sticky header */
+  .ui-chart.table .google-visualization-table { height: auto !important; max-height: none !important; }
+  .ui-chart.table .google-visualization-table > div:first-child { height: auto !important; max-height: 480px !important; }
+  .ui-chart.table .google-visualization-table-table { height: auto !important; }
+  /* in the chart modal the table fills the body and scrolls under its sticky header */
+  .cur-chart-modal.is-table .google-visualization-table, .cur-chart-modal.is-table .google-visualization-table > div:first-child { height: 100% !important; max-height: 100% !important; }
+  .cur-chart-modal.is-table .google-visualization-table-table { height: auto !important; }
+  .cur-chart-modal.is-table .cur-cm-plot { overflow: hidden; }
+  .ui-chart.table .google-visualization-table { clip-path: inset(0 round 0 0 7px 7px); }
+  .ui-chart.table th.chart-table-header { box-shadow: inset 0 1px 0 var(--cur-border); }
+  .google-visualization-table { font-family: var(--cur-font-ui) !important; }
+  .google-visualization-table-table { background: transparent !important; color: var(--cur-fg) !important; border: 0 !important; border-collapse: separate !important; border-spacing: 0; font: 400 13px var(--cur-font-ui) !important; }
+  .google-visualization-table-tr-head, .google-visualization-table-th, :is(.ui-chart, .cur-cm-plot) th.chart-table-header {
+    background: var(--cur-bg-elev) !important; background-image: none !important; color: var(--cur-fg-muted) !important;
+  }
+  .google-visualization-table-th, :is(.ui-chart, .cur-cm-plot) th.chart-table-header {
+    position: sticky; top: 0; z-index: 1; height: 32px; padding: 0 12px !important; box-sizing: border-box; text-align: left;
+    border: 0 !important; border-bottom: 1px solid var(--cur-border) !important;
+    font: 600 11px/1 var(--cur-font-ui) !important; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; cursor: pointer;
+  }
+  :is(.ui-chart, .cur-cm-plot) th.chart-table-header:hover { color: var(--cur-fg) !important; }
+  .google-visualization-table-th.google-visualization-table-type-number, :is(.ui-chart, .cur-cm-plot) th.chart-table-header.google-visualization-table-type-number { text-align: right !important; }
+  :is(.ui-chart, .cur-cm-plot) th.chart-table-header:not(.google-visualization-table-type-number) { text-align: left !important; }
+  .google-visualization-table-sortind { display: inline-block !important; float: none !important; position: static !important; width: 12px !important; height: 12px !important; margin: -2px 0 0 4px !important; padding: 0 !important; vertical-align: middle !important; background-image: none; color: transparent !important; font-size: 0 !important; }
+  th.unsorted:hover .google-visualization-table-sortind { background: var(--cur-fg-subtle); ${maskCss('chevron-down', '12px')} }
+  :is(.ui-chart, .cur-cm-plot) th.chart-table-header { vertical-align: middle !important; line-height: 1 !important; }
+  th.sort-ascending, th.sort-descending { color: var(--cur-fg) !important; }
+  th.sort-ascending .google-visualization-table-sortind { background: var(--cur-accent); ${maskCss('chevron-up', '12px')} }
+  th.sort-descending .google-visualization-table-sortind { background: var(--cur-accent); ${maskCss('chevron-down', '12px')} }
+  .google-visualization-table-tr-even, .google-visualization-table-tr-odd { background: transparent !important; }
+  .google-visualization-table-td {
+    height: 32px; padding: 0 12px !important; box-sizing: border-box; white-space: nowrap;
+    border: 0 !important; border-bottom: 1px solid var(--cur-border) !important; color: var(--cur-fg) !important;
+  }
+  .google-visualization-table-table tr:last-child .google-visualization-table-td { border-bottom: 0 !important; }
+  .google-visualization-table-td.google-visualization-table-type-number {
+    text-align: right; font: 400 13px var(--cur-font-ui) !important; font-variant-numeric: tabular-nums;
+  }
   .google-visualization-table-tr-over td { background: var(--cur-bg-hover) !important; }
-  .google-visualization-table-td { border-color: var(--cur-border) !important; }
-  .google-visualization-table-div-page { background: var(--cur-bg-elev) !important; }
+  .google-visualization-table-tr-sel td { background: var(--cur-accent-soft) !important; }
+  .google-visualization-table-tr-sel td:first-child { box-shadow: inset 2px 0 0 var(--cur-accent); }
+  /* pager: ‹ › ghost icon buttons, page numbers as pills */
+  .google-visualization-table-div-page {
+    background: transparent !important; background-image: none !important; border: 0 !important; border-top: 1px solid var(--cur-border) !important;
+    padding: 6px 8px !important; display: flex; align-items: center; gap: 2px; font: 400 12px var(--cur-font-ui) !important; color: var(--cur-fg-muted);
+  }
+  .google-visualization-table-div-page:not(:has(.goog-custom-button:not(.goog-custom-button-disabled))) { display: none; }
+  .google-visualization-table-div-page .goog-custom-button,
+  .google-visualization-table-div-page .goog-custom-button-outer-box, .google-visualization-table-div-page .goog-custom-button-inner-box {
+    background: none !important; border: 0 !important; box-shadow: none !important; margin: 0 !important; padding: 0 !important;
+  }
+  .google-visualization-table-div-page .goog-custom-button-outer-box, .google-visualization-table-div-page .goog-custom-button-inner-box {
+    display: grid !important; place-items: center; width: 100%; height: 100%; line-height: 0 !important; vertical-align: top !important; top: 0 !important;
+  }
+  .google-visualization-table-div-page .goog-custom-button {
+    min-width: 24px; height: 24px; vertical-align: top !important; border-radius: 6px !important; display: inline-grid !important; place-items: center; cursor: pointer;
+    color: var(--cur-fg-muted) !important; font: 500 12px/24px var(--cur-font-ui) !important; font-variant-numeric: tabular-nums;
+  }
+  .google-visualization-table-div-page .goog-custom-button:hover { background: var(--cur-bg-hover) !important; color: var(--cur-fg-strong) !important; }
+  .google-visualization-table-div-page .goog-custom-button-checked, .google-visualization-table-div-page .goog-custom-button-active {
+    background: var(--cur-accent-soft) !important; color: var(--cur-accent) !important;
+  }
+  .google-visualization-table-div-page .goog-custom-button-disabled { opacity: .45; cursor: default; }
+  .google-visualization-table-div-page .goog-custom-button-collapse-left { order: 2; } /* ‹ 1 2 3 › */
+  .google-visualization-table-page-numbers { order: 1; display: flex; gap: 2px; }
+  .google-visualization-table-page-number {
+    min-width: 24px; height: 24px; padding: 0 6px !important; box-sizing: border-box; border-radius: 6px !important; display: inline-grid; place-items: center;
+    background: none !important; border: 0 !important; box-shadow: none !important; text-decoration: none !important;
+    color: var(--cur-fg-muted) !important; font: 500 12px/24px var(--cur-font-ui) !important; font-variant-numeric: tabular-nums;
+  }
+  .google-visualization-table-page-number:hover { background: var(--cur-bg-hover) !important; color: var(--cur-fg-strong) !important; }
+  .google-visualization-table-page-number.current { background: var(--cur-accent-soft) !important; color: var(--cur-accent) !important; }
+  .google-visualization-table-page-prev, .google-visualization-table-page-next {
+    display: block; width: 14px; height: 14px; margin: 0 !important; background: currentColor !important; border: 0 !important;
+  }
+  .google-visualization-table-page-prev { ${maskCss('chevron-left', '14px')} }
+  .google-visualization-table-page-next { ${maskCss('chevron', '14px')} }
   .google-visualization-tooltip { background: var(--cur-bg-elev) !important; color: var(--cur-fg) !important; border-color: var(--cur-border-strong) !important; }
   /* Orbit chart look (DS Chart): HTML tooltips as an Orbit card, titles at 600 */
   .google-visualization-tooltip {
@@ -5769,6 +6048,273 @@
       go(hits[0]);
     }, true);
   };
+  // ----- Calendar (DS Calendar) -----
+  // Date fields inside ui.* widgets (the DateSlider's) are native <input type=date>, whose picker is
+  // Chrome's own and cannot be styled. A click (or Enter / Space / Alt+↓) on one opens Orbit's popover
+  // instead; a pick writes the value and fires `change`, which is what GEE reads (it snaps the value to
+  // its period). Dates are handled in UTC, as the input's value has no time zone.
+  const CAL_SEL = '.ui-widget input[type="date"]';
+  let calEl = null, calInput = null;
+  const calIso = (t) => new Date(t).toISOString().slice(0, 10);
+  const calParse = (v) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ''); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : NaN; };
+  const DAY = 864e5;
+  const closeCalendar = (refocus) => {
+    if (!calEl) return;
+    calEl.remove(); calEl = null;
+    if (calInput) { calInput.removeAttribute('cur-cal-open'); if (refocus) calInput.focus(); }
+    calInput = null;
+  };
+  // the DateSlider's chosen period, from its readout ("Dec 21, 2021 - Jan 20, 2022")
+  const calBand = (input) => {
+    const ro = input.closest('.ee-time-slider') && input.closest('.ee-time-slider').querySelector('.readout');
+    const parts = ro ? ro.textContent.split(/\s[-–]\s/) : [];
+    if (parts.length !== 2) return null;
+    const a = Date.parse(`${parts[0]} UTC`), b = Date.parse(`${parts[1]} UTC`);
+    return Number.isNaN(a) || Number.isNaN(b) ? null : [a, b];
+  };
+  const openCalendar = (input) => {
+    closeCalendar();
+    calInput = input;
+    input.setAttribute('cur-cal-open', '');
+    const min = calParse(input.min), max = calParse(input.max);
+    const today = (() => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); })();
+    let sel = calParse(input.value);
+    let focus = !Number.isNaN(sel) ? sel : Math.min(Math.max(today, Number.isNaN(min) ? -Infinity : min), Number.isNaN(max) ? Infinity : max);
+    const band = calBand(input);
+    const out = (t) => (!Number.isNaN(min) && t < min) || (!Number.isNaN(max) && t > max);
+    const el = document.createElement('div');
+    el.className = 'cur-cal';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-label', 'Choose a date');
+    const yr = (t) => new Date(t).getUTCFullYear();
+    const hint = !Number.isNaN(min) && !Number.isNaN(max) ? `${yr(min)} – ${yr(max)}` : '';
+    el.innerHTML = '<div class="cur-cal-head"><button type="button" class="cur-cal-nav" data-step="-1" aria-label="Previous month"></button>'
+      + '<div class="cur-cal-title" aria-live="polite"></div><button type="button" class="cur-cal-nav" data-step="1" aria-label="Next month"></button></div>'
+      + '<div class="cur-cal-grid" role="grid"></div>'
+      + `<div class="cur-cal-foot"><button type="button" class="cur-cal-today">Today</button><span class="cur-cal-hint">${hint}</span></div>`;
+    const grid = el.querySelector('.cur-cal-grid');
+    const title = el.querySelector('.cur-cal-title');
+    const render = (keepFocus) => {
+      const f = new Date(focus);
+      const y = f.getUTCFullYear(), m = f.getUTCMonth();
+      title.textContent = new Date(Date.UTC(y, m, 1)).toLocaleString('en', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+      grid.textContent = '';
+      for (const w of ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']) {
+        const h = document.createElement('span'); h.className = 'cur-cal-wd'; h.setAttribute('aria-hidden', 'true'); h.textContent = w; grid.appendChild(h);
+      }
+      const first = Date.UTC(y, m, 1);
+      const start = first - new Date(first).getUTCDay() * DAY;
+      for (let i = 0; i < 42; i++) {
+        const t = start + i * DAY;
+        const d = new Date(t);
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'cur-cal-day';
+        b.textContent = String(d.getUTCDate());
+        b.dataset.t = String(t);
+        b.setAttribute('aria-label', d.toLocaleDateString('en', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }));
+        b.tabIndex = t === focus ? 0 : -1;
+        if (d.getUTCMonth() !== m) b.classList.add('is-other');
+        if (t === today) b.classList.add('is-today');
+        if (t === sel) { b.classList.add('is-sel'); b.setAttribute('aria-pressed', 'true'); }
+        if (band && t >= band[0] && t <= band[1]) {
+          b.classList.add('in-band');
+          if (t === band[0] || i % 7 === 0) b.classList.add('band-start');
+          if (t === band[1] || i % 7 === 6) b.classList.add('band-end');
+        }
+        if (out(t)) { b.disabled = true; b.classList.add('is-out'); }
+        grid.appendChild(b);
+      }
+      const prev = el.querySelector('[data-step="-1"]'), next = el.querySelector('[data-step="1"]');
+      prev.disabled = !Number.isNaN(min) && first <= min;
+      next.disabled = !Number.isNaN(max) && Date.UTC(y, m + 1, 1) > max;
+      if (keepFocus) { const fb = grid.querySelector(`[data-t="${focus}"]`); if (fb) fb.focus(); }
+    };
+    const pick = (t) => {
+      if (out(t)) return;
+      input.value = calIso(t);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+      closeCalendar(true);
+    };
+    const moveMonth = (n, keepFocus) => {
+      const f = new Date(focus);
+      const y = f.getUTCFullYear(), m = f.getUTCMonth() + n;
+      const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+      focus = Date.UTC(y, m, Math.min(f.getUTCDate(), last));
+      render(keepFocus);
+    };
+    el.addEventListener('click', (e) => {
+      const day = e.target.closest('.cur-cal-day');
+      if (day) { pick(+day.dataset.t); return; }
+      const nav = e.target.closest('.cur-cal-nav');
+      if (nav) { moveMonth(+nav.dataset.step, false); return; }
+      if (e.target.closest('.cur-cal-today')) { if (out(today)) { focus = today; render(true); } else pick(today); }
+    });
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeCalendar(true); return; }
+      if (!e.target.closest('.cur-cal-day')) return;
+      const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+      if (step) { e.preventDefault(); focus += step * DAY; render(true); return; }
+      if (e.key === 'PageUp' || e.key === 'PageDown') { e.preventDefault(); moveMonth(e.key === 'PageUp' ? -1 : 1, true); }
+      if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); const dw = new Date(focus).getUTCDay(); focus += (e.key === 'Home' ? -dw : 6 - dw) * DAY; render(true); }
+    });
+    ['mousedown', 'wheel'].forEach((t) => el.addEventListener(t, (e) => e.stopPropagation()));
+    document.body.appendChild(el);
+    calEl = el;
+    render(false);
+    // under the field, or above it when there is no room
+    const r = input.getBoundingClientRect();
+    const h = el.offsetHeight, w = el.offsetWidth;
+    const top = r.bottom + 6 + h > innerHeight - 8 && r.top - 6 - h > 8 ? r.top - 6 - h : r.bottom + 6;
+    el.style.top = `${Math.round(Math.max(8, top))}px`;
+    el.style.left = `${Math.round(Math.min(Math.max(8, r.left), innerWidth - w - 8))}px`;
+    const fb = grid.querySelector(`[data-t="${focus}"]`);
+    if (fb) fb.focus();
+  };
+  const initCalendar = () => {
+    // the native picker opens on the click's default action: take it before GEE or Chrome
+    document.addEventListener('click', (e) => {
+      const input = e.target instanceof Element && e.target.closest(CAL_SEL);
+      if (!input || input.disabled || input.readOnly) return;
+      e.preventDefault();
+      if (calInput === input) closeCalendar(); else openCalendar(input);
+    }, true);
+    document.addEventListener('keydown', (e) => {
+      const input = e.target instanceof Element && e.target.matches(CAL_SEL) ? e.target : null;
+      if (!input || input.disabled) return;
+      if (e.key === 'Enter' || e.key === ' ' || (e.altKey && e.key === 'ArrowDown')) { e.preventDefault(); openCalendar(input); }
+      if (e.key === 'Escape' && calInput === input) closeCalendar();
+    }, true);
+    document.addEventListener('mousedown', (e) => {
+      if (calEl && !calEl.contains(e.target) && !(e.target instanceof Element && e.target.closest(CAL_SEL))) closeCalendar();
+    }, true);
+    addEventListener('resize', () => closeCalendar());
+    // GEE redraws its widgets on every run: a calendar whose field left the page goes too
+    setInterval(() => { if (calInput && !calInput.isConnected) closeCalendar(); }, 1000);
+  };
+
+  // ----- Script panels on the map (DS MapPanelLayout) -----
+  // ui.Map.add(panel) with style.position puts the panel in a Google Maps control position, and Google
+  // stacks it from the map's edge. Orbit moved its own controls (Layers to the top left, the palette and
+  // the kit column to the right, the overview at the bottom left, the coordinates at the bottom centre),
+  // so script panels landed behind them. Orbit places them itself: 10px from the edges, 8px apart, clear
+  // of its controls (a panel that would overlap one moves past it, along its stack).
+  const MAP_OBSTACLES = '.cur-basemap, .cur-palette, .map-control-list.layer-list, .map-control-list.geometry-editor, .cur-overview, .cur-kit-scale-slot, .cur-kit-scale';
+  const MP_EDGE = 10, MP_GAP = 8, MP_FOOT = 30; // Google's logo and the attribution strip
+  const mpVisible = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden' ? r : null; };
+  const mpSet = (el, prop, v) => { if (el.style.getPropertyValue(prop) !== v || el.style.getPropertyPriority(prop) !== 'important') el.style.setProperty(prop, v, 'important'); };
+  const layoutMapPanels = () => {
+    for (const gs of document.querySelectorAll('.ui-root .gm-style')) {
+      if (gs.closest('.cur-overview')) continue; // the overview's own map lives in the same .ui-map
+      const mapHost = gs.closest('.ui-map');
+      const panels = [...gs.querySelectorAll(':scope > div > .positioned-in-map'),
+        ...(mapHost ? mapHost.querySelectorAll(':scope > .layout-absolute > .positioned') : [])].filter((p) => p.offsetParent);
+      if (!panels.length) continue;
+      const M = gs.getBoundingClientRect();
+      if (!M.width || !M.height) continue;
+      const obst = [];
+      for (const o of document.querySelectorAll(MAP_OBSTACLES)) {
+        if (o.closest('.positioned-in-map, .ui-map > .layout-absolute > .positioned')) continue;
+        const r = mpVisible(o);
+        if (r && r.right > M.left && r.left < M.right && r.bottom > M.top && r.top < M.bottom) {
+          obst.push({ l: r.left - M.left, t: r.top - M.top, r: r.right - M.left, b: r.bottom - M.top });
+        }
+      }
+      const W = M.width, H = M.height;
+      // the coordinates bar shows only while the pointer is on the map: its place stays reserved
+      const host = gs.closest('.ui-map') || gs.parentElement;
+      if (host.querySelector('.cur-coords:not(.is-off)')) obst.push({ l: W / 2 - 130, r: W / 2 + 130, t: H - MP_EDGE - 28, b: H - MP_EDGE });
+      // the right edge keeps clear of the column of map tools (kit and palette)
+      let right = W - MP_EDGE;
+      for (const o of obst) if (o.l > W - 80 && o.r > W - 20) right = Math.min(right, o.l - MP_EDGE);
+      const groups = new Map();
+      for (const p of panels) {
+        const c = p.classList;
+        const v = c.contains('top') ? 'top' : c.contains('bottom') ? 'bottom' : 'middle';
+        const h = c.contains('left') ? 'left' : c.contains('right') ? 'right' : 'center';
+        const k = `${v}-${h}`;
+        if (!groups.has(k)) groups.set(k, { v, h, list: [] });
+        groups.get(k).list.push(p);
+      }
+      for (const { v, h, list } of groups.values()) {
+        const sizes = list.map((p) => ({ p, w: p.offsetWidth, h: p.offsetHeight }));
+        const total = sizes.reduce((n, x) => n + x.h, 0) + MP_GAP * (sizes.length - 1);
+        let y = v === 'top' ? MP_EDGE : v === 'bottom' ? H - MP_FOOT : Math.max(MP_EDGE, (H - total) / 2);
+        for (const x of sizes) {
+          const left = h === 'left' ? MP_EDGE : h === 'right' ? right - x.w : (W - x.w) / 2;
+          let top = v === 'bottom' ? y - x.h : y;
+          // move past any control it would cover, along the stack
+          // (a move that would push it out of the map is not made: a tall panel stays where it fits)
+          for (let i = 0; i < 6; i++) {
+            const hit = obst.find((o) => left < o.r && left + x.w > o.l && top < o.b && top + x.h > o.t);
+            if (!hit) break;
+            const next = v === 'bottom' ? hit.t - MP_GAP - x.h : hit.b + MP_GAP;
+            if (next < MP_EDGE || next + x.h > H - MP_EDGE) break;
+            top = next;
+          }
+          y = v === 'bottom' ? top - MP_GAP : top + x.h + MP_GAP;
+          const el = x.p;
+          // left / top are relative to the panel's positioned parent, which need not sit at the map's corner
+          const P = el.offsetParent.getBoundingClientRect();
+          mpSet(el, 'margin', '0px');
+          mpSet(el, 'left', `${Math.round(left + M.left - P.left)}px`);
+          mpSet(el, 'top', `${Math.round(top + M.top - P.top)}px`);
+          mpSet(el, 'right', 'auto');
+          mpSet(el, 'bottom', 'auto');
+          mpSet(el, 'transform', 'none'); // GEE centres its own with translate(-50%)
+        }
+      }
+    }
+  };
+  let mpRaf = 0;
+  const queueMapPanels = () => { if (!mpRaf) mpRaf = requestAnimationFrame(() => { mpRaf = 0; layoutMapPanels(); }); };
+  let mpObserved = null;
+  const watchMapPanels = () => {
+    const root = document.querySelector('.ui-root');
+    if (!root || root === mpObserved) return;
+    mpObserved = root;
+    const readouts = root.getElementsByClassName('readout'); // live
+    // and the label of the chosen period is marked (accent); a readout that only repeats it ("2012") is hidden
+    const sliders = root.getElementsByClassName('goog-slider-horizontal'); // live
+    const dash = () => {
+      // ui.Slider: the track is filled up to the thumb's centre
+      for (const sl of sliders) {
+        const th = sl.querySelector(':scope > .goog-slider-thumb'), sc = sl.querySelector(':scope > .goog-slider-scale');
+        if (!th || !sc) continue;
+        // GEE hides a disabled slider's thumb (display: none): its inline left still holds the value
+        const v = `${(parseFloat(th.style.left) || 0) + (th.offsetWidth || 14) / 2 - sc.offsetLeft}px`;
+        if (sl.style.getPropertyValue('--cur-fill') !== v) sl.style.setProperty('--cur-fill', v);
+      }
+      for (const ro of readouts) {
+        if (ro.textContent.includes(' - ')) ro.textContent = ro.textContent.replace(' - ', ' – ');
+        const ts = ro.closest('.ee-time-slider');
+        const th = ts && ts.querySelector('.goog-timeslider-value-thumb');
+        if (!th) continue;
+        const r = th.getBoundingClientRect();
+        let pick = null;
+        for (const l of ts.getElementsByClassName('date-label')) {
+          const x = l.getBoundingClientRect().left;
+          const on = !pick && r.width > 0 && x >= r.left - 1 && x < r.right - 1;
+          if (on) pick = l;
+          if (l.classList.contains('cur-sel') !== on) l.classList.toggle('cur-sel', on);
+        }
+        const same = !!pick && pick.textContent.trim() === ro.textContent.trim();
+        if (ro.classList.contains('cur-same') !== same) ro.classList.toggle('cur-same', same);
+      }
+    };
+    new MutationObserver((muts) => {
+      // the DateSlider's readout: an en dash between its dates ("Dec 21, 2021 – Jan 20, 2022")
+      dash();
+      for (const m of muts) {
+        const t = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+        if (t && t.closest('.positioned-in-map, .ui-map > .layout-absolute > .positioned, .cur-overview, .cur-coords, .cur-basemap, .cur-palette, .map-control-list')) { queueMapPanels(); return; }
+        for (const n of m.addedNodes) if (n.nodeType === 1 && (n.matches('.positioned-in-map, .positioned') || n.querySelector('.positioned-in-map, .positioned'))) { queueMapPanels(); return; }
+      }
+    }).observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
+    dash();
+  };
+
   const setupMapKit = (map) => {
     const g = window.google.maps;
     const P = g.ControlPosition;
@@ -7002,7 +7548,9 @@
     const title = typeof opts.title === 'string' && opts.title.trim() ? opts.title.trim() : '';
     delete opts.title; delete opts.width;
     opts.height = '100%'; // fill the modal's body
-    const name = (title || src.__orbitType.replace(/Chart$/, '') + ' chart');
+    const isTable = src.__orbitType === 'Table';
+    if (isTable) { opts.width = '100%'; opts.page = 'disable'; delete opts.pageSize; delete opts.startPage; }
+    const name = (title || (isTable ? 'Table' : src.__orbitType.replace(/Chart$/, '') + ' chart'));
     const file = name.replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') || 'chart';
     const wrap = document.createElement('div');
     wrap.className = 'cur-chart-modal';
@@ -7015,6 +7563,8 @@
       + `<div class="cur-cm-body"><div class="cur-cm-plot"></div></div></div>`;
     wrap.querySelector('h2').textContent = name;
     wrap.querySelector('.cur-cm-card').setAttribute('aria-label', name);
+    // a table downloads as CSV only, and its text size is a zoom on the plot (Table has no font options)
+    if (isTable) { wrap.querySelectorAll('[data-f="svg"], [data-f="png"]').forEach((b) => b.remove()); wrap.classList.add('is-table'); }
     document.body.appendChild(wrap);
     const plot = wrap.querySelector('.cur-cm-plot');
     // text scale: opens at 125%, 75–200% in steps of 25, remembered
@@ -7028,6 +7578,7 @@
       wrap.querySelector('[data-z="-1"]').disabled = k <= ZMIN + 1e-6;
       wrap.querySelector('[data-z="1"]').disabled = k >= ZMAX - 1e-6;
       plot.style.setProperty('--cur-chart-k', String(k));
+      if (isTable) { plot.style.zoom = String(k); plot.style.height = `${100 / k}%`; }
     };
     const setZ = (nk) => {
       nk = Math.round(Math.min(ZMAX, Math.max(ZMIN, nk)) * 4) / 4;
@@ -7035,7 +7586,7 @@
       k = nk;
       if (k === ZDEF) localStorage.removeItem('orbit.chartScale'); else localStorage.setItem('orbit.chartScale', String(k));
       showZ();
-      if (chart) { chart.__orbitScale = k; try { chart.__orbitRender ? chart.__orbitRender() : chart.draw(data, opts, state); } catch (e) { /* keep the drawing */ } }
+      if (chart && !isTable) { chart.__orbitScale = k; try { chart.__orbitRender ? chart.__orbitRender() : chart.draw(data, opts, state); } catch (e) { /* keep the drawing */ } }
     };
     wrap.querySelectorAll('[data-z]').forEach((b) => b.addEventListener('click', () => {
       const d = +b.dataset.z;
@@ -7084,6 +7635,41 @@
     wrap.querySelector('.cur-cm-close').focus();
     return true;
   };
+  // Tables (ui.Chart of type Table = google.visualization.Table) are not drawn by Orbit, but they are chart
+  // cards too: their draw is noted (data, options, container) so the expand button opens Orbit's modal,
+  // and the card's head counts the rows. Table has no getContainer: the container is the instance's Element.
+  const hookTable = () => {
+    const gv = window.google && google.visualization;
+    const C = gv && gv.Table;
+    if (!C || !C.prototype || typeof C.prototype.draw !== 'function') return false;
+    if (C.prototype.draw.__orbit) return true;
+    const orig = C.prototype.draw;
+    const wrapped = function (data, options, state) {
+      if (!this.__orbitModal) {
+        const el = this.__orbitEl || Object.values(this).find((v) => v instanceof HTMLElement);
+        if (el) {
+          this.__orbitEl = el;
+          el.__orbitChart = this;
+        }
+      }
+      this.__orbitType = 'Table';
+      this.__orbitArgs = [data, deepClone(options || {}), state];
+      const out = orig.call(this, data, options, state);
+      const el = this.__orbitEl;
+      const card = el && el.parentElement && el.parentElement.classList.contains('ui-chart') ? el.parentElement : null;
+      if (card && !this.__orbitModal) {
+        let head = card.querySelector(':scope > .cur-table-head');
+        if (!head) { head = document.createElement('div'); head.className = 'cur-table-head'; card.insertBefore(head, el); }
+        let n = null;
+        try { n = data.getNumberOfRows(); } catch (e) { /* no count */ }
+        head.textContent = n == null ? 'Table' : `Table · ${n} row${n === 1 ? '' : 's'}`;
+      }
+      return out;
+    };
+    wrapped.__orbit = true;
+    C.prototype.draw = wrapped;
+    return true;
+  };
   // the pop-out's click is taken before GEE's own listener on the icon
   const hookChartPopOut = () => {
     if (hookChartPopOut.done) return;
@@ -7110,6 +7696,7 @@
     hookMaps();
     hookChartPopOut();
     { const t = setInterval(() => { if (hookCharts()) clearInterval(t); }, 1000); }
+    { const t = setInterval(() => { if (hookTable()) clearInterval(t); }, 1000); }
     setInterval(hookRunCapture, 1000);
     setInterval(syncGeoBadges, 400);
     adopt(document, pageSheet);
@@ -10423,6 +11010,7 @@
     header.appendChild(bar);
     initFindWidget();
     initCreatorMark();
+    initCalendar();
     document.documentElement.classList.add('cur-toolbar');
     document.addEventListener('mousedown', (e) => {
       if (menuEl && !menuEl.contains(e.target) && !(e.target.closest && e.target.closest('#cur-more, #cur-run, .cur-rail-account, .cur-rail-orbit, .cur-basemap button, .cur-side-head button'))) closeMenu();
@@ -11173,6 +11761,9 @@
         }
         // Asset details: a head in place of the title text, icons on the header buttons
         for (const ad of document.querySelectorAll('asset-dialog')) syncAssetDialog(ad);
+        // script panels on the map: clear of Orbit's map controls (also on map resizes)
+        watchMapPanels();
+        layoutMapPanels();
         for (const h of document.body.children) { const sd = h.shadowRoot && h.shadowRoot.querySelector('ee-share-dialog'); if (sd) syncShareDialog(sd); }
         // "Delete import" and other destructive confirmations: their OK becomes a danger button
         for (const dlg of document.querySelectorAll('ee-dialog')) {
