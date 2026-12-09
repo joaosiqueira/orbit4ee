@@ -73,6 +73,13 @@
     'panel-bottom': `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M3 15h18'/>`,
     'panel-top': `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M3 9h18'/>`,
     'panel-right': `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M15 3v18'/>`,
+    'chevron-left': `<path d='m15 18-6-6 6-6'/>`,
+    folder: `<path d='M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z'/>`,
+    package: `<path d='M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z'/><path d='M12 22V12'/><path d='m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7'/><path d='m7.5 4.27 9 5.15'/>`,
+    history: `<path d='M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8'/><path d='M3 3v5h5'/><path d='M12 7v5l4 2'/>`,
+    'folder-check': `<path d='M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z'/><path d='m9 13 2 2 4-4'/>`,
+    'folder-open': `<path d='m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2'/>`,
+    house: `<path d='M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8'/><path d='M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/>`,
     'panel-bottom-close': `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M3 15h18'/><path d='m15 8-3 3-3-3'/>`,
     'panel-bottom-open': `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M3 15h18'/><path d='m9 10 3-3 3 3'/>`,
     'panel-right-close': `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M15 3v18'/><path d='m8 9 3 3-3 3'/>`,
@@ -908,6 +915,216 @@
     content: ''; flex: none; width: 15px; height: 15px; background: var(--cur-js-icon); ${maskCss('file-code', '15px')}
   }
   #cur-editor-tabs .cur-etab[data-kind="new"]::before { background: var(--cur-fg-muted); }
+  #cur-editor-tabs .cur-etab[data-kind="doc"]::before { background: var(--cur-syn-type); ${maskCss('book-open', '15px')} }
+  /* a doc tab is not a script: the editor's find has nothing to search */
+  .editor-panel.cur-doc-on #cur-find { display: none; }
+  /* doc tabs (DS DocsPage): a method's reference over the editor; GEE's own popup is never shown */
+  html.cur-tabs body > ee-docs-popup { visibility: hidden !important; }
+  .editor-panel.cur-doc-on > .content { display: none !important; }
+  #cur-doc { display: none; }
+  .editor-panel.cur-doc-on > #cur-doc {
+    display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); flex: 1 1 auto; min-height: 0; height: 100%;
+    background: var(--cur-bg); color: var(--cur-fg); font: 400 13px/20px var(--cur-font-ui);
+  }
+  #cur-doc .cur-doc-main { overflow: auto; padding: 20px 32px 40px; min-width: 0; }
+  #cur-doc .cur-doc-inner { max-width: 760px; }
+  #cur-doc .cur-doc-ov { margin: 0; font: 600 11px/14px var(--cur-font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--cur-fg-muted); }
+  #cur-doc .cur-doc-head { display: flex; align-items: center; gap: 4px; height: 28px; }
+  #cur-doc .cur-doc-crumbs { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+  #cur-doc .cur-doc-crumbs .cur-doc-ov { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #cur-doc .cur-doc-crumb { all: unset; box-sizing: border-box; padding: 0 4px; margin-left: -4px; border-radius: 4px; cursor: pointer; font: 600 11px/20px var(--cur-font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--cur-fg-muted); }
+  #cur-doc .cur-doc-crumb:hover { background: var(--cur-bg-hover); color: var(--cur-fg); }
+  #cur-doc .cur-doc-crumb:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: -2px; }
+  /* Docs navigator (DS DocsNavigator): GEE's tree stays in the DOM, hidden */
+  .cur-dnav-host > ee-docs-list { display: none !important; }
+  .cur-dnav-host { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+  .cur-dnav { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; background: var(--cur-bg-side); color: var(--cur-fg); font: 400 13px/18px var(--cur-font-ui); }
+  .cur-dnav.cur-dnav-in .cur-dnav-title, .cur-dnav.cur-dnav-in .cur-dnav-list { animation: cur-dnav-in .16s ease-out; }
+  @keyframes cur-dnav-in { from { opacity: 0; transform: translateX(8px); } }
+  @media (prefers-reduced-motion: reduce) { .cur-dnav.cur-dnav-in .cur-dnav-title, .cur-dnav.cur-dnav-in .cur-dnav-list { animation: none; } }
+  .cur-dnav-title { flex: none; padding: 4px 8px 12px; border-bottom: 1px solid var(--cur-border); }
+  .cur-dnav-crumbs { display: flex; align-items: center; gap: 2px; height: 24px; min-width: 0; overflow: hidden; }
+  .cur-dnav-crumbs i { font-style: normal; font-size: 11px; color: var(--cur-fg-subtle); }
+  .cur-dnav-back { all: unset; box-sizing: border-box; flex: none; width: 24px; height: 24px; border-radius: 4px; display: grid; place-items: center; color: var(--cur-fg-muted); cursor: pointer; }
+  .cur-dnav-back::before { content: ''; width: 16px; height: 16px; background: currentColor; ${maskCss('chevron-left', '16px')} }
+  .cur-dnav-back:hover, .cur-dnav-home:hover { background: var(--cur-bg-hover); color: var(--cur-fg-strong); }
+  .cur-dnav-home { all: unset; box-sizing: border-box; flex: none; width: 24px; height: 24px; border-radius: 4px; display: grid; place-items: center; color: var(--cur-fg-muted); cursor: pointer; }
+  .cur-dnav-home::before { content: ''; width: 14px; height: 14px; background: currentColor; ${maskCss('house', '14px')} }
+  .cur-dnav-home:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: -2px; }
+  .cur-dnav-crumb { all: unset; box-sizing: border-box; padding: 0 4px; border-radius: 4px; font: 600 11px/24px var(--cur-font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--cur-fg-muted); white-space: nowrap; cursor: pointer; }
+  .cur-dnav-crumb:hover:not(.is-text) { background: var(--cur-bg-hover); color: var(--cur-fg); }
+  .cur-dnav-crumb.is-text { cursor: default; }
+  .cur-dnav-back:focus-visible, .cur-dnav-crumb:focus-visible, .cur-dnav-row:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: -2px; }
+  .cur-dnav-head { display: flex; align-items: center; gap: 10px; margin: 8px 4px 0; min-width: 0; }
+  .cur-dnav-tile { flex: none; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--cur-accent-soft); color: var(--cur-accent); }
+  .cur-dnav-tile-ic { width: 16px; height: 16px; background: currentColor; -webkit-mask: var(--i) center / 16px no-repeat; mask: var(--i) center / 16px no-repeat; }
+  .cur-dnav-name { min-width: 0; }
+  .cur-dnav-name b { display: block; font: 600 14px/20px var(--cur-font-code); color: var(--cur-fg-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cur-dnav-name b span { font-weight: 400; color: var(--cur-fg-muted); }
+  .cur-dnav-name small { display: block; font: 400 12px/16px var(--cur-font-ui); color: var(--cur-fg-muted); }
+  .cur-dnav-filter { flex: none; display: block; padding: 8px; }
+  .cur-dnav .cur-dnav-filter input { box-sizing: border-box; width: 100%; height: 28px; padding: 0 8px 0 28px; border-radius: 6px; outline: none;
+    border: 1px solid var(--cur-field-border); color: var(--cur-fg); font: 400 13px/18px var(--cur-font-ui);
+    -webkit-appearance: none; appearance: none; background-color: var(--cur-field-bg) !important;
+    background-image: var(--cur-icon-search-muted) !important; background-position: 8px center !important; background-size: 14px !important; background-repeat: no-repeat !important; }
+  .cur-dnav-filter input:hover { border-color: var(--cur-field-border-hover); }
+  .cur-dnav-filter input:focus { border-color: var(--cur-accent); }
+  .cur-dnav-filter input::placeholder { color: var(--cur-fg-muted); }
+  .cur-dnav-list { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 0 6px 12px; }
+  .cur-dnav-sec { display: flex; align-items: center; gap: 6px; height: 28px; padding: 6px 8px 0; box-sizing: border-box; font: 600 11px/14px var(--cur-font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--cur-fg-muted); }
+  .cur-dnav-sec span { font-weight: 500; letter-spacing: 0; }
+  .cur-dnav-row { all: unset; box-sizing: border-box; position: relative; width: 100%; display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 8px; border-radius: 4px; color: var(--cur-fg); cursor: pointer; white-space: nowrap; }
+  .cur-dnav-row:hover { background: var(--cur-bg-hover); }
+  .cur-dnav-row[aria-current] { background: var(--cur-bg-active); color: var(--cur-fg-strong); }
+  .cur-dnav-row[aria-current]::before { content: ''; position: absolute; left: 0; top: 6px; bottom: 6px; width: 2px; border-radius: 1px; background: var(--cur-accent); }
+  .cur-dnav-row code { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 400 12px/28px var(--cur-font-code); }
+  .cur-dnav-row code span { color: var(--cur-fg-muted); }
+  .cur-dnav-row code mark { background: none; color: var(--cur-fg-strong); font-weight: 600; }
+  .cur-dnav-row.is-group code { flex: 1; font-size: 13px; }
+  .cur-dnav-hit code { flex: 1; }
+  .cur-dnav-row small { flex: none; margin-left: auto; font: 400 11px/1 var(--cur-font-ui); color: var(--cur-fg-muted); }
+  .cur-dnav-hit small { font-family: var(--cur-font-code); max-width: 45%; overflow: hidden; text-overflow: ellipsis; }
+  .cur-dnav-ic, .cur-dnav-go { flex: none; width: 14px; height: 14px; background: currentColor; -webkit-mask: var(--i) center / 14px no-repeat; mask: var(--i) center / 14px no-repeat; }
+  .cur-dnav-ic { color: var(--cur-syn-type); }
+  .cur-dnav-go { color: var(--cur-fg-muted); }
+  .cur-dnav-empty { padding: 8px; font-size: 12px; color: var(--cur-fg-muted); }
+  /* Revision history (DS RevisionHistory) */
+  html.cur-hist-taking body > ee-history-dialog, html.cur-hist-taking iron-overlay-backdrop { opacity: 0 !important; }
+  .cur-hist-scrim { position: fixed; inset: 0; z-index: 10050; display: grid; place-items: center; background: var(--cur-scrim); }
+  .cur-hist { width: min(960px, calc(100vw - 64px)); height: min(640px, calc(100vh - 64px)); display: flex; flex-direction: column; overflow: hidden;
+    background: var(--cur-dialog-bg); border: 1px solid var(--cur-border); border-radius: 12px; box-shadow: var(--cur-shadow-lg); color: var(--cur-fg); font: 400 13px/18px var(--cur-font-ui); }
+  .cur-hist.is-repo { width: min(560px, calc(100vw - 64px)); }
+  .cur-hist-head { flex: none; display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 8px 0 16px; border-bottom: 1px solid var(--cur-hairline); }
+  .cur-hist-ic, .cur-hist-empty-ic { flex: none; background: currentColor; -webkit-mask: var(--i) center / 100% no-repeat; mask: var(--i) center / 100% no-repeat; }
+  .cur-hist-ic { width: 16px; height: 16px; color: var(--cur-fg-muted); }
+  .cur-hist-head b { font: 600 14px/20px var(--cur-font-ui); color: var(--cur-fg-strong); }
+  .cur-hist-head code { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 13px/20px var(--cur-font-code); color: var(--cur-fg-muted); }
+  .cur-hist-x { all: unset; box-sizing: border-box; margin-left: auto; width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center; color: var(--cur-fg-muted); cursor: pointer; }
+  .cur-hist-x::before { content: ''; width: 16px; height: 16px; background: currentColor; ${maskCss('x', '16px')} }
+  .cur-hist-x:hover { background: var(--cur-bg-hover); color: var(--cur-fg-strong); }
+  .cur-hist-body { flex: 1 1 auto; min-height: 0; display: flex; }
+  .cur-hist-list { flex: none; width: 300px; overflow: auto; padding: 8px 0; outline: none; }
+  .cur-hist.is-repo .cur-hist-list { width: 100%; }
+  .cur-hist:not(.is-repo) .cur-hist-list { border-right: 1px solid var(--cur-border); }
+  .cur-hist-row { position: relative; padding: 8px 12px 8px 36px; cursor: default; }
+  .cur-hist:not(.is-repo) .cur-hist-row { cursor: pointer; }
+  .cur-hist-row::after { content: ''; position: absolute; left: 20px; top: 0; bottom: 0; width: 1px; background: var(--cur-border); }
+  .cur-hist-row:first-child::after { top: 14px; }
+  .cur-hist-row:last-child::after { bottom: calc(100% - 14px); }
+  .cur-hist-dot { position: absolute; left: 16px; top: 10px; width: 9px; height: 9px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid var(--cur-fg-muted); background: var(--cur-dialog-bg); z-index: 1; }
+  .cur-hist-row:first-child .cur-hist-dot { border-color: var(--cur-accent); background: var(--cur-accent); }
+  .cur-hist:not(.is-repo) .cur-hist-row:hover { background: var(--cur-bg-hover); }
+  .cur-hist-row[aria-selected="true"] { background: var(--cur-bg-active) !important; }
+  .cur-hist-row[aria-selected="true"]::before { content: ''; position: absolute; left: 0; top: 6px; bottom: 6px; width: 2px; border-radius: 1px; background: var(--cur-accent); }
+  .cur-hist.is-repo .cur-hist-row[aria-selected="true"] { background: none !important; }
+  .cur-hist.is-repo .cur-hist-row[aria-selected="true"]::before { display: none; }
+  .cur-hist-msg { font: 400 13px/18px var(--cur-font-ui); color: var(--cur-fg); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .cur-hist-row[aria-selected="true"] .cur-hist-msg { color: var(--cur-fg-strong); }
+  .cur-hist-meta { display: flex; align-items: center; gap: 6px; margin-top: 2px; font: 400 12px/16px var(--cur-font-ui); color: var(--cur-fg-muted); }
+  .cur-hist-latest { padding: 0 6px; border-radius: 4px; background: var(--cur-accent-soft); color: var(--cur-accent); font: 500 11px/16px var(--cur-font-ui); }
+  .cur-hist-diff { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+  .cur-hist-bar { flex: none; display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-bottom: 1px solid var(--cur-border); font: 400 12px/16px var(--cur-font-ui); color: var(--cur-fg-muted); }
+  .cur-hist-bar:empty { display: none; }
+  .cur-hist-add { font: 500 12px/16px var(--cur-font-code); color: var(--cur-success); }
+  .cur-hist-del { font: 500 12px/16px var(--cur-font-code); color: var(--cur-error); }
+  .cur-hist-toggle { all: unset; margin-left: auto; height: 24px; padding: 0 8px; border-radius: 4px; font: 500 12px/24px var(--cur-font-ui); color: var(--cur-fg-muted); cursor: pointer; }
+  .cur-hist-toggle:hover { background: var(--cur-bg-hover); color: var(--cur-fg); }
+  .cur-hist-toggle[aria-pressed="true"] { background: var(--cur-bg-active); color: var(--cur-fg-strong); }
+  .cur-hist-lines { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 4px 0 12px; font: 400 12px/20px var(--cur-font-code); }
+  .cur-hist-line { display: grid; grid-template-columns: 44px 44px 20px max-content; min-width: max-content; }
+  .cur-hist-n { padding-right: 8px; text-align: right; font-size: 11px; color: var(--cur-fg-subtle); user-select: none; }
+  .cur-hist-sign { text-align: center; user-select: none; }
+  .cur-hist-code { white-space: pre; padding-right: 16px; color: var(--cur-fg); }
+  .cur-hist-line.is-add { background: color-mix(in srgb, var(--cur-success) 14%, transparent); }
+  .cur-hist-line.is-add .cur-hist-sign { color: var(--cur-success); }
+  .cur-hist-line.is-del { background: color-mix(in srgb, var(--cur-error) 14%, transparent); }
+  .cur-hist-line.is-del .cur-hist-sign { color: var(--cur-error); }
+  .cur-hist-fold { all: unset; box-sizing: border-box; display: block; width: 100%; height: 28px; padding-left: 108px; font: 400 12px/28px var(--cur-font-ui); color: var(--cur-fg-muted); background: var(--cur-ov-04); cursor: pointer; }
+  .cur-hist-fold:hover { background: var(--cur-bg-hover); color: var(--cur-fg); }
+  .cur-hist-empty, .cur-hist-loading { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 48px 16px; text-align: center; font: 400 13px/18px var(--cur-font-ui); color: var(--cur-fg-muted); }
+  .cur-hist-list .cur-hist-empty, .cur-hist-list .cur-hist-loading { padding: 16px; }
+  .cur-hist-empty-ic { width: 20px; height: 20px; color: var(--cur-fg-muted); }
+  .cur-hist-foot { flex: none; display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 16px; border-top: 1px solid var(--cur-hairline); }
+  .cur-hist-note { flex: 1; min-width: 0; font: 400 12px/16px var(--cur-font-ui); color: var(--cur-fg-muted); }
+  .cur-hist-btn { all: unset; box-sizing: border-box; height: 28px; padding: 0 12px; border-radius: 6px; font: 500 13px/28px var(--cur-font-ui); cursor: pointer; }
+  .cur-hist-btn.is-ghost { border: 1px solid var(--cur-border); color: var(--cur-fg); }
+  .cur-hist-btn.is-ghost:hover { background: var(--cur-bg-hover); }
+  .cur-hist-btn.is-primary { background: var(--cur-accent-strong); color: #fff; }
+  .cur-hist-btn.is-primary:hover { background: var(--cur-accent-strong-hover); }
+  .cur-hist-btn:disabled { opacity: .45; cursor: default; pointer-events: none; }
+  .cur-hist-btn:focus-visible, .cur-hist-x:focus-visible, .cur-hist-toggle:focus-visible, .cur-hist-fold:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 2px; }
+  /* Scripts navigator (DS ScriptsNavigator): GEE's tree hidden, the .cur-dnav look */
+  .repo-manager.cur-snav-host { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+  .repo-manager.cur-snav-host > :is(.repo-list, .zippy.tree) { display: none !important; }
+  .repo-manager.cur-snav-host > .top-elements input.search { display: none !important; }
+  .cur-snav.is-loading .cur-dnav-list { opacity: .5; }
+  .cur-dnav-ic.cur-snav-folder { color: var(--cur-syn-type); }
+  .cur-dnav-ic.cur-snav-repo { color: var(--cur-fg-muted); }
+  .cur-dnav-ic.cur-snav-file { color: var(--cur-js-icon); }
+  .cur-snav .cur-dnav-row:not(.is-group) code { flex: 1; }
+  .cur-snav .cur-dnav-row.is-dirty code::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 6px; border-radius: 50%; background: var(--cur-fg); vertical-align: middle; }
+  .cur-snav-item { position: relative; }
+  .cur-snav-acts { position: absolute; top: 2px; right: 4px; display: none; gap: 2px; padding-left: 8px; border-radius: 4px; background: var(--cur-bg-hover); }
+  .cur-snav-item:is(:hover, :focus-within) .cur-snav-acts { display: flex; }
+  .cur-snav-item:has(> .cur-dnav-row[aria-current]) .cur-snav-acts { background: var(--cur-bg-active); }
+  .cur-snav-item:hover > .cur-dnav-row:not([aria-current]) { background: var(--cur-bg-hover); }
+  .cur-snav-act { all: unset; box-sizing: border-box; width: 24px; height: 24px; border-radius: 4px; display: grid; place-items: center; color: var(--cur-fg-muted); cursor: pointer; }
+  .cur-snav-act::before { content: ''; width: 14px; height: 14px; background: currentColor; -webkit-mask: var(--i) center / 14px no-repeat; mask: var(--i) center / 14px no-repeat; }
+  .cur-snav-act:hover { background: var(--cur-ov-08); color: var(--cur-fg-strong); }
+  .cur-snav-act.is-danger:hover { color: var(--cur-error); }
+  .cur-snav-act:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: -2px; }
+  .cur-snav-ws { display: flex; align-items: center; gap: 6px; margin: 8px 4px 0; font: 500 12px/16px var(--cur-font-ui); color: var(--cur-accent); }
+  .cur-snav-ws-ic { flex: none; width: 14px; height: 14px; background: currentColor; -webkit-mask: var(--i) center / 14px no-repeat; mask: var(--i) center / 14px no-repeat; }
+  body > .ee-renamer.cur-snav-renamer { position: fixed !important; z-index: 1000; display: flex; align-items: center; gap: 4px; height: 28px; box-sizing: border-box; }
+  body > .ee-renamer.cur-snav-renamer input { flex: 1; min-width: 0; height: 28px !important; box-sizing: border-box; padding: 0 8px !important; border-radius: 6px !important;
+    border: 1px solid var(--cur-accent) !important; background: var(--cur-field-bg) !important; color: var(--cur-fg) !important; font: 400 12px/18px var(--cur-font-code) !important; box-shadow: none !important; }
+  .cur-snav-when { flex: none; margin-left: auto; font: 400 11px/1 var(--cur-font-ui); color: var(--cur-fg-muted); }
+  .cur-snav-item:is(:hover, :focus-within) .cur-snav-when { visibility: hidden; }
+  .cur-snav-tools { display: flex; gap: 2px; margin-left: auto; }
+  .cur-snav-act[aria-expanded="true"] { background: var(--cur-ov-08); color: var(--cur-fg-strong); }
+  .cur-snav-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .cur-snav-new { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 6px; border: 1px solid var(--cur-border); font: 500 12px/1 var(--cur-font-ui); color: var(--cur-fg); cursor: pointer; }
+  .cur-snav-new:hover { background: var(--cur-bg-hover); }
+  #cur-doc .cur-doc-kind { flex: none; display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px;
+    background: var(--cur-bg-hover); color: var(--cur-fg-muted); font: 500 11px/1 var(--cur-font-ui); }
+  #cur-doc .cur-doc-btn { all: unset; box-sizing: border-box; flex: none; width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center;
+    color: var(--cur-fg-muted); cursor: pointer; }
+  #cur-doc .cur-doc-btn::before { content: ''; width: 16px; height: 16px; background: currentColor;
+    -webkit-mask: var(--i) center / 16px no-repeat; mask: var(--i) center / 16px no-repeat; }
+  #cur-doc .cur-doc-btn:hover { background: var(--cur-bg-hover); color: var(--cur-fg-strong); }
+  #cur-doc .cur-doc-btn:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: -2px; }
+  #cur-doc .cur-doc-title { margin: 12px 0 10px; font: 600 14px/20px var(--cur-font-code); color: var(--cur-fg-strong); overflow-wrap: anywhere; }
+  #cur-doc .cur-doc-sig { margin: 0; padding: 12px 14px; background: var(--cur-bg-side); border: 1px solid var(--cur-border); border-radius: 10px;
+    font: 400 13px/20px var(--cur-font-code); color: var(--cur-syn-punct); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+  #cur-doc .cur-doc-sig .f { color: var(--cur-syn-function); }
+  #cur-doc .cur-doc-sig .p { color: var(--cur-syn-param); }
+  #cur-doc .cur-doc-sig .t { color: var(--cur-syn-type); }
+  #cur-doc .cur-doc-sig .v { color: var(--cur-syn-number); }
+  #cur-doc .cur-doc-sig .s { color: var(--cur-syn-string); }
+  #cur-doc .cur-doc-desc { margin-top: 16px; user-select: text; }
+  #cur-doc .cur-doc-desc p { margin: 0 0 8px; }
+  #cur-doc .cur-doc-sec { margin-top: 24px; }
+  #cur-doc .cur-doc-sec > .cur-doc-ov { display: flex; align-items: center; gap: 8px; height: 28px; }
+  #cur-doc .cur-doc-sec > .cur-doc-ov span { font-weight: 500; letter-spacing: 0; }
+  /* one grid for the table (columns as wide as their content, up to 200 / 140px), rows as subgrids */
+  #cur-doc .cur-doc-args { display: grid; grid-template-columns: fit-content(200px) fit-content(140px) minmax(0, 1fr); column-gap: 16px;
+    border-top: 1px solid var(--cur-border); }
+  #cur-doc .cur-doc-arg { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid;
+    padding: 8px 0; border-bottom: 1px solid var(--cur-border); font: 400 12px/18px var(--cur-font-code); user-select: text; }
+  #cur-doc .cur-doc-arg .n { color: var(--cur-syn-param); overflow-wrap: anywhere; }
+  #cur-doc .cur-doc-arg .n small { display: block; font: 400 11px/16px var(--cur-font-ui); color: var(--cur-fg-muted); }
+  #cur-doc .cur-doc-arg .t { color: var(--cur-syn-type); overflow-wrap: anywhere; }
+  #cur-doc .cur-doc-arg .d { font: 400 12px/18px var(--cur-font-ui); color: var(--cur-fg-muted); }
+  #cur-doc .cur-doc-arg .d code { font: 400 12px var(--cur-font-code); color: var(--cur-syn-number); }
+  #cur-doc .cur-doc-arg.is-head { padding: 0; height: 28px; align-items: center; }
+  #cur-doc .cur-doc-arg.is-head > span { font: 600 11px/14px var(--cur-font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--cur-fg-muted); }
+  #cur-doc .cur-doc-ret { padding: 8px 0; border-top: 1px solid var(--cur-border); font: 400 12px/18px var(--cur-font-code); color: var(--cur-syn-type); }
+  #cur-doc .cur-doc-empty { padding: 8px 0; border-top: 1px solid var(--cur-border); font-size: 12px; color: var(--cur-fg-muted); }
+  #cur-doc .cur-doc-more { display: inline-flex; align-items: center; gap: 6px; margin-top: 24px; color: var(--cur-accent); font: 500 12px/16px var(--cur-font-ui); text-decoration: none; }
+  #cur-doc .cur-doc-more::before { content: ''; width: 14px; height: 14px; background: currentColor; ${maskCss('external-link', '14px')} }
+  #cur-doc .cur-doc-more:hover { text-decoration: underline; }
+  /* a narrow editor: tighter margins (cur-doc-narrow, from a ResizeObserver) */
+  #cur-doc.cur-doc-narrow .cur-doc-main { padding: 16px 20px 32px; }
   #cur-editor-tabs .cur-etab .cur-etab-label { overflow: hidden; text-overflow: ellipsis; }
   #cur-editor-tabs .cur-etab:hover { color: var(--cur-fg); background: var(--cur-bg-hover); }
   #cur-editor-tabs .cur-etab[aria-selected="true"] { color: var(--cur-fg-strong); background: var(--cur-bg); }
@@ -2957,6 +3174,64 @@
   // Shadow-DOM CSS — one shared sheet, scoped per component with :host(<tag>)
   // ---------------------------------------------------------------------------
   const SHADOW_CSS = `
+  /* the save dialog's workspace hint (prefillSave, DS ScriptsNavigator) */
+  /* GEE's save / create dialog (ee-commit-config-dialog; decorateCommit marks its parts cur-field / cur-commit):
+     labels, one field joining the repository and the path, the description, the workspace hint */
+  :host(ee-dialog[cur-commit]) paper-dialog { width: 480px !important; max-width: calc(100vw - 32px) !important; }
+  :host(ee-dialog[cur-commit]) paper-dialog-scrollable { overflow: visible !important; }
+  :host(ee-commit-config-dialog) .save-script-content { display: grid; gap: 16px; padding: 16px; box-sizing: border-box; font: 400 13px/18px var(--cur-font-ui); color: var(--cur-fg); }
+  :host(ee-commit-config-dialog) .form-field { margin: 0 !important; padding: 0 !important; }
+  :host(ee-commit-config-dialog) .form-field .header { margin: 0 0 6px !important; padding: 0 !important; font: 500 12px/16px var(--cur-font-ui) !important; color: var(--cur-fg-muted) !important; }
+  :host(ee-commit-config-dialog) .path-picker, :host(ee-commit-config-dialog) .description ee-input {
+    display: flex; align-items: stretch; height: 36px; box-sizing: border-box; margin: 0 !important; overflow: clip;
+    border: 1px solid var(--cur-field-border); border-radius: 6px; background: var(--cur-field-bg); }
+  :host(ee-commit-config-dialog) .path-picker:hover, :host(ee-commit-config-dialog) .description ee-input:hover { border-color: var(--cur-field-border-hover); }
+  :host(ee-commit-config-dialog) .path-picker:focus-within, :host(ee-commit-config-dialog) .description ee-input:focus-within {
+    border-color: var(--cur-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cur-accent) 18%, transparent); }
+  :host(ee-commit-config-dialog) .path-picker ee-dropdown-menu { flex: 0 1 auto; min-width: 0; max-width: calc(100% - 150px); margin: 0 !important; display: flex; align-items: center;
+    background: var(--cur-ov-04); border-right: 1px solid var(--cur-field-border); }
+  :host(ee-commit-config-dialog) .path-picker ee-input { flex: 1 1 auto; min-width: 0; margin: 0 !important; display: flex; align-items: center; }
+  :host(ee-commit-config-dialog) .description ee-input { width: 100%; align-items: center; }
+  /* locked to the workspace (prefillSave): no repository select, the workspace before the name */
+  :host(ee-commit-config-dialog[cur-ws]) .path-picker ee-dropdown-menu { display: none !important; }
+  :host(ee-commit-config-dialog) .cur-ws-path { flex: 0 1 auto; min-width: 0; max-width: calc(100% - 150px); display: flex !important; align-items: center; gap: 8px;
+    margin: 0 !important; padding: 0 0 0 10px !important; box-sizing: border-box; font: 400 13px/34px var(--cur-font-code); color: var(--cur-fg-muted); }
+  :host(ee-commit-config-dialog) .cur-ws-path::before { content: ''; flex: none; width: 14px; height: 14px; background: var(--cur-accent);
+    -webkit-mask: var(--cur-icon-folder-check) center / 14px no-repeat; mask: var(--cur-icon-folder-check) center / 14px no-repeat; }
+  :host(ee-commit-config-dialog) .cur-ws-path > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  :host(ee-commit-config-dialog) .cur-commit-hint { margin-top: 6px; font: 400 12px/16px var(--cur-font-ui); color: var(--cur-fg-muted); }
+  :host(ee-commit-config-dialog) .cur-ws-hint { margin-top: 8px; font: 400 12px/16px var(--cur-font-ui); color: var(--cur-fg-muted); }
+  :host(ee-commit-config-dialog) .cur-ws-change { all: unset; font-weight: 500; color: var(--cur-accent); cursor: pointer; }
+  :host(ee-commit-config-dialog) .cur-ws-change:hover { text-decoration: underline; }
+  :host(ee-commit-config-dialog) .cur-ws-change:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 2px; border-radius: 2px; }
+  /* the inputs inside: no floating label, no underline, no box of their own */
+  :host(ee-input[cur-field]) { display: flex; align-items: center; }
+  :host(ee-input[cur-field]) paper-input { flex: 1; min-width: 0; width: 100%; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+  :host(paper-input[cur-field]) label { display: none !important; }
+  :host(paper-input[cur-field]) input { width: 100% !important; min-width: 0 !important; box-sizing: border-box !important; height: 34px !important; padding: 0 10px !important; margin: 0 !important; border: 0 !important; outline: none !important; background: transparent !important;
+    font: 400 13px/18px var(--cur-font-code) !important; color: var(--cur-fg) !important; caret-color: var(--cur-accent); }
+  :host(paper-input[cur-field][cur-plain]) input { font-family: var(--cur-font-ui) !important; }
+  :host(paper-input[cur-field][cur-tight]) input { padding-left: 5px !important; }
+  :host(paper-input[cur-field]) input::placeholder { color: var(--cur-fg-muted) !important; }
+  :host(paper-input-container[cur-field]) { padding: 0 !important; margin: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+  :host(paper-input-container[cur-field]) .floated-label-placeholder, :host(paper-input-container[cur-field]) .underline { display: none !important; }
+  :host(paper-input-container[cur-field]) :is(.input-wrapper, .input-content) { padding: 0 !important; margin: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+  :host(paper-input-container[cur-field]) .add-on-content { position: absolute; }
+  :host(ee-dropdown-menu[cur-field]) paper-dropdown-menu-light { margin: 0 !important; padding: 0 !important; width: 100%; }
+  :host(paper-dropdown-menu-light[cur-field]) .dropdown-trigger { display: flex !important; align-items: center; gap: 4px; height: 34px; padding: 0 8px 0 10px !important; box-sizing: border-box; border: 0 !important; cursor: pointer; }
+  :host(paper-dropdown-menu-light[cur-field]) .dropdown-trigger::before, :host(paper-dropdown-menu-light[cur-field]) .dropdown-trigger::after { display: none !important; }
+  :host(paper-dropdown-menu-light[cur-field]) label { display: none !important; }
+  :host(paper-dropdown-menu-light[cur-field]) #input { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 !important; border: 0 !important;
+    font: 400 13px/18px var(--cur-font-code) !important; color: var(--cur-fg) !important; }
+  :host(paper-dropdown-menu-light[cur-field]) iron-icon { position: static !important; flex: none; width: 16px !important; height: 16px !important; margin: 0 !important; color: var(--cur-fg-muted) !important; }
+  :host(paper-dropdown-menu-light[cur-field]) .error { display: none !important; }
+  /* its list: a .cur-menu-like card, 28px rows, the code font, the chosen one on --cur-bg-active */
+  :host(ee-dropdown-menu[cur-field]) paper-listbox { padding: 4px !important; background: var(--cur-bg-elev) !important; border-radius: 8px; }
+  :host(ee-dropdown-menu[cur-field]) paper-item { min-height: 28px !important; height: 28px; padding: 0 10px !important; border-radius: 4px; display: block !important; line-height: 28px !important;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 400 12px/28px var(--cur-font-code) !important; color: var(--cur-fg) !important; background: none !important; }
+  :host(ee-dropdown-menu[cur-field]) paper-item:hover, :host(ee-dropdown-menu[cur-field]) paper-item:focus { background: var(--cur-bg-hover) !important; }
+  :host(ee-dropdown-menu[cur-field]) paper-item.iron-selected { background: var(--cur-bg-active) !important; color: var(--cur-fg-strong) !important; font-weight: 600 !important; }
+  :host(ee-dropdown-menu[cur-field]) paper-item::before { display: none !important; }
   /* NB: never set font-family on a bare :host — icon components (mwc-icon, iron-icon)
      rely on it for their ligature fonts. Fonts inherit from <body> anyway. */
   img[src*="_black_"], img[src*="black_24dp"], img[src*="black_18dp"] { filter: invert(.8); }
@@ -7587,9 +7862,71 @@
     });
   };
 
+  // ----- the script repositories' API (git underneath: earthengine.googlesource.com) -----
+  // GEE's /repo/* endpoints need the XSRF headers GEE itself sends; they are noted as GEE sets them.
+  const REPO_XSRF = {};
+  {
+    const P = XMLHttpRequest.prototype;
+    const setHeader = P.setRequestHeader;
+    P.setRequestHeader = function (k, v) { if (/xsrf/i.test(k)) REPO_XSRF[k] = v; return setHeader.apply(this, arguments); };
+  }
+  let repoBusy = 0;
+  const repoGet = async (ep, params) => {
+    if (!Object.keys(REPO_XSRF).length) await waitFor(() => Object.keys(REPO_XSRF).length, 8000);
+    while (repoBusy >= 4) await sleep(60); // at most four at once (a folder asks one per script)
+    repoBusy++;
+    try { return await repoFetch(ep, params); } finally { repoBusy--; }
+  };
+  const repoFetch = async (ep, params) => {
+    const r = await fetch(`/repo/${ep}?${new URLSearchParams(params)}`, { headers: { ...REPO_XSRF }, credentials: 'same-origin' });
+    if (!r.ok) throw new Error(`repo/${ep}: ${r.status}`);
+    return JSON.parse((await r.text()).replace(/^\)\]\}'\n?/, ''));
+  };
+  // a file's commits ({ sha, timestamp, author, message, deleted }, newest first) and its text at a commit
+  const HIST_CACHE = new Map();
+  const fileHistory = (repo, path, fresh = false) => {
+    const key = `${repo}:${path}`;
+    const hit = HIST_CACHE.get(key);
+    if (hit && !fresh && Date.now() - hit.at < 60000) return hit.p;
+    const p = repoGet('file/history', { repo, path });
+    HIST_CACHE.set(key, { at: Date.now(), p });
+    p.catch(() => HIST_CACHE.delete(key));
+    return p;
+  };
+  const TEXT_CACHE = new Map();
+  const fileAt = (repo, path, sha) => {
+    const key = `${repo}:${path}@${sha}`;
+    if (!TEXT_CACHE.has(key)) {
+      const p = repoGet('file/load', sha ? { repo, path, base: sha } : { repo, path });
+      TEXT_CACHE.set(key, p);
+      p.catch(() => TEXT_CACHE.delete(key));
+    }
+    return TEXT_CACHE.get(key);
+  };
+  const GIT_HOST = 'https://earthengine.googlesource.com';
+  const gitWeb = (repo, path) => `${GIT_HOST}/${repo}${path ? `/+/refs/heads/master/${path.split('/').map(encodeURIComponent).join('/')}` : ''}`;
+  const scriptLink = (repo, path) => `https://code.earthengine.google.com/?scriptPath=${encodeURIComponent(`${repo}:${path}`)}`;
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const relTime = (ts) => {
+    const s = Date.now() / 1000 - ts;
+    if (s < 60) return 'now';
+    if (s < 3600) return `${Math.floor(s / 60)}m`;
+    if (s < 86400) return `${Math.floor(s / 3600)}h`;
+    if (s < 30 * 86400) return `${Math.floor(s / 86400)}d`;
+    const d = new Date(ts * 1000);
+    if (s < 365 * 86400) return `${Math.max(1, Math.floor(s / (30 * 86400)))}mo`;
+    return `${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  };
+  const authorName = (a) => String(a || '').replace(/\s*<[^>]*>\s*$/, '');
+  const fullTime = (ts) => {
+    const d = new Date(ts * 1000);
+    return `${MONTHS[d.getMonth()]} ${d.getDate()} ${d.getFullYear()}, ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  };
+
   // ----- script tree helpers -----
   const itemName = (item) => {
-    const n = item.querySelector(':scope > drag-and-drop .tree-item-name') || item.querySelector(':scope > drag-and-drop');
+    const n = item.querySelector(':scope > drag-and-drop .tree-item-name, :scope > ee-zippy > [slot=header] .tree-item-name')
+      || item.querySelector(':scope > drag-and-drop');
     return n ? n.textContent.trim() : '';
   };
   const repoName = (zippy) => {
@@ -7620,7 +7957,7 @@
         let it = find();
         if (!it) { // expand this level once, then wait for GEE to load it
           const toggle = owner.classList.contains('zippy')
-            ? owner.querySelector(':scope > .header') : owner.querySelector(':scope > drag-and-drop');
+            ? owner.querySelector(':scope > .header') : owner.querySelector(':scope > ee-zippy > [slot=header], :scope > drag-and-drop');
           if (toggle) toggle.click();
           it = await waitFor(find, 6000);
         }
@@ -7714,31 +8051,55 @@
     strip.textContent = '';
     const live = scriptTitle();
     for (const t of tabs) {
-      const isActive = t.id === activeId;
+      const loaded = t.id === activeId;
+      const isActive = loaded && !docActive;
       const el = document.createElement('div');
       el.className = 'cur-etab';
       el.setAttribute('role', 'tab');
       el.setAttribute('aria-selected', String(isActive));
       el.dataset.kind = t.kind;
       el.title = t.names ? `${t.names[0]}:${t.names.slice(1).join('/')}` : t.label;
-      const dirty = isActive ? live.dirty : (t.dirty || (t.kind === 'new' && !!t.text));
+      const dirty = loaded ? live.dirty : (t.dirty || (t.kind === 'new' && !!t.text));
       if (dirty) el.dataset.dirty = '';
       if (t.confirm) el.dataset.confirm = '';
-      if (busy && isActive) el.dataset.busy = '';
+      if (busy && loaded) el.dataset.busy = '';
       const label = document.createElement('span');
       label.className = 'cur-etab-label';
-      label.textContent = isActive ? live.label : t.label;
+      label.textContent = loaded ? live.label : t.label;
       const close = document.createElement('button');
       close.type = 'button';
       close.className = 'cur-etab-close';
       close.title = t.confirm ? 'Unsaved changes: click again to discard' : 'Close';
       close.setAttribute('aria-label', close.title);
       close.addEventListener('click', (e) => { e.stopPropagation(); closeTab(t.id); });
-      el.addEventListener('click', () => activate(t.id));
+      el.addEventListener('click', () => showScript(t.id));
       el.addEventListener('auxclick', (e) => { if (e.button === 1) closeTab(t.id); });
       el.append(label, close);
       strip.appendChild(el);
       if (isActive) setTimeout(() => el.scrollIntoView({ block: 'nearest', inline: 'nearest' }), 0);
+    }
+    for (const d of docTabs) {
+      const el = document.createElement('div');
+      el.className = 'cur-etab';
+      el.setAttribute('role', 'tab');
+      el.setAttribute('aria-selected', String(d.id === docActive));
+      el.dataset.kind = 'doc';
+      el.title = `Documentation: ${d.name}`;
+      // a special tab, never a script: the book icon, then the member's own name
+      const label = document.createElement('span');
+      label.className = 'cur-etab-label';
+      label.textContent = d.name.split('.').pop();
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.className = 'cur-etab-close';
+      close.title = 'Close';
+      close.setAttribute('aria-label', 'Close');
+      close.addEventListener('click', (e) => { e.stopPropagation(); closeDoc(d.id); });
+      el.addEventListener('click', () => showDoc(d.id));
+      el.addEventListener('auxclick', (e) => { if (e.button === 1) closeDoc(d.id); });
+      el.append(label, close);
+      strip.appendChild(el);
+      if (d.id === docActive) setTimeout(() => el.scrollIntoView({ block: 'nearest', inline: 'nearest' }), 0);
     }
     const plus = document.createElement('button');
     plus.type = 'button';
@@ -7797,6 +8158,7 @@
   });
 
   const newTab = () => withBusy(async () => {
+    hideDoc();
     stashActive();
     const t = { id: newId(), kind: 'new', names: null, label: NEW_LABEL, dirty: false, text: '' };
     if (await clearScript()) { tabs.push(t); activeId = t.id; redrawMapAfterSwitch(); }
@@ -7905,10 +8267,11 @@
 
     // tree clicks: stash the current tab first, then let GEE open the script
     document.addEventListener('click', (e) => {
-      if (busy || !e.isTrusted) return;
+      if (busy || !(e.isTrusted || e.orbitNav)) return;
       const item = e.target.closest && e.target.closest('.tree-item.tree-file');
       if (!item || e.target.closest('.button')) return;
       const names = treePathOf(item);
+      if (docActive) { hideDoc(); renderTabs(); }
       const cur2 = activeTab();
       if (cur2 && tabKey(cur2) === names.join('/')) return;
       stashActive();
@@ -7921,6 +8284,1197 @@
     let saveTimer = 0;
     const ed2 = aceEditor();
     if (ed2) ed2.on('change', () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => { if (!busy) save(); }, 800); });
+    initDocTabs();
+    initScriptNav();
+  };
+
+  // ----- doc tabs (DS DocsPage, board 6.3): a method's reference opened as an editor tab -----
+  // GEE opens one ee-docs-popup (appended to <body>, its `node` holding the method: name, signature
+  // {args, description, returns}, isStatic, isConstructor) wherever a method is asked for; Orbit closes
+  // it at once (it is never seen: html.cur-tabs hides it) and shows the method in a doc tab instead.
+  // The script stays loaded in GEE's editor underneath, so its tab, Run and the map keep working.
+  const DOCS_KEY = 'orbit.docTabs';
+  let docTabs = [];
+  let docActive = null;
+  let docIndex = null;
+  const docNodes = () => {
+    if (docIndex && docIndex.size > 100) return docIndex;
+    const map = new Map();
+    const list = document.querySelector('ee-docs-list');
+    const walk = (root) => {
+      for (const n of root.querySelectorAll('ee-node-summary')) if (n.node && n.node.name) map.set(n.node.name, n.node);
+      for (const e of root.querySelectorAll('*')) if (e.shadowRoot) walk(e.shadowRoot);
+    };
+    if (list && list.shadowRoot) walk(list.shadowRoot);
+    docIndex = map;
+    return map;
+  };
+  const plainNode = (n) => ({
+    name: n.name, isStatic: !!n.isStatic, isConstructor: !!n.isConstructor, isFunction: !!n.isFunction, typeName: n.typeName,
+    signature: n.signature ? {
+      description: n.signature.description || '', returns: n.signature.returns || '',
+      args: (n.signature.args || []).map((a) => ({ name: a.name, type: a.type, optional: !!a.optional, default: a.default, description: a.description || '' })),
+    } : null,
+  });
+  const saveDocs = () => {
+    try { localStorage.setItem(DOCS_KEY, JSON.stringify(docTabs.map(({ id, name, node }) => ({ id, name, node })))); } catch (_) { /* quota */ }
+  };
+  const docView = () => {
+    const panel = document.querySelector('.editor-panel');
+    if (!panel) return null;
+    let v = document.getElementById('cur-doc');
+    if (!v || v.parentElement !== panel) {
+      v = document.createElement('div');
+      v.id = 'cur-doc';
+      panel.appendChild(v);
+      const el = v;
+      new ResizeObserver(() => el.classList.toggle('cur-doc-narrow', el.clientWidth > 0 && el.clientWidth < 720)).observe(el);
+      // GEE cancels wheel events over the editor panel (they are Ace's), so the page and its outline
+      // would never scroll: the doc view scrolls its own panes and keeps the event to itself
+      v.addEventListener('wheel', (e) => {
+        const box = e.target.closest && e.target.closest('.cur-doc-main');
+        e.stopPropagation();
+        if (!box) return;
+        const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? box.clientHeight : 1;
+        box.scrollBy({ left: e.deltaX * k, top: e.deltaY * k });
+        e.preventDefault();
+      }, { passive: false });
+    }
+    return v;
+  };
+  const syncDocView = () => {
+    const panel = document.querySelector('.editor-panel');
+    const d = docTabs.find((x) => x.id === docActive);
+    if (!panel) return;
+    panel.classList.toggle('cur-doc-on', !!d);
+    if (d) renderDoc(docView(), d);
+    else {
+      const ed = aceEditor();
+      if (ed) setTimeout(() => ed.resize(true), 0);
+    }
+  };
+  const hideDoc = () => { if (docActive) { docActive = null; syncDocView(); markDocNav(); } };
+  const showScript = (id) => {
+    if (docActive) { hideDoc(); renderTabs(); }
+    if (id !== activeId) activate(id);
+  };
+  const showDoc = (id) => {
+    if (busy) return;
+    docActive = id;
+    syncDocView();
+    renderTabs();
+    markDocNav();
+  };
+  // there is one doc tab: a method asked for replaces the one on show
+  const openDoc = (node) => {
+    const name = node && node.name;
+    if (!name) return;
+    let d = docTabs[0];
+    if (!d) { d = { id: newId() }; docTabs = [d]; }
+    Object.assign(d, { name, node: plainNode(node) });
+    saveDocs();
+    showDoc(d.id);
+  };
+  const closeDoc = (id) => {
+    const i = docTabs.findIndex((x) => x.id === id);
+    if (i < 0) return;
+    docTabs.splice(i, 1);
+    if (docActive === id) {
+      const next = docTabs[i] || docTabs[i - 1];
+      docActive = next ? next.id : null;
+      syncDocView();
+    }
+    saveDocs();
+    renderTabs();
+  };
+  const docUrl = (name) => `https://developers.google.com/earth-engine/apidocs/${name.toLowerCase().replace(/\./g, '-')}`;
+  const docKind = (n) => (n.isConstructor ? 'Constructor' : !n.isFunction ? (n.typeName || 'Object')
+    : n.isStatic ? (n.name.split('.').length > 2 || !/^ee\./.test(n.name) ? 'Static method' : 'Function') : 'Method');
+  // what the page shows: the receiver of an instance method is its first argument
+  const docParts = (n) => {
+    const segs = n.name.split('.');
+    const method = segs[segs.length - 1];
+    const parent = segs.slice(0, -1).join('.');
+    const args = (n.signature && n.signature.args) || [];
+    const instance = n.isFunction && !n.isStatic && args.length > 0;
+    return { method, parent, receiver: instance ? args[0] : null, args: instance ? args.slice(1) : args };
+  };
+  const docEsc = (t) => String(t).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  const docValue = (v) => {
+    const t = typeof v === 'string' ? JSON.stringify(v) : String(v);
+    return `<span class="${typeof v === 'string' ? 's' : 'v'}">${docEsc(t)}</span>`;
+  };
+  const docSignature = (n, plain = false) => {
+    const { method, parent, receiver, args } = docParts(n);
+    const head = receiver ? `${receiver.name}.` : (parent ? `${parent}.` : '');
+    const fn = n.isConstructor && !receiver ? n.name : method;
+    if (plain) {
+      const list = args.map((a) => `${a.name}${a.optional ? '?' : ''}: ${a.type}${a.default !== undefined && a.default !== null ? ` = ${JSON.stringify(a.default)}` : ''}`);
+      return `${n.isConstructor ? fn : head + fn}(${list.join(', ')})${n.signature && n.signature.returns ? ` → ${n.signature.returns}` : ''}`;
+    }
+    const one = (a) => `<span class="p">${docEsc(a.name)}</span>: <span class="t">${docEsc(a.type)}</span>${a.optional && a.default !== undefined ? ` = ${docValue(a.default)}` : ''}`;
+    const list = args.length > 2 ? `\n${args.map((a) => `  ${one(a)}`).join(',\n')}\n` : args.map(one).join(', ');
+    const pre = n.isConstructor && !receiver ? `<span class="f">${docEsc(fn)}</span>` : `${receiver ? `<span class="p">${docEsc(receiver.name)}</span>.` : docEsc(head)}<span class="f">${docEsc(fn)}</span>`;
+    const ret = n.signature && n.signature.returns ? ` → <span class="t">${docEsc(n.signature.returns)}</span>` : '';
+    return `${pre}(${list})${ret}`;
+  };
+  const insertDoc = (n) => {
+    const { receiver, args } = docParts(n);
+    const req = args.filter((a) => !a.optional).map((a) => a.name).join(', ');
+    const text = receiver ? `.${docParts(n).method}(${req})` : `${n.name}(${req})`;
+    hideDoc();
+    renderTabs();
+    const ed = aceEditor();
+    if (!ed) return;
+    ed.insert(text);
+    ed.focus();
+  };
+  const renderDoc = (v, d) => {
+    const n = d.node;
+    const { method, parent, receiver, args } = docParts(n);
+    const sig = n.signature;
+    const desc = sig && sig.description ? sig.description.split(/\n+/).filter(Boolean).map((p) => `<p>${docEsc(p)}</p>`).join('') : '';
+    const argRow = (a, recv = false) => `<div class="cur-doc-arg"><span class="n">${docEsc(a.name)}<small>${recv ? 'this object' : a.optional ? 'optional' : 'required'}</small></span>`
+      + `<span class="t">${docEsc(a.type)}</span><span class="d">${docEsc(a.description)}${a.optional && a.default !== undefined ? `${a.description ? ' ' : ''}Default: <code>${docEsc(typeof a.default === 'string' ? JSON.stringify(a.default) : String(a.default))}</code>` : ''}</span></div>`;
+    const all = (receiver ? [argRow(receiver, true)] : []).concat(args.map((a) => argRow(a)));
+    v.innerHTML = `<div class="cur-doc-main"><div class="cur-doc-inner">
+      <div class="cur-doc-head"><div class="cur-doc-crumbs"><button type="button" class="cur-doc-ov cur-doc-crumb" title="Show ${docEsc(parent || n.name)} in Docs">${docEsc(parent.split('.').join(' · ') || n.name)}</button><span class="cur-doc-kind">${docEsc(docKind(n))}</span></div>
+        <button type="button" class="cur-doc-btn" data-act="copy" style="--i: var(--cur-icon-copy)" title="Copy signature" aria-label="Copy signature"></button>
+        <button type="button" class="cur-doc-btn" data-act="insert" style="--i: var(--cur-icon-import)" title="Insert into script" aria-label="Insert into script"></button>
+        <a class="cur-doc-btn" href="${docUrl(n.name)}" target="_blank" rel="noopener" style="--i: var(--cur-icon-external-link)" title="Open in the Earth Engine reference" aria-label="Open in the Earth Engine reference"></a></div>
+      <h1 class="cur-doc-title">${docEsc(n.isConstructor ? n.name : method)}</h1>
+      ${sig ? `<pre class="cur-doc-sig">${docSignature(n)}</pre>` : ''}
+      ${desc ? `<div class="cur-doc-desc">${desc}</div>` : ''}
+      ${sig ? `<section class="cur-doc-sec"><h2 class="cur-doc-ov">Arguments <span>${all.length}</span></h2>${all.length
+        ? `<div class="cur-doc-args"><div class="cur-doc-arg is-head"><span>Name</span><span>Type</span><span>Description</span></div>${all.join('')}</div>`
+        : '<div class="cur-doc-empty">No arguments.</div>'}</section>` : ''}
+      ${sig && sig.returns ? `<section class="cur-doc-sec"><h2 class="cur-doc-ov">Returns</h2><div class="cur-doc-ret">${docEsc(sig.returns)}</div></section>` : ''}
+      <a class="cur-doc-more" href="${docUrl(n.name)}" target="_blank" rel="noopener">Open in the Earth Engine reference</a>
+    </div></div>`;
+    v.querySelector('[data-act="copy"]').addEventListener('click', (e) => {
+      copyText(docSignature(n, true));
+      const b = e.currentTarget;
+      b.style.setProperty('--i', 'var(--cur-icon-check)');
+      setTimeout(() => b.style.setProperty('--i', 'var(--cur-icon-copy)'), 1200);
+    });
+    v.querySelector('[data-act="insert"]').addEventListener('click', () => insertDoc(n));
+    v.querySelector('.cur-doc-crumb').addEventListener('click', () => revealInDocNav(n.isConstructor ? n.name : parent));
+    const main = v.querySelector('.cur-doc-main');
+    if (main) main.scrollTop = 0;
+  };
+  // ----- Docs navigator (DS DocsNavigator, board 6.1 / 6.3): the Docs side panel as screens -----
+  // GEE's ee-docs-list (one tree of ee-zippy groups holding ee-node-summary members) stays in the DOM,
+  // hidden; its groups become screens: all groups first, then one group per screen (deeper groups open
+  // one more screen). A member opens in the doc tab. The path on show is kept in orbit.docsPath.
+  const DOCS_PATH_KEY = 'orbit.docsPath';
+  let docTree = null;
+  let docPath = [];
+  let docFilter = '';
+  try { const p = JSON.parse(localStorage.getItem(DOCS_PATH_KEY) || '[]'); if (Array.isArray(p)) docPath = p.filter((x) => typeof x === 'string'); } catch (_) { /* ignore */ }
+  const buildDocTree = () => {
+    const list = document.querySelector('ee-docs-list');
+    const sr = list && list.shadowRoot;
+    if (!sr) return null;
+    const slot = (z, name) => [...z.children].find((c) => c.getAttribute('slot') === name);
+    const group = (z) => {
+      const h = slot(z, 'header');
+      const b = slot(z, 'body');
+      const g = { title: h ? h.textContent.trim() : '', groups: [], members: [] };
+      for (const c of (b ? b.children : [])) {
+        if (c.tagName === 'EE-ZIPPY') g.groups.push(group(c));
+        else if (c.tagName === 'EE-NODE-SUMMARY' && c.node && c.node.name) g.members.push(c.node);
+      }
+      g.total = g.members.length + g.groups.reduce((t, x) => t + x.total, 0);
+      return g;
+    };
+    const root = { title: '', groups: [...sr.children].filter((c) => c.tagName === 'EE-ZIPPY').map(group), members: [] };
+    root.total = root.groups.reduce((t, x) => t + x.total, 0);
+    return root.groups.length && root.total > 100 ? root : null;
+  };
+  const docGroupAt = (path) => {
+    let g = docTree;
+    const chain = [];
+    for (const t of path) {
+      const next = g && g.groups.find((x) => x.title === t);
+      if (!next) break;
+      chain.push(next);
+      g = next;
+    }
+    return chain;
+  };
+  const docAllMembers = (g, out = []) => { out.push(...g.members); g.groups.forEach((x) => docAllMembers(x, out)); return out; };
+  const docArgs = (n) => {
+    const args = (n.signature && n.signature.args) || [];
+    return (n.isFunction && !n.isStatic ? args.slice(1) : args).map((a) => a.name).join(', ');
+  };
+  const dnEl = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const dnIcon = (icon, cls = 'cur-dnav-ic') => { const e = dnEl('span', cls); e.style.setProperty('--i', `var(--cur-icon-${icon})`); return e; };
+  const dnSec = (label, count) => {
+    const h = dnEl('div', 'cur-dnav-sec', label);
+    if (count != null) h.append(' ', dnEl('span', '', String(count)));
+    return h;
+  };
+  const dnGroupRow = (g, label = g.title) => {
+    const b = dnEl('button', 'cur-dnav-row is-group');
+    b.type = 'button';
+    b.title = g.title;
+    b.append(dnIcon('braces'), dnEl('code', '', label), dnEl('small', '', String(g.total)), dnIcon('chevron', 'cur-dnav-go'));
+    b.addEventListener('click', () => { docPath = [...docPath, g.title]; docFilter = ''; renderDocNav(true); });
+    return b;
+  };
+  const dnMemberRow = (n, label, hit = '') => {
+    const b = dnEl('button', `cur-dnav-row${hit ? ' cur-dnav-hit' : ''}`);
+    b.type = 'button';
+    b.title = n.name;
+    b.dataset.name = n.name;
+    const code = dnEl('code');
+    const at = hit ? label.toLowerCase().indexOf(hit.toLowerCase()) : -1;
+    if (at >= 0) code.append(label.slice(0, at), dnEl('mark', '', label.slice(at, at + hit.length)), label.slice(at + hit.length));
+    else code.append(label);
+    code.append(dnEl('span', '', `(${docArgs(n)})`));
+    b.append(code);
+    if (hit) b.append(dnEl('small', '', n.name.split('.').slice(0, -1).join('.')));
+    b.addEventListener('click', () => openDoc(n));
+    return b;
+  };
+  const markDocNav = () => {
+    if (typeof markScriptNav === 'function') markScriptNav();
+    const cur = docActive && docTabs[0] ? docTabs[0].name : null;
+    document.querySelectorAll('.cur-dnav .cur-dnav-row[data-name]').forEach((r) => {
+      if (r.dataset.name === cur) r.setAttribute('aria-current', 'page'); else r.removeAttribute('aria-current');
+    });
+  };
+  const docNavHost = () => {
+    const list = document.querySelector('ee-docs-list');
+    return list && list.parentElement;
+  };
+  const renderDocNav = (moved = false) => {
+    const host = docNavHost();
+    if (!host) return;
+    if (!docTree) docTree = buildDocTree();
+    if (!docTree) return;
+    let nav = host.querySelector(':scope > .cur-dnav');
+    if (!nav) {
+      nav = dnEl('div', 'cur-dnav');
+      host.appendChild(nav);
+      host.classList.add('cur-dnav-host');
+    }
+    const chain = docGroupAt(docPath);
+    docPath = chain.map((g) => g.title);
+    try { localStorage.setItem(DOCS_PATH_KEY, JSON.stringify(docPath)); } catch (_) { /* ignore */ }
+    const g = chain[chain.length - 1] || null;
+    const had = nav.querySelector('.cur-dnav-filter input');
+    const focused = had && document.activeElement === had;
+    nav.textContent = '';
+    if (g) {
+      const title = dnEl('div', 'cur-dnav-title');
+      const crumbs = dnEl('div', 'cur-dnav-crumbs');
+      const back = dnEl('button', 'cur-dnav-back');
+      back.type = 'button';
+      back.title = 'Back';
+      back.setAttribute('aria-label', 'Back');
+      back.addEventListener('click', () => { docPath = docPath.slice(0, -1); docFilter = ''; renderDocNav(true); });
+      const home = dnEl('button', 'cur-dnav-home');
+      home.type = 'button';
+      home.title = 'All groups';
+      home.setAttribute('aria-label', 'All groups');
+      home.addEventListener('click', () => { docPath = []; docFilter = ''; renderDocNav(true); });
+      crumbs.append(back, home);
+      // the group's own name parts before it: a link where that part is a screen of the path
+      const parts = g.title.split('.');
+      parts.slice(0, -1).forEach((part, i) => {
+        const t = parts.slice(0, i + 1).join('.');
+        const at = chain.findIndex((x) => x.title === t);
+        crumbs.append(dnEl('i', '', '/'));
+        if (at >= 0) {
+          const c = dnEl('button', 'cur-dnav-crumb', part);
+          c.type = 'button';
+          c.addEventListener('click', () => { docPath = docPath.slice(0, at + 1); docFilter = ''; renderDocNav(true); });
+          crumbs.append(c);
+        } else crumbs.append(dnEl('span', 'cur-dnav-crumb is-text', part));
+      });
+      const head = dnEl('div', 'cur-dnav-head');
+      const tile = dnEl('span', 'cur-dnav-tile');
+      tile.append(dnIcon('braces', 'cur-dnav-tile-ic'));
+      const name = dnEl('div', 'cur-dnav-name');
+      const b = dnEl('b');
+      if (parts.length > 1) b.append(dnEl('span', '', `${parts.slice(0, -1).join('.')}.`));
+      b.append(parts[parts.length - 1]);
+      const ctor = g.members.filter((n) => n.name === g.title);
+      const stat = g.members.filter((n) => n.name !== g.title && n.isStatic);
+      const inst = g.members.filter((n) => n.name !== g.title && !n.isStatic);
+      const plural = (k, one, many) => `${k} ${k === 1 ? one : many}`;
+      const meta = [
+        g.groups.length && plural(g.groups.length, 'group', 'groups'),
+        ctor.length && plural(ctor.length, 'constructor', 'constructors'),
+        stat.length && (inst.length || ctor.length ? `${stat.length} static` : plural(stat.length, 'function', 'functions')),
+        inst.length && plural(inst.length, 'method', 'methods'),
+      ].filter(Boolean).join(' · ');
+      name.append(b, dnEl('small', '', meta));
+      head.append(tile, name);
+      title.append(crumbs, head);
+      nav.append(title);
+    }
+    const fwrap = dnEl('label', 'cur-dnav-filter');
+    const input = dnEl('input');
+    input.type = 'search';
+    input.placeholder = g ? `Filter in ${g.title}` : 'Filter all methods';
+    input.setAttribute('aria-label', input.placeholder);
+    input.spellcheck = false;
+    input.value = docFilter;
+    fwrap.append(input);
+    nav.append(fwrap);
+    const list = dnEl('div', 'cur-dnav-list');
+    nav.append(list);
+    const fill = () => {
+      list.textContent = '';
+      const q = docFilter.trim();
+      if (q) {
+        const pool = g ? docAllMembers(g) : docAllMembers(docTree);
+        const lq = q.toLowerCase();
+        const hits = pool.filter((n) => n.name.split('.').pop().toLowerCase().includes(lq))
+          .sort((a, b) => {
+            const x = a.name.split('.').pop().toLowerCase(), y = b.name.split('.').pop().toLowerCase();
+            return (x.startsWith(lq) ? 0 : 1) - (y.startsWith(lq) ? 0 : 1) || x.length - y.length || x.localeCompare(y);
+          });
+        list.append(dnSec('Results', hits.length));
+        if (!hits.length) list.append(dnEl('div', 'cur-dnav-empty', 'No methods match.'));
+        hits.slice(0, 200).forEach((n) => list.append(dnMemberRow(n, n.name.split('.').pop(), q)));
+      } else if (!g) {
+        list.append(dnSec('Earth Engine API', docTree.groups.length));
+        docTree.groups.forEach((x) => list.append(dnGroupRow(x)));
+      } else {
+        const short = (n) => (n.name.startsWith(`${g.title}.`) ? n.name.slice(g.title.length + 1) : n.name);
+        const ctor = g.members.filter((n) => n.name === g.title);
+        const stat = g.members.filter((n) => n.name !== g.title && n.isStatic);
+        const inst = g.members.filter((n) => n.name !== g.title && !n.isStatic);
+        if (g.groups.length) { list.append(dnSec('Groups', g.groups.length)); g.groups.forEach((x) => list.append(dnGroupRow(x, x.title.split('.').pop()))); }
+        if (ctor.length) { list.append(dnSec(ctor.length > 1 ? 'Constructors' : 'Constructor')); ctor.forEach((n) => list.append(dnMemberRow(n, n.name))); }
+        if (stat.length) { list.append(dnSec(inst.length || ctor.length ? 'Static methods' : 'Functions', stat.length)); stat.forEach((n) => list.append(dnMemberRow(n, short(n)))); }
+        if (inst.length) { list.append(dnSec('Methods', inst.length)); inst.forEach((n) => list.append(dnMemberRow(n, short(n)))); }
+      }
+      markDocNav();
+    };
+    input.addEventListener('input', () => { docFilter = input.value; fill(); });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && input.value) { e.preventDefault(); e.stopPropagation(); input.value = ''; docFilter = ''; fill(); }
+      if (e.key === 'Enter') { const first = list.querySelector('.cur-dnav-row'); if (first) first.click(); }
+    });
+    fill();
+    if (focused) input.focus();
+    if (moved) {
+      list.scrollTop = 0;
+      nav.classList.remove('cur-dnav-in');
+      void nav.offsetWidth;
+      nav.classList.add('cur-dnav-in');
+      const cur = list.querySelector('.cur-dnav-row[aria-current]');
+      if (cur) cur.scrollIntoView({ block: 'center' });
+    }
+  };
+  // the doc page's breadcrumb: show that group in the Docs panel (and open the panel)
+  const revealInDocNav = (title) => {
+    if (!docTree) docTree = buildDocTree();
+    if (!docTree) return;
+    const find = (g, path) => {
+      for (const x of g.groups) {
+        if (x.title === title) return [...path, x.title];
+        const r = find(x, [...path, x.title]);
+        if (r) return r;
+      }
+      return null;
+    };
+    const path = find(docTree, []);
+    if (!path) return;
+    docPath = path;
+    docFilter = '';
+    renderDocNav(true);
+    const rail = document.querySelector('#cur-rail button[aria-label="Docs"]');
+    if (rail && rail.getAttribute('aria-pressed') !== 'true') rail.click();
+  };
+
+  // ----- Scripts navigator (DS ScriptsNavigator, board 6.4 / 6.5) -----
+  // The Scripts panel as screens, like the Docs navigator: repositories first, then one repository or
+  // folder per screen. GEE's tree stays in the DOM, hidden (.cur-snav-host), and is driven: a screen
+  // expands its repository or folder in GEE (which loads it lazily) and reads the items; a script row
+  // clicks GEE's item (through the tabs' tree listener); the row's actions click GEE's own buttons.
+  // The screen on show is the workspace: the first save of a new script, and New file / New folder,
+  // default to it (prefillSave).
+  const SCRIPTS_PATH_KEY = 'orbit.scriptsPath';
+  let snavPath = []; // [repository, folder, ...]
+  let snavFilter = '';
+  let snavSeq = 0;
+  try { const p = JSON.parse(localStorage.getItem(SCRIPTS_PATH_KEY) || '[]'); if (Array.isArray(p)) snavPath = p.filter((x) => typeof x === 'string'); } catch (_) { /* ignore */ }
+  const snavHost = () => document.querySelector('.repo-manager');
+  const snavGroups = (host) => [...host.querySelectorAll(':scope > .repo-list')].map((l) => {
+    const z = l.querySelector(':scope > ee-zippy');
+    const head = z && z.querySelector(':scope > [slot=header]');
+    const m = /\((\d+)\)/.exec(head ? head.textContent : '');
+    return { label: ((/label-(\w+)/.exec(l.className) || [])[1] || ''), zippy: z, head, count: m ? +m[1] : null,
+      repos: [...l.querySelectorAll('.repos-container > .zippy.tree')] };
+  });
+  const snavRepos = (host) => [...host.querySelectorAll('.zippy.tree')];
+  const snavRepo = (host, name) => snavRepos(host).find((z) => repoName(z) === name) || null;
+  const snavLoaded = (owner) => (owner.classList.contains('zippy')
+    ? !owner.classList.contains('collapsed') && levelItems(owner).length > 0
+    : levelItems(owner).length > 0);
+  const snavOpen = (owner) => {
+    if (owner.classList.contains('zippy')) {
+      if (owner.classList.contains('collapsed')) { const h = owner.querySelector(':scope > .header'); if (h) h.click(); }
+    } else {
+      const z = owner.querySelector(':scope > ee-zippy');
+      if (z && !z.hasAttribute('expanded')) { const h = z.querySelector(':scope > [slot=header]'); if (h) h.click(); }
+    }
+  };
+  const snavWritable = (zippy) => !!zippy && /\baccess-(owner|writer)\b/.test(zippy.className);
+  // the user's own prefix ("users/name/"), so their repositories show by their short name
+  const snavMine = (host) => {
+    const own = snavGroups(host).find((g) => g.label === 'owner');
+    const r = own && own.repos[0] && repoName(own.repos[0]);
+    return r ? r.replace(/[^/]+$/, '') : '';
+  };
+  const snavRepoParts = (name, mine) => (mine && name.startsWith(mine)
+    ? [mine, name.slice(mine.length)] : [name.replace(/[^/]+$/, ''), name.replace(/^.*\//, '')]);
+  // walk the path in GEE's tree, opening each level; drops what no longer exists
+  const snavResolve = async (host, path, seq) => {
+    const chain = [];
+    if (!path.length) return chain;
+    let repo = snavRepo(host, path[0]);
+    if (!repo) { // its access group may be closed
+      snavGroups(host).forEach((g) => { if (g.zippy && !g.zippy.hasAttribute('expanded') && g.head) g.head.click(); });
+      repo = await waitFor(() => snavRepo(host, path[0]), 3000);
+    }
+    if (!repo || seq !== snavSeq) return chain;
+    chain.push({ name: path[0], el: repo });
+    let owner = repo;
+    for (let i = 1; i <= path.length; i++) {
+      if (!snavLoaded(owner)) { snavOpen(owner); await waitFor(() => snavLoaded(owner), 5000); }
+      if (seq !== snavSeq || i === path.length) break;
+      const next = levelItems(owner).find((it) => it.classList.contains('tree-folder') && itemName(it) === path[i]);
+      if (!next) break;
+      chain.push({ name: path[i], el: next });
+      owner = next;
+    }
+    return chain;
+  };
+  const snavCurrent = () => {
+    const t = activeTab();
+    return { label: scriptTitle().label, key: t && tabKey(t), dirty: scriptTitle().dirty, doc: !!docActive };
+  };
+  const snavAct = (icon, label, btn, danger) => {
+    const b = dnEl('button', `cur-snav-act${danger ? ' is-danger' : ''}`);
+    b.type = 'button';
+    b.title = label;
+    b.setAttribute('aria-label', label);
+    b.style.setProperty('--i', `var(--cur-icon-${icon})`);
+    b.addEventListener('click', (e) => { e.stopPropagation(); press(btn, ['mousedown', 'mouseup', 'click']); });
+    return b;
+  };
+  // GEE's inline renamer is placed over its own (hidden) item: run it and put it over the row
+  const renameRow = async (item, row) => {
+    const btn = item.querySelector(':scope > .rename-button');
+    if (!btn) return;
+    press(btn, ['mousedown', 'mouseup', 'click']);
+    const box = await waitFor(() => [...document.querySelectorAll('body > .ee-renamer')].find((x) => x.style.display !== 'none'), 1500);
+    if (!box || !row.isConnected) return;
+    const r = row.getBoundingClientRect();
+    box.classList.add('cur-snav-renamer');
+    Object.assign(box.style, { left: `${Math.round(r.left)}px`, top: `${Math.round(r.top)}px`, width: `${Math.round(r.width)}px` });
+    const f = box.querySelector('input');
+    if (f) { f.focus(); f.select(); }
+  };
+  // Duplicate: open the script, then GEE's Save as
+  const duplicateScript = async (item, name) => {
+    if (scriptTitle().label !== name) {
+      const ev = new MouseEvent('click', { bubbles: true, cancelable: true });
+      ev.orbitNav = true;
+      item.dispatchEvent(ev);
+      if (!(await waitFor(() => scriptTitle().label === name, 8000))) return;
+      await sleep(300);
+    }
+    pickFrom('save-button', /^Save as/i);
+  };
+  const snavMenu = (anchor, items) => {
+    if (menuEl) { const was = anchor.getAttribute('aria-expanded') === 'true'; closeMenu(); if (was) return; }
+    menuEl = buildMenu(items);
+    menuEl.classList.add('cur-side-menu');
+    document.body.appendChild(menuEl);
+    const r = anchor.getBoundingClientRect();
+    const h = menuEl.offsetHeight;
+    menuEl.style.left = `${Math.round(Math.min(r.left, window.innerWidth - menuEl.offsetWidth - 8))}px`;
+    menuEl.style.top = `${Math.round(r.bottom + 4 + h > window.innerHeight ? Math.max(8, r.top - h - 4) : r.bottom + 4)}px`;
+    anchor.setAttribute('aria-expanded', 'true');
+  };
+  const snavFileRow = (item, path, hit, where) => {
+    const name = itemName(item);
+    const wrap = dnEl('div', 'cur-snav-item');
+    const b = dnEl('button', `cur-dnav-row${hit ? ' cur-dnav-hit' : ''}`);
+    b.type = 'button';
+    b.title = path.join('/');
+    b.dataset.path = path.join('/');
+    b.dataset.label = name;
+    const code = dnEl('code');
+    const at = hit ? name.toLowerCase().indexOf(hit.toLowerCase()) : -1;
+    if (at >= 0) code.append(name.slice(0, at), dnEl('mark', '', name.slice(at, at + hit.length)), name.slice(at + hit.length));
+    else code.append(name);
+    b.append(dnIcon('file-code', 'cur-dnav-ic cur-snav-file'), code);
+    if (where) b.append(dnEl('small', '', where));
+    b.addEventListener('click', () => {
+      const ev = new MouseEvent('click', { bubbles: true, cancelable: true });
+      ev.orbitNav = true;
+      item.dispatchEvent(ev);
+    });
+    wrap.append(b);
+    const acts = dnEl('div', 'cur-snav-acts');
+    const repo = path[0];
+    const file = path.slice(1).join('/');
+    // the last change, from the file's history (cached; GEE's tree has no dates)
+    const when = dnEl('small', 'cur-snav-when');
+    b.append(when);
+    fileHistory(repo, file).then((h) => {
+      const c = h && h[0];
+      if (!c) return;
+      when.textContent = relTime(c.timestamp);
+      b.title = `${path.join('/')}\nLast change ${fullTime(c.timestamp)} by ${authorName(c.author)}: ${c.message}`;
+    }, () => {});
+    const hist = dnEl('button', 'cur-snav-act');
+    hist.type = 'button';
+    hist.title = 'Revision history';
+    hist.setAttribute('aria-label', 'Revision history');
+    hist.style.setProperty('--i', 'var(--cur-icon-history)');
+    hist.addEventListener('click', (e) => { e.stopPropagation(); openHistory({ type: 'FILE', repo, path: file, name, opener: hist }); });
+    const more = dnEl('button', 'cur-snav-act');
+    more.type = 'button';
+    more.title = 'More actions';
+    more.setAttribute('aria-label', 'More actions');
+    more.setAttribute('aria-haspopup', 'menu');
+    more.style.setProperty('--i', 'var(--cur-icon-ellipsis)');
+    more.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const gb = (cls) => item.querySelector(`:scope > .${cls}`);
+      const req = `require('${repo}:${file}')`;
+      snavMenu(more, [
+        { label: 'Open', icon: 'file-code', run: () => b.click() },
+        { label: 'Revision history…', icon: 'history', run: () => openHistory({ type: 'FILE', repo, path: file, name, opener: more }) },
+        '-',
+        { label: 'Copy require(…)', icon: 'code-xml', hint: 'module', run: () => copyText(req) },
+        gb('import-button') && { label: 'Import into script', icon: 'import', run: () => press(gb('import-button'), ['mousedown', 'mouseup', 'click']) },
+        { label: 'Copy link', icon: 'link', run: () => copyText(scriptLink(repo, file)) },
+        { label: 'Open in Google Source', icon: 'external-link', run: () => window.open(gitWeb(repo, file), '_blank', 'noopener') },
+        '-',
+        { label: 'Duplicate…', icon: 'files', run: () => duplicateScript(item, name) },
+        gb('rename-button') && { label: 'Rename', icon: 'pencil', run: () => renameRow(item, b) },
+        gb('delete-button') && { label: 'Delete', icon: 'trash', danger: true, run: () => press(gb('delete-button'), ['mousedown', 'mouseup', 'click']) },
+      ].filter(Boolean));
+    });
+    acts.append(hist, more);
+    if (acts.children.length) wrap.append(acts);
+    return wrap;
+  };
+  const snavFolderRow = (item, onOpen) => {
+    const b = dnEl('button', 'cur-dnav-row is-group');
+    b.type = 'button';
+    b.title = itemName(item);
+    const n = levelItems(item).length;
+    b.append(dnIcon('folder', 'cur-dnav-ic cur-snav-folder'), dnEl('code', '', itemName(item)));
+    if (n) b.append(dnEl('small', '', String(n)));
+    b.append(dnIcon('chevron', 'cur-dnav-go'));
+    b.addEventListener('click', onOpen);
+    return b;
+  };
+  const markScriptNav = () => {
+    const cur = snavCurrent();
+    document.querySelectorAll('.cur-snav .cur-dnav-row[data-path]').forEach((r) => {
+      const on = !cur.doc && r.dataset.label === cur.label && (!cur.key || cur.key === r.dataset.path);
+      if (on) r.setAttribute('aria-current', 'page'); else r.removeAttribute('aria-current');
+      r.classList.toggle('is-dirty', on && cur.dirty);
+    });
+  };
+  const snavGo = (path) => { snavPath = path; snavFilter = ''; renderScriptNav(true); };
+  const renderScriptNav = async (moved = false) => {
+    const host = snavHost();
+    if (!host) return;
+    const seq = ++snavSeq;
+    let nav = host.querySelector(':scope > .cur-snav');
+    if (!nav) {
+      nav = dnEl('div', 'cur-dnav cur-snav');
+      const head = host.querySelector(':scope > .cur-side-head');
+      if (head) head.after(nav); else host.prepend(nav);
+      host.classList.add('cur-snav-host');
+    }
+    const need = snavPath.length && !snavRepo(host, snavPath[0]);
+    if (need || (snavPath.length && moved)) nav.classList.add('is-loading');
+    // the access groups are opened once, so every repository is listed
+    if (!snavPath.length) snavGroups(host).forEach((g) => { if (g.zippy && !g.zippy.hasAttribute('expanded') && g.head) g.head.click(); });
+    const chain = await snavResolve(host, snavPath, seq);
+    if (seq !== snavSeq) return;
+    nav.classList.remove('is-loading');
+    snavPath = chain.map((c) => c.name);
+    try { localStorage.setItem(SCRIPTS_PATH_KEY, JSON.stringify(snavPath)); } catch (_) { /* ignore */ }
+    const mine = snavMine(host);
+    const owner = chain.length ? chain[chain.length - 1].el : null;
+    const repoEl = chain.length ? chain[0].el : null;
+    const had = nav.querySelector('.cur-dnav-filter input');
+    const focused = had && document.activeElement === had;
+    const keepScroll = !moved && nav.querySelector('.cur-dnav-list') ? nav.querySelector('.cur-dnav-list').scrollTop : 0;
+    nav.textContent = '';
+    if (owner) {
+      const title = dnEl('div', 'cur-dnav-title');
+      const crumbs = dnEl('div', 'cur-dnav-crumbs');
+      const back = dnEl('button', 'cur-dnav-back');
+      back.type = 'button';
+      back.title = 'Back';
+      back.setAttribute('aria-label', 'Back');
+      back.addEventListener('click', () => snavGo(snavPath.slice(0, -1)));
+      const home = dnEl('button', 'cur-dnav-home');
+      home.type = 'button';
+      home.title = 'All repositories';
+      home.setAttribute('aria-label', 'All repositories');
+      home.addEventListener('click', () => snavGo([]));
+      crumbs.append(back, home);
+      const [pre, short] = snavRepoParts(snavPath[0], mine);
+      // the repository's git tools, at the crumbs' right end
+      const tools = dnEl('span', 'cur-snav-tools');
+      const tool = (icon, label, run) => {
+        const t = dnEl('button', 'cur-snav-act');
+        t.type = 'button';
+        t.title = label;
+        t.setAttribute('aria-label', label);
+        t.style.setProperty('--i', `var(--cur-icon-${icon})`);
+        t.addEventListener('click', (e) => { e.stopPropagation(); run(t); });
+        return t;
+      };
+      const repoBtn = (cls) => repoEl.querySelector(`:scope > .header > .${cls}`);
+      tools.append(
+        tool('terminal', 'Copy git clone command', (t) => { copyText(`git clone ${GIT_HOST}/${snavPath[0]}`); flashCopied(t); }),
+        tool('external-link', 'Open in Google Source', () => window.open(gitWeb(snavPath[0], snavPath.slice(1).join('/')), '_blank', 'noopener')),
+      );
+      if (repoBtn('history-button')) tools.append(tool('history', 'Revision history', (t) => { histOpener = t; histRepo = snavPath[0]; press(repoBtn('history-button'), ['mousedown', 'mouseup', 'click']); }));
+      if (repoBtn('config-button')) tools.append(tool('settings', 'Configure', () => press(repoBtn('config-button'), ['mousedown', 'mouseup', 'click'])));
+      if (chain.length === 1) {
+        const g = snavGroups(host).find((x) => x.repos.includes(repoEl));
+        if (g) crumbs.append(dnEl('i', '', '/'), dnEl('span', 'cur-dnav-crumb is-text', g.label));
+      } else {
+        chain.slice(0, -1).forEach((c, i) => {
+          const cb = dnEl('button', 'cur-dnav-crumb', i ? c.name : short);
+          cb.type = 'button';
+          cb.addEventListener('click', () => snavGo(snavPath.slice(0, i + 1)));
+          crumbs.append(dnEl('i', '', '/'), cb);
+        });
+      }
+      crumbs.append(tools);
+      const head = dnEl('div', 'cur-dnav-head');
+      const tile = dnEl('span', 'cur-dnav-tile');
+      tile.append(dnIcon(chain.length === 1 ? 'package' : 'folder-open', 'cur-dnav-tile-ic'));
+      const name = dnEl('div', 'cur-dnav-name');
+      const b = dnEl('b');
+      if (chain.length === 1) { if (pre) b.append(dnEl('span', '', pre)); b.append(short); } else {
+        b.append(dnEl('span', '', `${[short, ...snavPath.slice(1, -1)].join('/')}/`), snavPath[snavPath.length - 1]);
+      }
+      const items = levelItems(owner);
+      const nf = items.filter((i) => i.classList.contains('tree-folder')).length;
+      const ns = items.filter((i) => i.classList.contains('tree-file')).length;
+      const plural = (k, one, many) => `${k} ${k === 1 ? one : many}`;
+      name.append(b, dnEl('small', '', nf + ns ? [nf && plural(nf, 'folder', 'folders'), ns && plural(ns, 'script', 'scripts')].filter(Boolean).join(' · ') : 'Empty'));
+      head.append(tile, name);
+      title.append(crumbs, head);
+      if (snavWritable(repoEl)) {
+        const ws = dnEl('div', 'cur-snav-ws');
+        ws.title = 'New files and folders, and the first save of a new script, go here';
+        ws.append(dnIcon('folder-check', 'cur-snav-ws-ic'), dnEl('span', '', 'New scripts are saved here'));
+        title.append(ws);
+      }
+      nav.append(title);
+    }
+    const fwrap = dnEl('label', 'cur-dnav-filter');
+    const input = dnEl('input');
+    input.type = 'search';
+    input.placeholder = owner ? `Filter in ${snavPath.length > 1 ? snavPath[snavPath.length - 1] : snavRepoParts(snavPath[0], mine)[1]}` : 'Filter repositories';
+    input.setAttribute('aria-label', input.placeholder);
+    input.spellcheck = false;
+    input.value = snavFilter;
+    fwrap.append(input);
+    nav.append(fwrap);
+    const list = dnEl('div', 'cur-dnav-list');
+    nav.append(list);
+    const repoRow = (z) => {
+      const rb = dnEl('button', 'cur-dnav-row is-group');
+      rb.type = 'button';
+      const full = repoName(z);
+      rb.title = full;
+      const [p2, s2] = snavRepoParts(full, mine);
+      const code = dnEl('code');
+      if (p2 && p2 !== mine) code.append(dnEl('span', '', p2));
+      code.append(s2);
+      rb.append(dnIcon('package', 'cur-dnav-ic cur-snav-repo'), code, dnIcon('chevron', 'cur-dnav-go'));
+      rb.addEventListener('click', () => snavGo([full]));
+      return rb;
+    };
+    const fill = () => {
+      list.textContent = '';
+      const q = snavFilter.trim().toLowerCase();
+      if (!owner) {
+        const groups = snavGroups(host);
+        let shown = 0;
+        for (const g of groups) {
+          const rs = g.repos.filter((z) => !q || repoName(z).toLowerCase().includes(q));
+          if (!rs.length && q) continue;
+          list.append(dnSec(g.label, g.count != null ? g.count : rs.length));
+          rs.forEach((z) => { list.append(repoRow(z)); shown++; });
+        }
+        const ex = host.querySelector(':scope > .zippy.tree.examples');
+        if (ex && (!q || 'examples'.includes(q))) { list.append(dnSec('Examples'), repoRow(ex)); shown++; }
+        if (q && !shown) list.append(dnEl('div', 'cur-dnav-empty', 'No repositories match.'));
+        return;
+      }
+      if (q) { // everything GEE has loaded under this screen
+        const hits = [];
+        const walk = (o, rel) => levelItems(o).forEach((it) => {
+          const n = itemName(it);
+          if (it.classList.contains('tree-folder')) walk(it, [...rel, n]);
+          else if (n.toLowerCase().includes(q)) hits.push([it, rel]);
+        });
+        walk(owner, []);
+        list.append(dnSec('Results', hits.length));
+        if (!hits.length) list.append(dnEl('div', 'cur-dnav-empty', 'No scripts match.'));
+        hits.slice(0, 200).forEach(([it, rel]) => list.append(snavFileRow(it, [...snavPath, ...rel, itemName(it)], snavFilter.trim(), rel.join('/'))));
+        markScriptNav();
+        return;
+      }
+      const items = levelItems(owner);
+      const folders = items.filter((i) => i.classList.contains('tree-folder'));
+      const files = items.filter((i) => i.classList.contains('tree-file'));
+      if (folders.length) {
+        list.append(dnSec('Folders', folders.length));
+        folders.forEach((f) => list.append(snavFolderRow(f, () => snavGo([...snavPath, itemName(f)]))));
+      }
+      if (files.length) {
+        list.append(dnSec('Scripts', files.length));
+        files.forEach((f) => list.append(snavFileRow(f, [...snavPath, itemName(f)])));
+      }
+      if (!items.length) {
+        const empty = dnEl('div', 'cur-dnav-empty cur-snav-empty', 'This folder is empty.');
+        if (snavWritable(repoEl)) {
+          const nb = dnEl('button', 'cur-snav-new');
+          nb.type = 'button';
+          nb.append(dnIcon('file-plus', 'cur-dnav-ic'), 'New file');
+          nb.addEventListener('click', () => pressGeeMenuItem(document.querySelector('ee-new-script-menu'), /^File$/i));
+          empty.append(nb);
+        }
+        list.append(empty);
+      }
+      markScriptNav();
+    };
+    input.addEventListener('input', () => { snavFilter = input.value; fill(); });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && input.value) { e.preventDefault(); e.stopPropagation(); input.value = ''; snavFilter = ''; fill(); }
+      if (e.key === 'Enter') { const first = list.querySelector('.cur-dnav-row'); if (first) first.click(); }
+    });
+    fill();
+    if (focused) input.focus();
+    if (moved) {
+      list.scrollTop = 0;
+      nav.classList.remove('cur-dnav-in');
+      void nav.offsetWidth;
+      nav.classList.add('cur-dnav-in');
+      const cur = list.querySelector('.cur-dnav-row[aria-current]');
+      if (cur) cur.scrollIntoView({ block: 'center' });
+    } else list.scrollTop = keepScroll;
+  };
+  // the workspace for GEE's save dialog: [repository, folders] when the screen is a writable folder
+  const snavWorkspace = () => {
+    const host = snavHost();
+    const repo = host && snavPath.length && snavRepo(host, snavPath[0]);
+    return repo && snavWritable(repo) ? [...snavPath] : null;
+  };
+  // GEE's save / new file / new folder dialog (ee-commit-config-dialog: a repository select and a path
+  // in it), filled with the workspace: the first save of a new script and creations, never a Save as
+  // GEE's save / new file / new folder dialog (ee-commit-config-dialog: a repository select and a path in
+  // it; GEE reads both on OK) for the first save of a new script and for creations, never a Save as.
+  // With a workspace it is locked to it: the select is hidden, the field shows the workspace
+  // ("mapbiomas / curso /") and only the name is typed; the folders are put back in front of the name
+  // just before GEE reads it (capture phase of OK / Enter). "Change location" unlocks it.
+  const prefillSave = async (d) => {
+    const ws = snavWorkspace();
+    if (!ws) return;
+    let sr, dd, inp;
+    for (let i = 0; i < 40 && !(dd && inp); i++) {
+      await new Promise((r) => requestAnimationFrame(r));
+      sr = d.shadowRoot;
+      dd = sr && sr.querySelector('ee-dropdown-menu.repo-select');
+      inp = sr && sr.querySelector('ee-input.script-path');
+    }
+    const cfg = d.config;
+    if (!dd || !inp || !cfg) return;
+    const firstSave = cfg.action === 'update' && cfg.fileType === 'file' && scriptTitle().label === NEW_LABEL && !String(cfg.filepath || '').includes('/');
+    if (!firstSave && cfg.action !== 'create') return;
+    const repos = d.writeableRepoNames || [];
+    const at = repos.indexOf(ws[0]);
+    if (at < 0) return;
+    dd.selectedIndex = at;
+    const folders = ws.slice(1);
+    const prefix = folders.length ? `${folders.join('/')}/` : '';
+    const field = (function deep(root) {
+      const x = root.querySelector('input');
+      if (x) return x;
+      for (const el of root.querySelectorAll('*')) if (el.shadowRoot) { const y = deep(el.shadowRoot); if (y) return y; }
+      return null;
+    })(inp.shadowRoot || inp);
+    const pi = inp.shadowRoot && inp.shadowRoot.querySelector('paper-input');
+    const picker = sr.querySelector('.path-picker');
+    const box = sr.querySelector('.save-script-content .filepath');
+    if (!picker || !box || picker.querySelector('.cur-ws-path')) return;
+    const name = String(inp.value || cfg.filepath || '').replace(/^.*\//, '');
+    inp.value = name;
+    d.setAttribute('cur-ws', '');
+    if (pi) pi.setAttribute('cur-tight', '');
+    const path = document.createElement('span');
+    path.className = 'cur-ws-path';
+    const pathTx = document.createElement('span');
+    pathTx.textContent = `${[snavRepoParts(ws[0], snavMine(snavHost()))[1], ...folders].join(' / ')} /`;
+    path.append(pathTx);
+    path.title = [ws[0], ...folders].join('/');
+    picker.insertBefore(path, inp);
+    const hint = document.createElement('div');
+    hint.className = 'cur-ws-hint';
+    hint.append('Saved in your workspace. ');
+    const change = document.createElement('button');
+    change.type = 'button';
+    change.className = 'cur-ws-change';
+    change.textContent = 'Change location';
+    hint.append(change);
+    box.append(hint);
+    const locked = () => d.hasAttribute('cur-ws');
+    const compose = () => { if (locked() && prefix && !String(inp.value).startsWith(prefix)) inp.value = prefix + String(inp.value).replace(/^\/+/, ''); };
+    const isOk = (e) => e.composedPath().some((el) => el.classList && el.classList.contains('ok-button'));
+    for (const type of ['pointerdown', 'mousedown', 'click']) sr.addEventListener(type, (e) => { if (isOk(e)) compose(); }, true);
+    sr.addEventListener('keydown', (e) => { if (e.key === 'Enter') compose(); }, true);
+    change.addEventListener('click', () => {
+      d.removeAttribute('cur-ws');
+      if (pi) pi.removeAttribute('cur-tight');
+      inp.value = prefix + String(inp.value);
+      path.remove();
+      hint.remove();
+      if (field) { field.focus(); const v = field.value; try { field.setSelectionRange(v.lastIndexOf('/') + 1, v.length); } catch (_) { /* ignore */ } }
+    });
+    if (field) {
+      await new Promise((r) => setTimeout(r, 50));
+      try { field.focus(); field.select(); } catch (_) { /* ignore */ }
+    }
+  };
+
+  // ----- Revision history (DS RevisionHistory) -----
+  // GEE's Revision history dialog is replaced: a file's commits come from /repo/file/history and
+  // each version's text from /repo/file/load (base = the commit); the diff (this version → latest)
+  // is computed here. Restore puts the old text into the editor unsaved: nothing changes on the
+  // server until the script is saved. A repository's history (GEE's ee-history-dialog, opened by
+  // its own button) is taken from that dialog and listed without diffs.
+  let histOpener = null;
+  let histRepo = null; // the repository whose history GEE is opening (its dialog's path is empty)
+  const lineDiff = (a, b) => {
+    let p = 0;
+    while (p < a.length && p < b.length && a[p] === b[p]) p++;
+    let q = 0;
+    while (q < a.length - p && q < b.length - p && a[a.length - 1 - q] === b[b.length - 1 - q]) q++;
+    const A = a.slice(p, a.length - q), B = b.slice(p, b.length - q);
+    const ops = [];
+    for (let i = 0; i < p; i++) ops.push(['eq', i, i]);
+    const n = A.length, m = B.length;
+    if (n * m <= 4e6) {
+      const w = m + 1;
+      const L = new Uint32Array((n + 1) * w);
+      for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) {
+        L[i * w + j] = A[i] === B[j] ? L[(i + 1) * w + j + 1] + 1 : Math.max(L[(i + 1) * w + j], L[i * w + j + 1]);
+      }
+      let i = 0, j = 0;
+      while (i < n || j < m) {
+        if (i < n && j < m && A[i] === B[j]) { ops.push(['eq', p + i, p + j]); i++; j++; }
+        else if (j < m && (i >= n || L[i * w + j + 1] >= L[(i + 1) * w + j])) { ops.push(['add', -1, p + j]); j++; }
+        else { ops.push(['del', p + i, -1]); i++; }
+      }
+    } else {
+      for (let i = 0; i < n; i++) ops.push(['del', p + i, -1]);
+      for (let j = 0; j < m; j++) ops.push(['add', -1, p + j]);
+    }
+    for (let i = 0; i < q; i++) ops.push(['eq', a.length - q + i, b.length - q + i]);
+    return ops;
+  };
+  const histEl = (tag, cls, text) => dnEl(tag, cls, text);
+  const closeHistory = () => {
+    const sc = document.querySelector('.cur-hist-scrim');
+    if (!sc) return;
+    sc.remove();
+    if (histOpener && histOpener.isConnected) histOpener.focus();
+    histOpener = null;
+  };
+  const openHistory = async ({ type, repo, path, name, opener, entries }) => {
+    closeHistory();
+    if (opener) histOpener = opener;
+    const isFile = type === 'FILE' && repo && path;
+    const scrim = histEl('div', 'cur-hist-scrim');
+    const dlg = histEl('div', `cur-hist${isFile ? '' : ' is-repo'}`);
+    dlg.setAttribute('role', 'dialog');
+    dlg.setAttribute('aria-modal', 'true');
+    dlg.setAttribute('aria-label', `Revision history: ${name}`);
+    const head = histEl('header', 'cur-hist-head');
+    const x = histEl('button', 'cur-hist-x');
+    x.type = 'button';
+    x.title = 'Close';
+    x.setAttribute('aria-label', 'Close');
+    x.addEventListener('click', closeHistory);
+    head.append(dnIcon('history', 'cur-hist-ic'), histEl('b', '', 'Revision history'), histEl('code', '', name), x);
+    const body = histEl('div', 'cur-hist-body');
+    const list = histEl('div', 'cur-hist-list');
+    list.setAttribute('role', 'listbox');
+    list.setAttribute('aria-label', 'Commits');
+    list.tabIndex = 0;
+    list.append(histEl('div', 'cur-hist-loading', 'Loading history…'));
+    body.append(list);
+    const pane = histEl('div', 'cur-hist-diff');
+    const bar = histEl('div', 'cur-hist-bar');
+    const lines = histEl('div', 'cur-hist-lines');
+    pane.append(bar, lines);
+    if (isFile) body.append(pane);
+    const foot = histEl('footer', 'cur-hist-foot');
+    const fbtn = (label, cls, run) => { const bt = histEl('button', `cur-hist-btn ${cls}`, label); bt.type = 'button'; bt.addEventListener('click', run); return bt; };
+    let sel = 0, hist = entries || [], text = null, showAll = false;
+    const copyBtn = fbtn('Copy this version', 'is-ghost', () => { if (text != null) { copyText(text); flashCopied(copyBtn); } });
+    const restoreBtn = fbtn('Restore this version', 'is-primary', () => restore());
+    if (isFile) foot.append(histEl('span', 'cur-hist-note', 'Restoring opens this version in the editor. Save it to keep it.'), copyBtn, restoreBtn);
+    else foot.append(histEl('span', 'cur-hist-note', ''), fbtn('Close', 'is-ghost', closeHistory));
+    dlg.append(head, body, foot);
+    scrim.append(dlg);
+    scrim.addEventListener('mousedown', (e) => { if (e.target === scrim) closeHistory(); });
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeHistory(); }
+      if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && isFile && hist.length) {
+        e.preventDefault();
+        pick(Math.max(0, Math.min(hist.length - 1, sel + (e.key === 'ArrowDown' ? 1 : -1))));
+      }
+    });
+    document.body.appendChild(scrim);
+    list.focus();
+    const drawDiff = (oldText, newText) => {
+      lines.textContent = '';
+      const ops = lineDiff(oldText.split('\n'), newText.split('\n'));
+      const al = oldText.split('\n'), bl = newText.split('\n');
+      const adds = ops.filter((o) => o[0] === 'add').length, dels = ops.filter((o) => o[0] === 'del').length;
+      bar.textContent = '';
+      const tog = histEl('button', 'cur-hist-toggle', 'Show unchanged');
+      tog.type = 'button';
+      tog.setAttribute('aria-pressed', String(showAll));
+      tog.addEventListener('click', () => { showAll = !showAll; drawDiff(oldText, newText); });
+      bar.append(histEl('span', 'cur-hist-what', 'Changes from this version to the latest'), histEl('span', 'cur-hist-add', `+${adds}`), histEl('span', 'cur-hist-del', `−${dels}`), tog);
+      if (!adds && !dels) { lines.append(histEl('div', 'cur-hist-empty', 'No changes: this version has the same text as the latest.')); return; }
+      const row = (o) => {
+        const [t, i, j] = o;
+        const r = histEl('div', `cur-hist-line is-${t}`);
+        r.append(histEl('span', 'cur-hist-n', i >= 0 ? String(i + 1) : ''), histEl('span', 'cur-hist-n', j >= 0 ? String(j + 1) : ''),
+          histEl('span', 'cur-hist-sign', t === 'add' ? '+' : t === 'del' ? '−' : ''), histEl('span', 'cur-hist-code', t === 'add' ? bl[j] : al[i]));
+        return r;
+      };
+      const frag = document.createDocumentFragment();
+      for (let k = 0; k < ops.length;) {
+        if (ops[k][0] !== 'eq') { frag.append(row(ops[k])); k++; continue; }
+        let e = k;
+        while (e < ops.length && ops[e][0] === 'eq') e++;
+        const run = ops.slice(k, e);
+        const headKeep = k === 0 ? 0 : 3, tailKeep = e === ops.length ? 0 : 3;
+        if (showAll || run.length <= headKeep + tailKeep + 2) run.forEach((o) => frag.append(row(o)));
+        else {
+          run.slice(0, headKeep).forEach((o) => frag.append(row(o)));
+          const hidden = run.slice(headKeep, run.length - tailKeep);
+          const fold = histEl('button', 'cur-hist-fold', `⋯ ${hidden.length} unchanged lines`);
+          fold.type = 'button';
+          fold.addEventListener('click', () => { const f2 = document.createDocumentFragment(); hidden.forEach((o) => f2.append(row(o))); fold.replaceWith(f2); });
+          frag.append(fold);
+          run.slice(run.length - tailKeep).forEach((o) => frag.append(row(o)));
+        }
+        k = e;
+      }
+      lines.append(frag);
+    };
+    let seq = 0;
+    const pick = async (i) => {
+      sel = i;
+      [...list.querySelectorAll('.cur-hist-row')].forEach((r, k) => r.setAttribute('aria-selected', String(k === i)));
+      const cur = list.querySelectorAll('.cur-hist-row')[i];
+      if (cur) cur.scrollIntoView({ block: 'nearest' });
+      if (!isFile) return;
+      const my = ++seq;
+      text = null;
+      restoreBtn.disabled = i === 0;
+      copyBtn.disabled = true;
+      bar.textContent = '';
+      lines.textContent = '';
+      const c = hist[i];
+      if (i === 0) {
+        lines.append(Object.assign(histEl('div', 'cur-hist-empty'), {}));
+        lines.lastChild.append(dnIcon('history', 'cur-hist-empty-ic'), histEl('div', '', 'This is the current version.'));
+        fileAt(repo, path, c.sha).then((t) => { if (my === seq) { text = t; copyBtn.disabled = false; } }, () => {});
+        return;
+      }
+      if (c.deleted) { lines.append(histEl('div', 'cur-hist-empty', 'The file was deleted in this commit.')); return; }
+      lines.append(histEl('div', 'cur-hist-loading', 'Loading this version…'));
+      try {
+        const [oldText, newText] = await Promise.all([fileAt(repo, path, c.sha), fileAt(repo, path, hist[0].sha)]);
+        if (my !== seq) return;
+        text = String(oldText);
+        copyBtn.disabled = false;
+        drawDiff(String(oldText), String(newText));
+      } catch (err) {
+        if (my === seq) { lines.textContent = ''; lines.append(histEl('div', 'cur-hist-empty', 'This version could not be loaded.')); }
+      }
+    };
+    const restore = async () => {
+      if (text == null || sel === 0) return;
+      const t = text;
+      closeHistory();
+      const parts = [repo, ...path.split('/')];
+      if (scriptTitle().label !== name || (activeTab() && tabKey(activeTab()) && tabKey(activeTab()) !== parts.join('/'))) {
+        const item = await findTreeFile(parts);
+        if (!item) return;
+        const ev = new MouseEvent('click', { bubbles: true, cancelable: true });
+        ev.orbitNav = true;
+        item.dispatchEvent(ev);
+        if (!(await waitFor(() => scriptTitle().label === name && !scriptTitle().dirty, 8000))) return;
+        await sleep(300);
+      }
+      const ed = aceEditor();
+      if (ed) ed.setValue(t, -1);
+    };
+    try {
+      if (isFile) hist = await fileHistory(repo, path, true);
+    } catch (err) { hist = []; }
+    if (!scrim.isConnected) return;
+    list.textContent = '';
+    if (!hist.length) { list.append(histEl('div', 'cur-hist-empty', 'No history.')); return; }
+    hist.forEach((c, i) => {
+      const r = histEl('div', 'cur-hist-row');
+      r.setAttribute('role', 'option');
+      r.setAttribute('aria-selected', 'false');
+      const msg = histEl('div', 'cur-hist-msg', c.message || '(no message)');
+      const meta = histEl('div', 'cur-hist-meta', `${authorName(c.author)} · ${fullTime(+c.timestamp)}`);
+      meta.title = String(c.author || '');
+      if (i === 0) meta.prepend(histEl('span', 'cur-hist-latest', 'Latest'));
+      r.append(histEl('span', 'cur-hist-dot'), msg, meta);
+      r.title = c.message || '';
+      if (isFile) r.addEventListener('click', () => pick(i));
+      list.append(r);
+    });
+    pick(isFile && hist.length > 1 ? 1 : 0);
+  };
+  // GEE's own Revision history dialog (a repository's, from its header button): taken and shown here
+  const takeHistoryDialog = async (h) => {
+    document.documentElement.classList.add('cur-hist-taking');
+    let hist = null;
+    for (let i = 0; i < 100 && !(hist && hist.length); i++) { await sleep(50); hist = h.history; }
+    const type = h.type;
+    const pth = String(h.path || '');
+    const dlg = h.shadowRoot && h.shadowRoot.querySelector('ee-dialog');
+    const done = dlg && (dlg.querySelector('ee-button.ok-button') || (dlg.shadowRoot && dlg.shadowRoot.querySelector('ee-button.ok-button')));
+    if (done) done.click();
+    setTimeout(() => document.documentElement.classList.remove('cur-hist-taking'), 300);
+    if (!hist) return;
+    const known = snavRepos(snavHost() || document).map((z) => repoName(z)).sort((a, b) => b.length - a.length);
+    const repo = known.find((r) => pth === r || pth.startsWith(`${r}/`) || pth.startsWith(`${r}:`)) || (type !== 'FILE' ? histRepo : null);
+    histRepo = null;
+    const rest = repo ? pth.slice(repo.length + 1) : '';
+    if (type === 'FILE' && repo && rest) openHistory({ type, repo, path: rest, name: rest.split('/').pop(), opener: histOpener });
+    else openHistory({ type: 'REPO', name: repo ? snavRepoParts(repo, snavMine(snavHost() || document))[1] : pth, entries: [...hist], opener: histOpener });
+  };
+  // marks the parts of GEE's save / create dialog that SHADOW_CSS restyles (their shadow roots
+  // cannot see the dialog's classes): ee-dialog cur-commit, each ee-input / paper-input /
+  // paper-input-container and the repository's ee-dropdown-menu / paper-dropdown-menu-light cur-field
+  const decorateCommit = async (d) => {
+    for (let i = 0; i < 40; i++) {
+      const sr = d.shadowRoot;
+      const dlg = sr && sr.querySelector('ee-dialog');
+      const inputs = sr ? [...sr.querySelectorAll('ee-input')] : [];
+      const pis = inputs.map((x) => x.shadowRoot && x.shadowRoot.querySelector('paper-input'));
+      const dd = sr && sr.querySelector('ee-dropdown-menu');
+      const pdm = dd && dd.shadowRoot && dd.shadowRoot.querySelector('paper-dropdown-menu-light');
+      if (dlg && inputs.length && pis.every((p) => p && p.shadowRoot)) {
+        dlg.setAttribute('cur-commit', '');
+        inputs.forEach((x, k) => {
+          x.setAttribute('cur-field', '');
+          const pi = pis[k];
+          pi.setAttribute('cur-field', '');
+          if (!x.classList.contains('script-path')) pi.setAttribute('cur-plain', '');
+          const pc = pi.shadowRoot.querySelector('paper-input-container');
+          if (pc) pc.setAttribute('cur-field', '');
+          const f = pi.shadowRoot.querySelector('input');
+          if (f && x.classList.contains('commit-change')) f.placeholder = d.config && d.config.action === 'create' ? 'What this script does' : 'What changed';
+        });
+        if (dd) dd.setAttribute('cur-field', '');
+        if (pdm) pdm.setAttribute('cur-field', '');
+        const desc = sr.querySelector('.form-field.description');
+        if (desc && !desc.querySelector('.cur-commit-hint')) {
+          const hint = document.createElement('div');
+          hint.className = 'cur-commit-hint';
+          hint.textContent = 'Becomes the commit message in the revision history.';
+          desc.append(hint);
+        }
+        return;
+      }
+      await new Promise((r) => requestAnimationFrame(r));
+    }
+  };
+  const initScriptNav = () => {
+    // GEE adds and removes items (loading, renames, saves): the screen follows
+    let t = 0;
+    const watch = (host) => new MutationObserver((muts) => {
+      if (muts.every((m) => m.target.closest && m.target.closest('.cur-snav'))) return;
+      clearTimeout(t);
+      t = setTimeout(() => renderScriptNav(false), 250);
+    }).observe(host, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'expanded'] });
+    let watched = null;
+    setInterval(() => {
+      const host = snavHost();
+      if (!host) return;
+      if (host !== watched) { watched = host; watch(host); }
+      if (!host.querySelector(':scope > .cur-snav')) renderScriptNav();
+    }, 1000);
+    new MutationObserver((muts) => {
+      for (const m of muts) for (const n of m.addedNodes) {
+        if (n.nodeName === 'EE-COMMIT-CONFIG-DIALOG') { decorateCommit(n); prefillSave(n); }
+        if (n.nodeName === 'EE-HISTORY-DIALOG') takeHistoryDialog(n);
+      }
+    }).observe(document.body, { childList: true });
+    const titleEl = document.querySelector('title');
+    if (titleEl) new MutationObserver(() => markScriptNav()).observe(titleEl, { childList: true, characterData: true, subtree: true });
+  };
+
+  const initDocTabs = () => {
+    try {
+      const stored = JSON.parse(localStorage.getItem(DOCS_KEY) || '[]');
+      if (Array.isArray(stored)) docTabs = stored.filter((x) => x && x.id && x.name && x.node).slice(0, 1);
+    } catch (_) { /* ignore */ }
+    renderTabs();
+    // GEE's method popup: take its node and close it before it is seen
+    const take = (pop) => {
+      let tries = 0;
+      const step = () => {
+        const dlg = pop.shadowRoot && pop.shadowRoot.querySelector('paper-dialog');
+        if (pop.node && pop.node.name && dlg) {
+          const node = pop.node;
+          try { dlg.close(); } catch (_) { /* ignore */ }
+          openDoc(node);
+        } else if (tries++ < 30) requestAnimationFrame(step);
+      };
+      step();
+    };
+    new MutationObserver((muts) => {
+      for (const m of muts) for (const el of m.addedNodes) if (el.nodeName === 'EE-DOCS-POPUP') take(el);
+    }).observe(document.body, { childList: true });
+    // the navigator takes the Docs panel once GEE's list is filled (and again if GEE rebuilds it)
+    setInterval(() => {
+      const host = docNavHost();
+      if (host && !host.querySelector(':scope > .cur-dnav')) { docTree = null; renderDocNav(); }
+    }, 1000);
+    document.addEventListener('keydown', (e) => {
+      // ⌘W / Ctrl+W are the browser's; Escape on a doc tab goes back to the script
+      if (e.key === 'Escape' && docActive && !e.defaultPrevented && !document.querySelector('.cur-menu')) { hideDoc(); renderTabs(); }
+    });
   };
 
   // ----- editor toolbar: Run + cascade menu proxying GEE's buttons and dropdowns -----
@@ -7987,7 +9541,7 @@
     menuEl = null;
     const more = document.getElementById('cur-more');
     if (more) more.setAttribute('aria-expanded', 'false');
-    document.querySelectorAll('.cur-rail-account, .cur-rail-orbit, .cur-basemap button, .cur-side-head button, .cur-layer-label, .cur-lg-pick').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+    document.querySelectorAll('.cur-rail-account, .cur-rail-orbit, .cur-basemap button, .cur-side-head button, .cur-layer-label, .cur-lg-pick, .cur-snav-act').forEach((b) => b.setAttribute('aria-expanded', 'false'));
   };
   const buildMenu = (items) => {
     const m = document.createElement('div');
@@ -8380,14 +9934,6 @@
   };
   // every open folder closes, deepest first (GEE toggles a folder with a click on its header)
   const collapseTree = (root) => [...root.querySelectorAll('.zippy.expanded > .header')].reverse().forEach((h) => h.click());
-  const collapseDocs = () => {
-    const sr = (document.querySelector('ee-docs-list') || {}).shadowRoot;
-    if (!sr) return;
-    [...sr.querySelectorAll('ee-zippy')].filter((z) => z.expanded).reverse().forEach((z) => {
-      const h = z.querySelector(':scope > .header');
-      if (h) h.click();
-    });
-  };
   // Assets' +: GEE's NEW menu as an Orbit menu (its disabled rows are section headers)
   const openAssetMenu = (anchor) => {
     if (menuEl) { const was = anchor.getAttribute('aria-expanded') === 'true'; closeMenu(); if (was) return; }
@@ -8415,12 +9961,11 @@
         sideButton('folder-plus', 'New folder', () => pressGeeMenuItem(host(), /^Folder$/i)),
         sideButton('package-plus', 'New repository', () => pressGeeMenuItem(host(), /^Repository$/i)),
         sideButton('rotate-cw', 'Refresh', () => pressRefresh(repo)),
-        sideButton('copy-minus', 'Collapse folders', () => collapseTree(repo)),
       ]));
     }
     const docs = document.querySelector('ee-docs-list');
     if (docs && docs.parentElement && !docs.parentElement.querySelector(':scope > .cur-side-head')) {
-      docs.parentElement.prepend(sideHead('Docs', [sideButton('copy-minus', 'Collapse all', collapseDocs)]));
+      docs.parentElement.prepend(sideHead('Docs', []));
     }
     const assets = document.querySelector('.asset-manager');
     if (assets && !assets.querySelector(':scope > .cur-side-head')) {
