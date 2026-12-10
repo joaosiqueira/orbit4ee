@@ -94,6 +94,8 @@
     'panel-right-open': `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M15 3v18'/><path d='m10 15-3-3 3-3'/>`,
     'panel-left': `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M9 3v18'/>`,
     'chevron-down': `<path d='m6 9 6 6 6-6'/>`,
+    film: `<rect width='18' height='18' x='3' y='3' rx='2'/><path d='M7 3v18'/><path d='M3 7.5h4'/><path d='M3 12h18'/><path d='M3 16.5h4'/><path d='M17 3v18'/><path d='M17 7.5h4'/><path d='M17 16.5h4'/>`,
+    'hard-drive': `<path d='M22 12H2'/><path d='M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z'/><path d='M6 16h.01'/><path d='M10 16h.01'/>`,
     'cloud-upload': `<path d='M12 13v8'/><path d='M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2'/><path d='m8 17 4-4 4 4'/>`,
     file: `<path d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/><path d='M14 2v4a2 2 0 0 0 2 2h4'/>`,
     check: `<path d='M20 6 9 17l-5-5'/>`,
@@ -121,6 +123,10 @@
     'list-checks': `<path d='m3 17 2 2 4-4'/><path d='m3 7 2 2 4-4'/><path d='M13 6h8'/><path d='M13 12h8'/><path d='M13 18h8'/>`,
     'messages-square': `<path d='M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z'/><path d='M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1'/>`,
     circle: `<circle cx='12' cy='12' r='9'/>`,
+    clock: `<circle cx='12' cy='12' r='10'/><path d='M12 6v6l4 2'/>`,
+    list: `<path d='M3 12h.01'/><path d='M3 18h.01'/><path d='M3 6h.01'/><path d='M8 12h13'/><path d='M8 18h13'/><path d='M8 6h13'/>`,
+    'circle-slash': `<circle cx='12' cy='12' r='10'/><path d='m4.9 4.9 14.2 14.2'/>`,
+    'circle-alert': `<circle cx='12' cy='12' r='10'/><path d='M12 8v4'/><path d='M12 16h.01'/>`,
     x: `<path d='M18 6 6 18'/><path d='m6 6 12 12'/>`,
     download: `<path d='M12 15V3'/><path d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/><path d='m7 10 5 5 5-5'/>`,
     plus: `<path d='M5 12h14'/><path d='M12 5v14'/>`,
@@ -151,6 +157,7 @@
     'circle-user': `<circle cx='12' cy='12' r='10'/><circle cx='12' cy='10' r='3'/><path d='M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662'/>`,
     'log-out': `<path d='m16 17 5-5-5-5'/><path d='M21 12H9'/><path d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4'/>`,
     cloud: `<path d='M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z'/>`,
+    code: `<path d='m16 18 6-6-6-6'/><path d='m8 6-6 6 6 6'/>`,
     info: `<circle cx='12' cy='12' r='10'/><path d='M12 16v-4'/><path d='M12 8h.01'/>`,
     'scale-bar': `<path d='M3 9v6h18V9'/>`,
     ruler: `<path d='M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z'/><path d='m14.5 12.5 2-2'/><path d='m11.5 9.5 2-2'/><path d='m8.5 6.5 2-2'/><path d='m17.5 15.5 2-2'/>`,
@@ -751,6 +758,7 @@
 
   /* ---------- activity rail (added by this script) ---------- */
   html.cur-rail #main { margin-left: 48px !important; }
+  html.cur-tm { --cur-head-h: 40px; } /* the Task Manager page's title bar */
   #cur-rail {
     position: fixed; left: 0; top: var(--cur-head-h, 61px); bottom: 0; width: 48px; z-index: 60;
     display: flex; flex-direction: column; align-items: center; padding: 4px 0; box-sizing: border-box;
@@ -803,6 +811,10 @@
   .cur-toast-txt span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 16px; color: var(--cur-fg-muted); }
   .cur-toast-btn { all: unset; flex: none; height: 28px; padding: 0 10px; border-radius: 6px; font: 500 13px/28px var(--cur-font-ui); color: #fff; background: var(--cur-accent-strong); cursor: pointer; }
   .cur-toast-btn:hover { background: var(--cur-accent-strong-hover); }
+  .cur-toast-run { display: inline-flex; align-items: center; gap: 6px; padding: 0 10px 0 8px; }
+  .cur-toast-run::before { content: ''; width: 14px; height: 14px; background: currentColor; ${maskCss('play', '14px')} }
+  .cur-toast-btn.is-ghost { background: none; color: var(--cur-fg); }
+  .cur-toast-btn.is-ghost:hover { background: var(--cur-bg-hover); }
   .cur-toast-x { all: unset; flex: none; width: 24px; height: 24px; border-radius: 4px; display: grid; place-items: center; color: var(--cur-fg-muted); cursor: pointer; }
   .cur-toast-x::before { content: ''; width: 14px; height: 14px; background: currentColor; ${maskCss('x', '14px')} }
   .cur-toast-x:hover { background: var(--cur-bg-hover); color: var(--cur-fg-strong); }
@@ -1969,6 +1981,25 @@
   ee-tab-panel[cur-min="side"] .cur-panel-bar { height: auto; flex-direction: column; padding: 6px 0; border-bottom: 0; }
   ee-tab-panel[cur-min="side"] .cur-panel-bar > :not(.cur-pb-min) { display: none !important; }
   .cur-panel-bar a:hover, .cur-panel-bar button:hover { background: var(--cur-bg-hover); color: var(--cur-fg); }
+  /* Tasks toolbar (DS TaskList): filter, All / Running / Completed / Failed with counts, Task Manager and
+     Cloud Console as icon links */
+  .cur-tk-bar { container-type: inline-size; }
+  .cur-panel-bar a.cur-pb-icon { width: 24px; padding: 0; justify-content: center; }
+  .cur-panel-bar .cur-tk-div { margin: 0 4px; }
+  .cur-tk-seg { flex: none; }
+  .cur-tk-seg .cur-tk-n { margin-left: 5px; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--cur-fg-muted); }
+  .cur-tk-seg .cur-tk-n:empty { display: none; }
+  .cur-tk-seg button[aria-checked="true"] .cur-tk-n { color: var(--cur-fg); }
+  .cur-tk-seg button[data-alert] .cur-tk-n { color: var(--cur-error); }
+  .cur-panel-bar .cur-tk-seg button::before { content: none; }
+  .cur-tk-seg .cur-tk-ic { display: none; width: 14px; height: 14px; background: currentColor; -webkit-mask: var(--i) center / 14px 14px no-repeat; mask: var(--i) center / 14px 14px no-repeat; }
+  .cur-tk-seg button[data-alert] .cur-tk-ic { background: var(--cur-error); }
+  @container (max-width: 520px) { .cur-tk-seg .cur-tk-n { display: none; } }
+  @container (max-width: 440px) {
+    .cur-tk-bar .cur-tk-seg button { display: inline-grid; place-items: center; width: 28px; padding: 0; }
+    .cur-tk-seg .cur-tk-l { display: none; }
+    .cur-tk-seg .cur-tk-ic { display: block; }
+  }
   .cur-panel-bar a:focus-visible, .cur-panel-bar button:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: -2px; }
   /* the Console's welcome, while nothing is printed (cur-empty: ee-console has no element children;
      :has() cannot nest, so the flag is an attribute, kept by syncPanelBars' observer) */
@@ -2320,6 +2351,46 @@
   .cur-cm-head .cur-cm-zoom button.cur-cm-zv::before { content: none; }
   .cur-cm-head .cur-cm-zoom button:disabled { opacity: .4; cursor: default; background: none; }
   .cur-cm-sep { width: 1px; height: 16px; margin: 0 6px; background: var(--cur-hairline); }
+  /* Cancel N tasks? (confirmTaskCancel; DS TaskList): the dialog anatomy, the safe button focused */
+  /* the project picker's body (syncProjectDialog; DS ProjectDialog): ee-dialog in the light DOM */
+  ee-dialog[cur-project] .project-selector-dialog { padding: 16px; display: block; font: 400 13px/18px var(--cur-font-ui); color: var(--cur-fg); }
+  ee-dialog[cur-project] .project-selector-dialog > p.description { margin: 0 0 16px !important; padding: 0 !important; font: 400 13px/18px var(--cur-font-ui) !important; color: var(--cur-fg-muted) !important; }
+  ee-dialog[cur-project] .cur-pp-label { margin: 0 0 6px; font: 500 12px/16px var(--cur-font-ui); color: var(--cur-fg-muted); }
+  ee-dialog[cur-project] ee-mwc-project-selector { display: block; width: 100%; }
+  /* the task configuration dialog's light children (syncTaskConfig): GEE's key handlers would take a slot in the form's gap */
+  body > [cur-tc] > iron-a11y-keys { display: none !important; }
+  .cur-confirm { position: fixed; inset: 0; z-index: 1000100; display: grid; place-items: center; }
+  .cur-confirm::before { content: ''; position: absolute; inset: 0; background: #000; opacity: var(--cur-scrim); }
+  .cur-cf-card {
+    position: relative; width: min(440px, calc(100vw - 32px)); box-sizing: border-box; display: flex; flex-direction: column;
+    background: var(--cur-dialog-bg); backdrop-filter: blur(14px) saturate(1.2); border: 1px solid var(--cur-border); border-radius: 12px;
+    box-shadow: var(--cur-shadow-lg); overflow: hidden; font: 400 13px/18px var(--cur-font-ui); color: var(--cur-fg); animation: cur-pop .14s ease-out;
+  }
+  .cur-cf-head { height: 48px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 10px 0 16px; border-bottom: 1px solid var(--cur-hairline); }
+  .cur-cf-tile { width: 28px; height: 28px; flex: none; border-radius: 8px; display: grid; place-items: center; background: color-mix(in srgb, var(--cur-error) 14%, transparent); }
+  .cur-cf-tile::before { content: ''; width: 16px; height: 16px; background: var(--cur-error); ${maskCss('circle-slash', '16px')} }
+  .cur-cf-head h2 { flex: 1; min-width: 0; margin: 0; font: 600 14px/20px var(--cur-font-ui); color: var(--cur-fg-strong); }
+  .cur-cf-x { all: unset; width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; cursor: pointer; color: var(--cur-fg-muted); }
+  .cur-cf-x::before { content: ''; width: 16px; height: 16px; background: currentColor; ${maskCss('x', '16px')} }
+  .cur-cf-x:hover { background: var(--cur-bg-hover); color: var(--cur-fg); }
+  .cur-cf-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .cur-cf-body p { margin: 0; }
+  .cur-cf-filter { font-size: 12px; line-height: 16px; color: var(--cur-fg-muted); }
+  .cur-cf-list { border: 1px solid var(--cur-border); border-radius: 8px; background: var(--cur-bg-elev); overflow: hidden; }
+  .cur-cf-row { height: 28px; display: flex; align-items: center; gap: 8px; padding: 0 10px; font: 500 12px/16px var(--cur-font-ui); }
+  .cur-cf-row + .cur-cf-row { border-top: 1px solid var(--cur-border); }
+  .cur-cf-row::before { content: ''; width: 14px; height: 14px; flex: none; background: var(--cur-accent); ${maskCss('loader', '14px')} animation: cur-spin 1s linear infinite; }
+  .cur-cf-row.is-ready::before { background: var(--cur-fg-muted); ${maskCss('clock', '14px')} animation: none; }
+  .cur-cf-row.is-more::before { content: none; }
+  .cur-cf-row.is-more { color: var(--cur-fg-muted); font-weight: 400; }
+  .cur-cf-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cur-cf-kind { flex: none; font-weight: 400; color: var(--cur-fg-muted); }
+  .cur-cf-foot { height: 52px; flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 0 16px; border-top: 1px solid var(--cur-hairline); }
+  .cur-cf-foot button { all: unset; box-sizing: border-box; height: 28px; padding: 0 12px; border-radius: 6px; cursor: pointer; font: 500 13px/18px var(--cur-font-ui); color: var(--cur-fg); }
+  .cur-cf-foot button:hover { background: var(--cur-bg-hover); }
+  .cur-cf-foot button.is-danger { background: var(--cur-danger-strong); color: #fff; }
+  .cur-cf-foot button.is-danger:hover { background: var(--cur-danger-strong); filter: brightness(1.08); }
+  .cur-cf-foot button:focus-visible, .cur-cf-x:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 2px; }
   .cur-cm-body { flex: 1; min-height: 0; display: flex; padding: 16px 20px 12px; }
   .cur-cm-plot { flex: 1; min-width: 0; height: 100%; }
   /* a chart printed to the Console is a card: hairline border, radius 8, page ground */
@@ -3541,7 +3612,141 @@
   /* GEE's save / create dialog (ee-commit-config-dialog; decorateCommit marks its parts cur-field / cur-commit):
      labels, one field joining the repository and the path, the description, the workspace hint */
   :host(ee-dialog[cur-commit]) paper-dialog { width: 480px !important; max-width: calc(100vw - 32px) !important; }
+  /* short labels (GEE's text is hidden, Orbit's drawn), the full path under the field, Save / Create with an icon */
+  :host(ee-commit-config-dialog) section.form-field > .header { font-size: 0 !important; }
+  :host(ee-commit-config-dialog) .form-field .header::before { content: 'Location'; font-size: 12px; }
+  :host(ee-commit-config-dialog) .form-field.description .header::before { content: 'Description'; }
+  :host(ee-commit-config-dialog) .form-field.description .header::after { content: '· optional'; margin-left: 4px; font-size: 12px; font-weight: 400; }
+  :host(ee-commit-config-dialog) .cur-commit-full { margin-top: 6px; font: 400 12px/16px var(--cur-font-ui); color: var(--cur-fg-muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: rtl; text-align: left; unicode-bidi: plaintext; }
+  :host(ee-commit-config-dialog) .cur-commit-full:empty { display: none; }
+  :host(ee-button[cur-ok]) slot.caption { display: none; }
+  :host(ee-button[cur-ok]) paper-button { display: inline-flex !important; align-items: center; gap: 6px; text-transform: none !important; }
+  :host(ee-button[cur-ok]) paper-button::before { content: ''; flex: none; width: 14px; height: 14px; background: currentColor;
+    -webkit-mask: var(--cur-ok-icon) center / 14px no-repeat; mask: var(--cur-ok-icon) center / 14px no-repeat; }
+  :host(ee-button[cur-ok]) paper-button::after { content: var(--cur-ok-label, 'OK'); text-transform: none !important; }
+  :host(ee-button[cur-ok="save"]) { --cur-ok-icon: var(--cur-icon-save); }
+  :host(ee-button[cur-ok="file-plus"]) { --cur-ok-icon: var(--cur-icon-file-plus); }
+  :host(ee-button[cur-ok="folder-plus"]) { --cur-ok-icon: var(--cur-icon-folder-plus); }
   :host(ee-dialog[cur-commit]) paper-dialog-scrollable { overflow: visible !important; }
+  :host(ee-button[cur-ok="check"]) { --cur-ok-icon: var(--cur-icon-check); }
+    :host(ee-button[cur-ok][disabled]) { opacity: .45; pointer-events: none; }
+  :host(ee-button[cur-ok="play"]) { --cur-ok-icon: var(--cur-icon-play); }
+  /* the task configuration dialog (syncTaskConfig; DS TaskConfigDialog, board 9.8): GEE's ee-*-config-dialog on a waiting
+     task's Run. Every shadow host inside is marked cur-tc; fields are boxes with their label drawn above (::before) */
+  :host(ee-dialog[cur-tconf]) paper-dialog { width: 480px !important; max-width: calc(100vw - 32px) !important; }
+  :host(ee-dialog[cur-tconf]) paper-dialog-scrollable { --paper-dialog-scrollable: { padding: 0; }; }
+  :host([cur-tc]) form { display: flex; flex-direction: column; gap: 16px; margin: 0 !important; padding: 16px !important; box-sizing: border-box; font: 400 13px/18px var(--cur-font-ui); color: var(--cur-fg); }
+  :host([cur-tc]) :is(paper-input, ee-dropdown-menu, ee-asset-selector)[cur-tcf] { display: block; position: relative; box-sizing: border-box; height: 36px; margin: 22px 0 0 !important; padding: 0 !important;
+    border: 1px solid var(--cur-field-border); border-radius: 6px; background: var(--cur-field-bg); width: auto !important; min-width: 0; transition: border-color .12s, box-shadow .12s; }
+  :host([cur-tc]) :is(paper-input, ee-dropdown-menu, ee-asset-selector)[cur-tcf]:hover { border-color: var(--cur-field-border-hover); }
+  :host([cur-tc]) :is(paper-input, ee-dropdown-menu, ee-asset-selector)[cur-tcf]:focus-within { border-color: var(--cur-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cur-accent) 18%, transparent); }
+  :host([cur-tc]) [cur-tcf]::before { content: attr(data-cur-label); position: absolute; left: -1px; bottom: 100%; margin-bottom: 6px; white-space: nowrap;
+    font: 500 12px/16px var(--cur-font-ui); color: var(--cur-fg-muted); }
+  :host([cur-tc]) [cur-tcf][data-cur-suffix]::after { content: attr(data-cur-suffix); position: absolute; right: 10px; top: 0; font: 400 13px/34px var(--cur-font-ui); color: var(--cur-fg-muted); pointer-events: none; }
+  :host([cur-tc]) [cur-tcf][data-cur-suffix] { padding-right: 44px !important; }
+  :host(paper-input[cur-field]) input::-webkit-inner-spin-button, :host(paper-input[cur-field]) input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  :host([cur-tc]) iron-a11y-keys, :host([cur-tc]) ee-error-message[cur-empty] { display: none !important; }
+  :host([cur-tc]) .cur-tc-hint { margin: -10px 0 0; font: 400 12px/16px var(--cur-font-ui); color: var(--cur-fg-muted); }
+  :host(ee-image-resolution-input[cur-tc]) { display: grid !important; grid-template-columns: 1fr 1fr; gap: 12px; }
+  :host(ee-image-resolution-input[cur-tc]) paper-input.crs { order: 1; }
+  :host(ee-image-resolution-input[cur-tc]) paper-input.scale { order: 2; }
+  :host(ee-image-resolution-input[cur-tc]) paper-input.crs-transform { order: 3; grid-column: 1 / -1; }
+  :host(ee-image-resolution-input[cur-tc]) > div { order: 4; grid-column: 1 / -1; }
+  :host(ee-image-resolution-input[cur-tc]) > div:not([style*="none"]) { display: grid !important; grid-template-columns: 1fr 1fr; gap: 12px; }
+  :host(ee-image-resolution-input[cur-tc]) > div > div { display: contents !important; font-size: 0; }
+  :host(ee-image-resolution-input[cur-tc]) > div > ee-dropdown-menu { grid-column: 1 / -1; }
+  :host(ee-destination-input[cur-tc]) { display: block; }
+  :host(ee-bigquery-config-input[cur-tc]) { display: grid !important; gap: 12px; grid-column: 1 / -1; }
+  /* the asset ID: GEE's root select as a segment on the field's left, then the name (the UploadDialog's asset field) */
+  :host(ee-asset-selector[cur-tc]) { display: flex !important; align-items: stretch; }
+  :host([cur-tc]) ee-asset-selector[cur-tcf] { overflow: visible !important; }
+  :host(paper-tab[cur-tc]) .tab-content { min-width: 0; overflow: hidden; }
+  :host(ee-destination-input[cur-tc]) paper-tabs:has(paper-tab:nth-child(5)) paper-tab h4::before { display: none; }
+  :host(ee-asset-selector[cur-tc]) ee-dropdown-menu.asset-root-select { flex: 0 1 auto; min-width: 0; max-width: 60%; margin: 0 !important; display: flex; align-items: center; border-radius: 5px 0 0 5px;
+    background: var(--cur-ov-04); border-right: 1px solid var(--cur-field-border); }
+  :host(ee-asset-selector[cur-tc]) paper-input.asset-id { flex: 1 1 auto; min-width: 0; margin: 0 !important; display: flex; align-items: center; }
+  :host(ee-destination-input[cur-tc]) > div:not([style*="none"]):not([hidden]) { display: grid !important; grid-template-columns: 1fr 120px; gap: 12px; }
+  :host(paper-dropdown-menu-light[cur-field][cur-plain][cur-tcsel]:not([cur-x])) label { display: none !important; }
+  :host(ee-destination-input[cur-tc]) > div { margin: 0 !important; padding: 0 !important; }
+  :host(ee-destination-input[cur-tc]) > div[style*="none"], :host(ee-destination-input[cur-tc]) > div[hidden] { display: none !important; }
+  :host(ee-destination-input[cur-tc]) > div > :not(slot) { grid-column: 1 / -1; }
+  :host(ee-destination-input[cur-tc]) > div > paper-input.drive-file-name-prefix { grid-column: 1; }
+  :host(ee-destination-input[cur-tc]) > div > slot { display: contents; }
+  :host(ee-file-format-input[cur-tc]) { display: block; grid-column: 2; }
+  :host(ee-file-format-input[cur-tc]) ee-dropdown-menu { width: 100% !important; }
+  /* the destination as a segmented control with icons */
+  :host(ee-destination-input[cur-tc]) paper-tabs { position: relative; height: 28px !important; margin: 22px 0 12px; padding: 2px; box-sizing: border-box; overflow: visible;
+    border: 1px solid var(--cur-field-border); border-radius: 6px; background: var(--cur-field-bg); font: 500 12px/16px var(--cur-font-ui) !important; --paper-tabs-selection-bar-color: transparent; }
+  :host(ee-destination-input[cur-tc]) paper-tabs::before { content: 'Destination'; position: absolute; left: -1px; bottom: 100%; margin-bottom: 6px; font: 500 12px/16px var(--cur-font-ui); color: var(--cur-fg-muted); }
+  :host(paper-tabs[cur-tc]) #selectionBar { display: none !important; }
+  :host(paper-tabs[cur-tc]) #tabsContainer, :host(paper-tabs[cur-tc]) #tabsContent { height: 100% !important; }
+  :host(paper-tabs[cur-tc]) #tabsContent { gap: 2px; }
+  :host(ee-destination-input[cur-tc]) paper-tab { flex: 1 1 0 !important; min-width: 0; height: 22px; padding: 0 6px !important; border-radius: 4px; color: var(--cur-fg-muted); --paper-tab-ink: transparent; }
+  :host(ee-destination-input[cur-tc]) paper-tab:hover { color: var(--cur-fg); }
+  :host(ee-destination-input[cur-tc]) paper-tab.iron-selected { background: var(--cur-bg-active); color: var(--cur-fg-strong); }
+  :host(paper-tab[cur-tc]) .tab-content { gap: 6px; }
+  :host(paper-tab[cur-tc]) paper-ripple { display: none !important; }
+  :host(ee-destination-input[cur-tc]) paper-tab h4 { display: flex; align-items: center; gap: 6px; min-width: 0; margin: 0; font: inherit !important; text-transform: none !important; letter-spacing: 0 !important; color: inherit; white-space: nowrap; }
+  :host(ee-destination-input[cur-tc]) paper-tab h4::before { content: ''; flex: none; width: 14px; height: 14px; background: currentColor;
+    -webkit-mask: var(--cur-tc-i, var(--cur-icon-database)) center / 14px no-repeat; mask: var(--cur-tc-i, var(--cur-icon-database)) center / 14px no-repeat; }
+  :host(ee-destination-input[cur-tc]) paper-tab[data-cur-d=drive] h4 { --cur-tc-i: var(--cur-icon-hard-drive); }
+  :host(ee-destination-input[cur-tc]) paper-tab[data-cur-d=gcs] h4 { --cur-tc-i: var(--cur-icon-cloud); }
+  :host(ee-destination-input[cur-tc]) paper-tab[data-cur-d=asset] h4 { --cur-tc-i: var(--cur-icon-database); }
+  :host(ee-destination-input[cur-tc]) paper-tab[data-cur-d=fv] h4 { --cur-tc-i: var(--cur-icon-layers); }
+  :host(ee-destination-input[cur-tc]) paper-tab[data-cur-d=bq] h4 { --cur-tc-i: var(--cur-icon-table); }
+  :host(ee-destination-input[cur-tc]) paper-tab h4 > span { overflow: hidden; text-overflow: ellipsis; }
+  /* the JSON as a disclosure, its body a card in the code font */
+  :host([cur-tc]) ee-zippy.task-config-preview { display: block; margin: 0 !important; }
+  :host([cur-tc]) ee-zippy.task-config-preview > p.header { margin: 0 !important; padding: 0 !important; height: 28px; display: flex; align-items: center; gap: 6px; cursor: pointer;
+    font: 500 12px/16px var(--cur-font-ui) !important; color: var(--cur-fg-muted) !important; }
+  :host([cur-tc]) ee-zippy.task-config-preview > p.header:hover { color: var(--cur-fg) !important; }
+  :host([cur-tc]) ee-zippy.task-config-preview > p.header { position: relative; padding-left: 20px !important; }
+  :host([cur-tc]) ee-zippy.task-config-preview > p.header::before { left: -1px !important; transform: none; }
+  :host([cur-tc]) ee-zippy.task-config-preview[cur-open] > p.header::before { transform: rotate(90deg); }
+  :host([cur-tc]) ee-zippy.task-config-preview > .body { margin: 4px 0 0 !important; padding: 0 !important; }
+  :host([cur-tc]) ee-zippy.task-config-preview pre { margin: 0; max-height: 200px; overflow: auto; padding: 10px 12px; box-sizing: border-box; border: 1px solid var(--cur-border); border-radius: 8px;
+    background: var(--cur-bg-elev); font: 400 12px/18px var(--cur-font-code) !important; color: var(--cur-fg); white-space: pre; }
+  /* the project picker (syncProjectDialog; DS ProjectDialog): 440px, a 36px search field, the menu as a Menu card */
+  :host(ee-dialog[cur-project]) paper-dialog { width: 440px !important; max-width: calc(100vw - 32px) !important; }
+  :host(ee-dialog[cur-project]) paper-dialog-scrollable { overflow: visible !important; }
+  :host(ee-autocomplete[cur-pp]) { display: block; --mdc-menu-item-height: 36px; --mdc-list-side-padding: 8px; --mdc-typography-subtitle1-font-family: var(--cur-font-ui);
+    --mdc-typography-subtitle1-font-size: 13px; --mdc-typography-subtitle1-font-weight: 500; --mdc-theme-text-primary-on-background: var(--cur-fg);
+    --mdc-ripple-color: transparent; --mdc-menu-max-height: 320px; --mdc-menu-min-width: 0; }
+  :host(ee-autocomplete[cur-pp]) .autocomplete-container { position: relative; }
+  :host(ee-autocomplete[cur-pp]) mwc-textfield { display: block; width: 100%; }
+  :host(mwc-textfield[cur-pp]) .mdc-text-field { height: 36px !important; padding: 0 30px 0 32px !important; border-radius: 6px !important; box-sizing: border-box;
+    background: var(--cur-field-bg) !important; border: 1px solid var(--cur-field-border); transition: border-color .12s, box-shadow .12s; }
+  :host(mwc-textfield[cur-pp]) .mdc-text-field:hover { border-color: var(--cur-field-border-hover); }
+  :host(mwc-textfield[cur-pp]) .mdc-text-field--focused { border-color: var(--cur-accent) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--cur-accent) 20%, transparent); }
+  :host(mwc-textfield[cur-pp]) .mdc-text-field::before { content: ''; position: absolute; left: 11px; top: 50%; width: 14px; height: 14px; margin-top: -7px;
+    background: var(--cur-fg-muted); ${maskCss('search', '14px')} }
+  :host(mwc-textfield[cur-pp]) :is(.mdc-text-field__ripple, .mdc-floating-label, .mdc-line-ripple) { display: none !important; }
+  :host(mwc-textfield[cur-pp]) .mdc-text-field__input { height: 34px !important; padding: 0 !important; align-self: center; font: 400 13px/18px var(--cur-font-ui) !important;
+    color: var(--cur-fg) !important; caret-color: var(--cur-accent); }
+  :host(mwc-textfield[cur-pp]) .mdc-text-field__input::placeholder { color: var(--cur-fg-muted) !important; opacity: 1 !important; }
+  :host(mwc-textfield[cur-pp]) .mdc-text-field__icon--trailing { position: absolute; right: 8px; top: 50%; width: 14px !important; height: 14px !important; margin: -7px 0 0 !important; padding: 0 !important;
+    font-size: 0 !important; background: var(--cur-fg-muted); ${maskCss('chevron-down', '14px')} transition: transform .15s; }
+  :host(mwc-menu-surface[cur-pp]) .mdc-menu-surface { padding: 4px !important; box-sizing: border-box; background: var(--cur-dialog-bg) !important; border: 1px solid var(--cur-border-strong);
+    border-radius: 8px !important; box-shadow: var(--cur-shadow-lg) !important; margin-top: 4px; }
+  :host(ee-autocomplete[cur-pp]) mwc-list-item { border-radius: 6px; color: var(--cur-fg); }
+  :host(ee-autocomplete[cur-pp]) mwc-list-item:not([noninteractive]):is(:hover, :focus, [activated]) { background: var(--cur-bg-hover); outline: none; }
+  :host(ee-autocomplete[cur-pp]) mwc-list-item .title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  :host(ee-autocomplete[cur-pp]) mwc-list-item .subtitle { font: 400 12px/16px var(--cur-font-ui); color: var(--cur-fg-muted); }
+  :host(ee-autocomplete[cur-pp]) mwc-list-item .subtitle[cur-same] { display: none; }
+  :host(ee-autocomplete[cur-pp]) mwc-list-item.header.primary { height: 28px; margin-bottom: 4px; color: var(--cur-fg-muted); font: 500 12px/16px var(--cur-font-ui);
+    --mdc-typography-subtitle1-font-size: 12px; --mdc-theme-text-primary-on-background: var(--cur-fg-muted); }
+  :host(ee-autocomplete[cur-pp]) mwc-list-item.header.primary:hover { color: var(--cur-fg); --mdc-theme-text-primary-on-background: var(--cur-fg); }
+  :host(ee-autocomplete[cur-pp]) mwc-list-item.header.primary mwc-icon { font-size: 0 !important; width: 14px; height: 14px; color: inherit !important; background: currentColor; ${maskCss('rotate-cw', '14px')} }
+  :host(ee-autocomplete[cur-pp]) mwc-list-item.header.primary + li { margin: 0 -4px 4px !important; border-top: 1px solid var(--cur-border) !important; border-bottom: 0 !important; }
+  :host(ee-autocomplete[cur-pp]) mwc-list-item.header.secondary { height: 28px; --mdc-typography-subtitle1-font-size: 11px; --mdc-typography-subtitle1-font-weight: 600;
+    --mdc-theme-text-primary-on-background: var(--cur-fg-muted); text-transform: uppercase; letter-spacing: .06em; }
+  :host(mwc-list-item[cur-pp]) .mdc-deprecated-list-item__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  :host(mwc-list-item[cur-pp]) .mdc-deprecated-list-item__meta { width: auto !important; height: auto !important; max-width: 45%; margin-left: 12px !important; overflow: hidden;
+    font: 400 12px/16px var(--cur-font-ui) !important; color: var(--cur-fg-muted) !important; text-overflow: ellipsis; white-space: nowrap; }
+  :host(mwc-list-item[cur-pp]) .fake-activated-ripple { display: none !important; }
+  :host(mwc-list-item.header.secondary[cur-pp]) .mdc-deprecated-list-item__text { font: 600 11px/16px var(--cur-font-ui) !important; letter-spacing: .06em; color: var(--cur-fg-muted) !important; }
+  :host(mwc-list-item.header.primary[cur-pp]) .mdc-deprecated-list-item__text { font: 500 12px/16px var(--cur-font-ui) !important; color: inherit !important; }
   :host(ee-commit-config-dialog) .save-script-content { display: grid; gap: 16px; padding: 16px; box-sizing: border-box; font: 400 13px/18px var(--cur-font-ui); color: var(--cur-fg); }
   :host(ee-commit-config-dialog) .form-field { margin: 0 !important; padding: 0 !important; }
   :host(ee-commit-config-dialog) .form-field .header { margin: 0 0 6px !important; padding: 0 !important; font: 500 12px/16px var(--cur-font-ui) !important; color: var(--cur-fg-muted) !important; }
@@ -3558,7 +3763,7 @@
   /* locked to the workspace (prefillSave): no repository select, the workspace before the name */
   :host(ee-commit-config-dialog[cur-ws]) .path-picker ee-dropdown-menu { display: none !important; }
   :host(ee-commit-config-dialog) .cur-ws-path { flex: 0 1 auto; min-width: 0; max-width: calc(100% - 150px); display: flex !important; align-items: center; gap: 8px;
-    margin: 0 !important; padding: 0 0 0 10px !important; box-sizing: border-box; font: 400 13px/34px var(--cur-font-code); color: var(--cur-fg-muted); }
+    margin: 0 !important; padding: 0 0 0 10px !important; box-sizing: border-box; font: 400 13px/34px var(--cur-font-ui); color: var(--cur-fg-muted); }
   :host(ee-commit-config-dialog) .cur-ws-path::before { content: ''; flex: none; width: 14px; height: 14px; background: var(--cur-accent);
     -webkit-mask: var(--cur-icon-folder-check) center / 14px no-repeat; mask: var(--cur-icon-folder-check) center / 14px no-repeat; }
   :host(ee-commit-config-dialog) .cur-ws-path > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -3881,10 +4086,10 @@
      picker as a dropzone, the asset ID as one field locked to the Assets workspace, the properties as a
      table, Advanced options as a disclosure, Learn more in the footer. */
   :host(ee-dialog[cur-upload]) paper-dialog { width: min(560px, calc(100vw - 64px)) !important; max-width: none !important; }
-  :host(ee-dialog[cur-upload]) .cur-up-x { all: unset; flex: none; width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center; color: var(--cur-fg-muted); cursor: pointer; }
-  :host(ee-dialog[cur-upload]) .cur-up-x::before { content: ''; width: 16px; height: 16px; background: currentColor; ${maskCss('x', '16px')} }
-  :host(ee-dialog[cur-upload]) .cur-up-x:hover { background: var(--cur-bg-hover); color: var(--cur-fg-strong); }
-  :host(ee-dialog[cur-upload]) .cur-up-x:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: -2px; }
+  :host(ee-dialog:is([cur-upload], [cur-commit], [cur-project], [cur-tconf])) .cur-up-x { all: unset; flex: none; width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center; color: var(--cur-fg-muted); cursor: pointer; }
+  :host(ee-dialog:is([cur-upload], [cur-commit], [cur-project], [cur-tconf])) .cur-up-x::before { content: ''; width: 16px; height: 16px; background: currentColor; ${maskCss('x', '16px')} }
+  :host(ee-dialog:is([cur-upload], [cur-commit], [cur-project], [cur-tconf])) .cur-up-x:hover { background: var(--cur-bg-hover); color: var(--cur-fg-strong); }
+  :host(ee-dialog:is([cur-upload], [cur-commit], [cur-project], [cur-tconf])) .cur-up-x:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: -2px; }
   :host(ee-upload-dialog) ee-dialog > :not([slot]) { margin-left: 16px !important; margin-right: 16px !important; }
   :host(ee-upload-dialog) #drag-and-drop-field { margin-top: 16px !important; padding: 0 !important; border: 0 !important; background: none !important; }
   :host(ee-upload-dialog) h3 { margin: 20px 0 8px; padding: 0; font: 600 11px/16px var(--cur-font-ui) !important; letter-spacing: .06em; text-transform: uppercase; color: var(--cur-fg-muted) !important; }
@@ -4011,15 +4216,15 @@
      syncAssetDialog marks the dialog, puts a head (kind tile, name, kind pill) in place of the title text and
      gives the header buttons icons. Left: thumbnail card, asset ID field, details list; right: text tabs. */
   :host(ee-dialog[cur-asset]) paper-dialog { width: min(1040px, calc(100vw - 64px)) !important; max-width: none !important; }
-  :host(ee-dialog:is([cur-asset], [cur-share], [cur-upload])) .paper-dialog-title { gap: 8px; padding: 0 12px 0 16px !important; }
-  :host(ee-dialog:is([cur-asset], [cur-share], [cur-upload])) .paper-dialog-title h2 { display: none; }
-  :host(ee-dialog:is([cur-asset], [cur-share], [cur-upload])) .cur-ad-head { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
-  :host(ee-dialog:is([cur-asset], [cur-share], [cur-upload])) .cur-ad-tile { flex: none; width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center;
+  :host(ee-dialog:is([cur-asset], [cur-share], [cur-upload], [cur-commit], [cur-project], [cur-tconf])) .paper-dialog-title { gap: 8px; padding: 0 12px 0 16px !important; }
+  :host(ee-dialog:is([cur-asset], [cur-share], [cur-upload], [cur-commit], [cur-project], [cur-tconf])) .paper-dialog-title h2 { display: none; }
+  :host(ee-dialog:is([cur-asset], [cur-share], [cur-upload], [cur-commit], [cur-project], [cur-tconf])) .cur-ad-head { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
+  :host(ee-dialog:is([cur-asset], [cur-share], [cur-upload], [cur-commit], [cur-project], [cur-tconf])) .cur-ad-tile { flex: none; width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center;
     background: color-mix(in srgb, var(--k, var(--cur-accent)) 16%, transparent); }
-  :host(ee-dialog:is([cur-asset], [cur-share], [cur-upload])) .cur-ad-tile::before { content: ''; width: 16px; height: 16px; background: var(--k, var(--cur-accent));
+  :host(ee-dialog:is([cur-asset], [cur-share], [cur-upload], [cur-commit], [cur-project], [cur-tconf])) .cur-ad-tile::before { content: ''; width: 16px; height: 16px; background: var(--k, var(--cur-accent));
     -webkit-mask: var(--i) center / 16px 16px no-repeat; mask: var(--i) center / 16px 16px no-repeat; }
-  :host(ee-dialog:is([cur-asset], [cur-share], [cur-upload])) .cur-ad-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 14px/20px var(--cur-font-ui); color: var(--cur-fg-strong); }
-  :host(ee-dialog:is([cur-asset], [cur-share], [cur-upload])) .cur-ad-kind { flex: none; padding: 0 6px; border-radius: 4px; background: var(--cur-ov-08); font: 500 11px/18px var(--cur-font-ui); color: var(--cur-fg-muted); }
+  :host(ee-dialog:is([cur-asset], [cur-share], [cur-upload], [cur-commit], [cur-project], [cur-tconf])) .cur-ad-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 14px/20px var(--cur-font-ui); color: var(--cur-fg-strong); }
+  :host(ee-dialog:is([cur-asset], [cur-share], [cur-upload], [cur-commit], [cur-project], [cur-tconf])) .cur-ad-kind { flex: none; padding: 0 6px; border-radius: 4px; background: var(--cur-ov-08); font: 500 11px/18px var(--cur-font-ui); color: var(--cur-fg-muted); }
   :host(asset-dialog) .title-actions { display: flex; align-items: center; gap: 4px; margin: 0 !important; }
   :host(asset-dialog) .title-actions ee-button { margin: 0 !important; padding: 0 !important; }
   :host(ee-button[cur-ic]) paper-button::before { -webkit-mask-image: var(--cur-ic-mask) !important; mask-image: var(--cur-ic-mask) !important; }
@@ -4428,6 +4633,254 @@
   :host(ee-remote-task-list) .show-more {
     font: 500 12px var(--cur-font-ui) !important; letter-spacing: 0 !important; text-transform: none !important;
   }
+  /* Submitted tasks as a list (syncTaskList; DS TaskList): 36px rows with a hairline, state icon, name,
+     the task's kind and its time on the right, a chevron (the state icon already spins while it runs); an open
+     task shows its details as a card: the error first, then Orbit's label / value grid (.cur-tk-meta, GEE's own
+     lines hidden), GEE's links and Copy task ID as outline buttons, Cancel as a red one on the right */
+  :host(ee-task-pane) .task[cur-hide], :host(ee-remote-task-list) .task[cur-hide] { display: none !important; }
+  :host(ee-task-pane[cur-tstate]) :is(.client-task-list, .section-header) { display: none !important; }
+  :host(ee-remote-task-list) { display: block; }
+  :host(ee-remote-task-list) .remote-tasks { container-type: inline-size; }
+  :host(ee-remote-task-list) .remote-tasks[data-cur-empty]::after {
+    content: attr(data-cur-empty); display: block; padding: 24px 12px; text-align: center;
+    font: 400 12px/18px var(--cur-font-ui); color: var(--cur-fg-muted);
+  }
+  :host(ee-remote-task-list) .section-title {
+    display: flex !important; align-items: center; justify-content: space-between; gap: 8px;
+    width: 100% !important; height: 28px; box-sizing: border-box; margin: 0 !important; padding: 0 12px !important; line-height: 28px !important;
+  }
+  /* the title row stays under the toolbar while the list scrolls; its right end counts the loaded tasks and
+     loads more (loadMoreTasks: GEE's increase-task-limit, 100 at a time, one after the other) */
+  :host(ee-remote-task-list) .section-title {
+    position: sticky; top: 36px; z-index: 2; background: var(--cur-bg); border-bottom: 1px solid var(--cur-border);
+  }
+  :host(:is(ee-remote-task-list, ee-task-manager-app)) .cur-tk-more {
+    display: flex; align-items: center; gap: 6px; min-width: 0;
+    font: 400 12px/28px var(--cur-font-ui); letter-spacing: 0; text-transform: none; color: var(--cur-fg-muted);
+  }
+  :host(:is(ee-remote-task-list, ee-task-manager-app)) .cur-tk-sum { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+  :host(:is(ee-remote-task-list, ee-task-manager-app)) .cur-tk-more button {
+    all: unset; box-sizing: border-box; flex: none; height: 24px; padding: 0 6px 0 8px; border-radius: 6px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 4px; font: 500 12px/16px var(--cur-font-ui); color: var(--cur-fg-muted);
+  }
+  :host(:is(ee-remote-task-list, ee-task-manager-app)) .cur-tk-more button::after { content: ''; width: 14px; height: 14px; background: currentColor; ${maskCss('chevron-down', '14px')} }
+  :host(:is(ee-remote-task-list, ee-task-manager-app)) .cur-tk-more button:hover, :host(:is(ee-remote-task-list, ee-task-manager-app)) .cur-tk-more button[aria-expanded="true"] { background: var(--cur-bg-hover); color: var(--cur-fg); }
+  :host(:is(ee-remote-task-list, ee-task-manager-app)) .cur-tk-more button:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: -2px; }
+  :host(:is(ee-remote-task-list, ee-task-manager-app)) .cur-tk-more button.cur-tk-stop { width: 20px; height: 20px; padding: 0; justify-content: center; }
+  :host(:is(ee-remote-task-list, ee-task-manager-app)) .cur-tk-more button.cur-tk-stop::after { ${maskCss('x', '14px')} }
+  :host(:is(ee-remote-task-list, ee-task-manager-app)) .cur-tk-prog { display: inline-flex; align-items: center; gap: 6px; color: var(--cur-fg); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  :host(:is(ee-remote-task-list, ee-task-manager-app)) .cur-tk-prog::before {
+    content: ''; width: 12px; height: 12px; background: var(--cur-accent); ${maskCss('loader', '12px')} animation: cur-spin 1s linear infinite;
+  }
+  /* Cancel the filtered tasks (cancelTasks): a red outline button, never a fill; the done line's failures in red */
+  :host(:is(ee-remote-task-list, ee-task-manager-app)) .cur-tk-more button.cur-tk-cancel {
+    padding: 0 8px 0 6px; color: var(--cur-error); border: 1px solid color-mix(in srgb, var(--cur-error) 35%, transparent);
+  }
+  :host(:is(ee-remote-task-list, ee-task-manager-app)) .cur-tk-more button.cur-tk-cancel::after { content: none; }
+  :host(:is(ee-remote-task-list, ee-task-manager-app)) .cur-tk-more button.cur-tk-cancel::before { content: ''; width: 14px; height: 14px; background: currentColor; ${maskCss('x', '14px')} }
+  :host(:is(ee-remote-task-list, ee-task-manager-app)) .cur-tk-more button.cur-tk-cancel:hover { color: var(--cur-error); background: color-mix(in srgb, var(--cur-error) 10%, transparent); }
+  :host(:is(ee-remote-task-list, ee-task-manager-app)) .cur-tk-sum .cur-tk-bad { color: var(--cur-error); }
+  /* a task Orbit asked to cancel, until GEE's next listing says so */
+  :host(ee-remote-task-list) .task.legacy[cur-cancelled] .content { color: var(--cur-fg-muted) !important; }
+  :host(ee-remote-task-list) .task.legacy[cur-cancelled] .content::before {
+    background: var(--cur-fg-muted) !important; ${maskCss('circle-slash', '16px')} animation: none;
+  }
+  /* ---------- the Task Manager page (code.earthengine.google.com/tasks; syncTaskManager; DS TaskManagerPage) ----------
+     GEE's page restyled: the title bar (crumb, project chip, Code Editor and Cloud Console links, avatar), the
+     page head and the Tasks panel's toolbar added by Orbit, GEE's text / search / bulk mode hidden, the gm2
+     rows drawn as the panel's 36px rows with the same details card */
+  /* html and body don't scroll here (GEE scrolled .main, at its own width): the app scrolls, the title bar,
+     the toolbar and the list header stick under each other */
+  :host(ee-task-manager-app) { display: block; height: 100vh !important; overflow-y: auto !important; overflow-x: hidden; box-sizing: border-box; padding-left: 48px !important;
+    background: var(--cur-bg) !important; color: var(--cur-fg); }
+  /* the title bar spans the rail too (the rail starts under it, as in the Code Editor) */
+  :host(ee-task-manager-app) ee-header { position: sticky; top: 0; z-index: 5; display: block; margin-left: -48px; }
+  /* the account lives in the rail: GEE's menu stays in the DOM, out of sight */
+  :host(ee-header) .account { position: absolute !important; left: -9999px !important; }
+  :host(ee-header) .head { height: 40px !important; min-height: 0 !important; padding: 0 !important; box-sizing: border-box;
+    background: var(--cur-bg-side) !important; border-bottom: 1px solid var(--cur-border) !important; box-shadow: none !important; }
+  :host(ee-header) .head-container { height: 40px !important; max-width: none !important; width: auto !important; margin: 0 !important; padding: 0 8px 0 14px !important;
+    display: flex !important; align-items: center; gap: 8px; box-sizing: border-box; }
+  :host(ee-header) .logo { flex: 1; min-width: 0; display: flex !important; align-items: center; gap: 8px; margin: 0 !important; padding: 0 !important; height: auto !important; }
+  :host(ee-header) .logo img { display: none !important; }
+  :host(ee-header) .logo::before { content: ''; flex: none; width: 20px; height: 20px;
+    background: url("/images/GoogleEarthEngine_v2.png") -4.19px -6.15px / 211.97px 34.53px no-repeat; }
+  :host(ee-header) .cur-tm-crumb { display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; font: 500 13px/18px var(--cur-font-ui); color: var(--cur-fg-muted); }
+  :host(ee-header) .cur-tm-ee { color: var(--cur-fg); }
+  :host(ee-header) .cur-tm-sep { color: var(--cur-fg-subtle); }
+  :host(ee-header) .cur-tm-tools { flex: none; display: flex; align-items: center; gap: 4px; }
+  :host(ee-task-manager-app) .main { max-width: 1120px !important; width: auto !important; margin: 0 auto !important; padding: 0 24px 24px !important; box-sizing: border-box;
+    background: transparent !important; box-shadow: none !important; border: 0 !important; height: auto !important; overflow: visible !important; }
+  :host(ee-task-manager-app) .main > :is(.title, .header, .project, ee-message, .search) { display: none !important; }
+  :host(ee-task-manager-app) .content { height: auto !important; max-height: none !important; overflow: visible !important; margin: 0 !important; padding: 0 !important; border: 0 !important; }
+  :host(ee-task-manager-app) .content > .edit-container { display: none !important; }
+  :host(ee-task-manager-app) .cur-tm-head { height: 48px; display: flex; align-items: center; gap: 10px; }
+  :host(ee-task-manager-app) .cur-tm-head h1 { margin: 0; font: 600 14px/20px var(--cur-font-ui); color: var(--cur-fg-strong); }
+  :host(ee-task-manager-app) .cur-tm-sub { font: 400 12px/16px var(--cur-font-ui); color: var(--cur-fg-muted); }
+  :host(ee-task-manager-app) .cur-tm-bar { top: 40px; padding: 0; gap: 8px; }
+  :host(ee-task-manager-app) .cur-tm-bar .cur-insp-filter { flex: 1 1 240px; max-width: 360px; }
+  :host(ee-task-manager-app) .cur-tm-bar .cur-tk-more { margin-left: auto; }
+  :host(ee-task-manager-app) ee-footer { display: block; }
+  :host(ee-footer) footer { max-width: 1120px; margin: 0 auto !important; padding: 16px 24px !important; box-sizing: border-box; display: flex !important; align-items: center; gap: 16px;
+    background: none !important; border: 0 !important; font: 400 12px/16px var(--cur-font-ui) !important; color: var(--cur-fg-muted) !important; }
+  :host(ee-footer) footer div { display: flex; gap: 12px; margin-left: auto; }
+  :host(ee-footer) footer a { color: var(--cur-fg-muted) !important; text-decoration: none !important; font: inherit !important; }
+  :host(ee-footer) footer a:hover { color: var(--cur-fg) !important; text-decoration: underline !important; }
+  /* the list header: column labels, sticky under the toolbar */
+  :host(ee-remote-task-list) .cur-tm-cols { position: sticky; top: 76px; z-index: 2; display: flex; align-items: center; gap: 10px; height: 28px; padding: 0 34px 0 38px;
+    background: var(--cur-bg); border-bottom: 1px solid var(--cur-border); font: 600 11px/28px var(--cur-font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--cur-fg-muted); }
+  :host(ee-remote-task-list) .cur-tm-col-name { flex: 1; }
+  :host(ee-remote-task-list) .cur-tm-col-kind { width: 120px; }
+  :host(ee-remote-task-list) .cur-tm-col-time { width: 56px; text-align: right; }
+  /* gm2 rows (earth-gm2-menu-item > iron-icon + .task.gm2): state icon, name, kind, runtime, chevron */
+  :host(earth-gm2-menu-item) { min-height: 0 !important; padding: 0 !important; background: none !important; }
+  :host(ee-remote-task-list) .remote-tasks > earth-gm2-menu-item {
+    position: relative; display: flex !important; align-items: center; height: 36px !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important;
+    border: 0 !important; border-bottom: 1px solid var(--cur-border) !important; border-radius: 0 !important; background: none !important; cursor: pointer;
+    content-visibility: auto; contain-intrinsic-size: auto 37px; outline: none;
+  }
+  :host(ee-remote-task-list) .remote-tasks > earth-gm2-menu-item:hover { background: var(--cur-bg-hover) !important; }
+  :host(ee-remote-task-list) .remote-tasks > earth-gm2-menu-item:focus-visible { box-shadow: inset 0 0 0 2px var(--cur-accent); }
+  :host(ee-remote-task-list) .remote-tasks > earth-gm2-menu-item[cur-hide],
+  :host(ee-remote-task-list) .remote-tasks > earth-gm2-menu-item[cur-hide] + .info { display: none !important; }
+  /* GEE's chevron (iron-icon, chevron-right / expand-more) gives way to the panel's chevron, drawn on the runtime */
+  :host(ee-remote-task-list) .remote-tasks > earth-gm2-menu-item > iron-icon { display: none !important; }
+  :host(ee-remote-task-list) .task.gm2 > .running-time::after {
+    content: ''; position: absolute; right: 12px; top: 11px; width: 14px; height: 14px; background: var(--cur-fg-muted); ${maskCss('chevron', '14px')}
+    opacity: 0; transition: transform .15s;
+  }
+  :host(ee-remote-task-list) .remote-tasks > earth-gm2-menu-item:hover .running-time::after { opacity: 1; }
+  :host(ee-remote-task-list) .remote-tasks > earth-gm2-menu-item:has(+ .info) .running-time::after { opacity: 1; transform: rotate(90deg); }
+  /* GEE tints the focused (open) item: Orbit keeps rows flat, hover only */
+  :host(earth-gm2-menu-item), :host(earth-gm2-menu-item[focused]) { background: transparent !important; }
+  :host(earth-gm2-menu-item:hover) { background: var(--cur-bg-hover) !important; }
+  :host(earth-gm2-menu-item) * { background: transparent !important; }
+  :host(ee-remote-task-list) .task.gm2 {
+    position: static !important; flex: 1; min-width: 0; display: flex !important; align-items: center; gap: 10px; height: 36px; margin: 0 !important; padding: 0 34px 0 38px !important;
+    background: none !important; border: 0 !important; font: 500 13px/36px var(--cur-font-ui) !important; color: var(--cur-fg) !important;
+  }
+  :host(ee-remote-task-list) .task.gm2 > :is(.icon, .indicator) { display: none !important; }
+  :host(ee-remote-task-list) .task.gm2 > .content { position: static !important; flex: 1; min-width: 0; width: auto !important; height: 36px !important; margin: 0 !important; padding: 0 !important; left: auto !important; top: auto !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font: inherit !important; color: inherit !important; background: none !important; border: 0 !important; }
+  :host(ee-remote-task-list) .task.gm2::after { content: 'Task'; order: 1; flex: none; width: 120px; font: 400 12px/36px var(--cur-font-ui); color: var(--cur-fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  :host(ee-remote-task-list) .task.gm2.type-EXPORT_IMAGE::after { content: 'Image export'; }
+  :host(ee-remote-task-list) .task.gm2.type-EXPORT_FEATURES::after { content: 'Table export'; }
+  :host(ee-remote-task-list) .task.gm2.type-EXPORT_VIDEO::after { content: 'Video export'; }
+  :host(ee-remote-task-list) .task.gm2:is(.type-EXPORT_TILES, .type-EXPORT_MAP)::after { content: 'Map tiles'; }
+  :host(ee-remote-task-list) .task.gm2.type-INGEST_IMAGE::after { content: 'Image upload'; }
+  :host(ee-remote-task-list) .task.gm2.type-INGEST_TABLE::after { content: 'Table upload'; }
+  :host(ee-remote-task-list) .task.gm2.type-EXPORT_CLASSIFIER::after { content: 'Classifier export'; }
+  :host(ee-remote-task-list) .task.gm2 > .running-time { position: static !important; order: 2; flex: none; height: 36px !important; width: 56px; margin: 0 !important; padding: 0 !important; text-align: right;
+    font: 400 12px/36px var(--cur-font-code) !important; font-variant-numeric: tabular-nums; color: var(--cur-fg-muted) !important; }
+  :host(ee-remote-task-list) .task.gm2.failed > .running-time { color: var(--cur-error) !important; }
+  :host(ee-remote-task-list) .task.gm2::before {
+    content: ''; position: absolute; left: 12px; top: 10px; width: 16px; height: 16px; background: var(--cur-fg-muted); ${maskCss('upload', '16px')}
+  }
+  :host(ee-remote-task-list) .task.gm2.completed::before { background: var(--cur-success); ${maskCss('circle-check', '16px')} }
+  :host(ee-remote-task-list) .task.gm2.failed::before { background: var(--cur-error); ${maskCss('circle-x', '16px')} }
+  :host(ee-remote-task-list) .task.gm2:is([class*="running"], .submitted-to-backend)::before { background: var(--cur-accent); ${maskCss('loader', '16px')} animation: cur-spin 1s linear infinite; }
+  :host(ee-remote-task-list) .task.gm2.ready::before { background: var(--cur-fg-muted); ${maskCss('clock', '16px')} animation: none; }
+  :host(ee-remote-task-list) .task.gm2:is(.cancelled, .cancel-requested, [cur-cancelled])::before { background: var(--cur-fg-muted); ${maskCss('circle-slash', '16px')} animation: none; }
+  :host(ee-remote-task-list) .task.gm2:is(.cancelled, .cancel-requested, [cur-cancelled]) > .content { color: var(--cur-fg-muted) !important; }
+  @container (max-width: 560px) { :host(ee-remote-task-list) .task.gm2::after, :host(ee-remote-task-list) .cur-tm-col-kind { display: none; } }
+  /* rows off screen are not rendered: a long list (1,000 tasks) scrolls and redraws like a short one */
+  :host(ee-remote-task-list) .remote-tasks > .task.legacy { content-visibility: auto; contain-intrinsic-size: auto 37px; }
+  :host(ee-remote-task-list) .task.legacy {
+    position: relative; margin: 0 !important; padding: 0 !important; border-bottom: 1px solid var(--cur-border);
+  }
+  :host(ee-remote-task-list) .task.legacy:hover { background: var(--cur-bg-hover); }
+  :host(ee-remote-task-list) .task.legacy .content {
+    height: 36px; min-height: 0 !important; margin: 0 !important; padding: 0 176px 0 38px !important; border: 0 !important;
+    font: 500 13px/36px var(--cur-font-ui) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;
+  }
+  :host(ee-remote-task-list) .task.legacy .content::before { left: 12px !important; top: 10px !important; }
+  :host(ee-remote-task-list) .task.legacy .content::after {
+    content: 'Task'; position: absolute; right: 84px; top: 0; font: 400 12px/36px var(--cur-font-ui); letter-spacing: 0; color: var(--cur-fg-muted);
+  }
+  :host(ee-remote-task-list) .task.legacy.type-EXPORT_IMAGE .content::after { content: 'Image export'; }
+  :host(ee-remote-task-list) .task.legacy.type-EXPORT_FEATURES .content::after { content: 'Table export'; }
+  :host(ee-remote-task-list) .task.legacy.type-EXPORT_VIDEO .content::after { content: 'Video export'; }
+  :host(ee-remote-task-list) .task.legacy:is(.type-EXPORT_TILES, .type-EXPORT_MAP) .content::after { content: 'Map tiles'; }
+  :host(ee-remote-task-list) .task.legacy.type-INGEST_IMAGE .content::after { content: 'Image upload'; }
+  :host(ee-remote-task-list) .task.legacy.type-INGEST_TABLE .content::after { content: 'Table upload'; }
+  :host(ee-remote-task-list) .task.legacy.type-EXPORT_CLASSIFIER .content::after { content: 'Classifier export'; }
+  :host(ee-remote-task-list) .task.legacy .running-time {
+    position: absolute !important; right: 34px !important; top: 0 !important; width: 44px !important; height: 36px; margin: 0 !important;
+    text-align: right; font: 400 12px/36px var(--cur-font-code) !important; font-variant-numeric: tabular-nums; pointer-events: none;
+  }
+  :host(ee-remote-task-list) .task.legacy.failed .running-time { color: var(--cur-error) !important; }
+  :host(ee-remote-task-list) .task.legacy .toggle-indicator {
+    position: absolute !important; right: 12px !important; top: 11px !important; width: 14px !important; height: 14px !important;
+    margin: 0 !important; padding: 0 !important; background: var(--cur-fg-muted) !important; background-image: none !important;
+    ${maskCss('chevron', '14px')} transition: transform .15s; pointer-events: none;
+  }
+  :host(ee-remote-task-list) .task.legacy .toggle-indicator { opacity: 0 !important; }
+  :host(ee-remote-task-list) .task.legacy:hover .toggle-indicator,
+  :host(ee-remote-task-list) .task.legacy .toggle-indicator.expanded { opacity: 1 !important; }
+  :host(ee-remote-task-list) .task.legacy .toggle-indicator.expanded { transform: rotate(90deg); }
+  :host(ee-task-pane) .task.legacy.ready .content::before, :host(ee-remote-task-list) .task.legacy.ready .content::before {
+    background: var(--cur-fg-muted) !important; ${maskCss('clock', '16px')} animation: none;
+  }
+  :host(ee-task-pane) .task.legacy:is(.cancelled, .cancel-requested) .content::before,
+  :host(ee-remote-task-list) .task.legacy:is(.cancelled, .cancel-requested) .content::before {
+    background: var(--cur-fg-muted) !important; ${maskCss('circle-slash', '16px')} animation: none;
+  }
+  :host(ee-remote-task-list) :is(.task.legacy .info, .info.gm2) {
+    display: flex !important; flex-direction: column; margin: 0 12px 10px 38px !important; padding: 10px 12px !important;
+    background: var(--cur-bg-elev) !important; border: 1px solid var(--cur-border) !important; border-radius: 8px !important;
+    font: 400 12px/20px var(--cur-font-ui) !important; color: var(--cur-fg-muted) !important; cursor: auto; user-select: text;
+  }
+  :host(ee-remote-task-list) .task.legacy.failed .info { color: var(--cur-fg-muted) !important; }
+  :host(ee-remote-task-list) :is(.task.legacy .info, .info.gm2):has(> .cur-tk-meta) > :is(.task-id, .phase, .start-time, .attempt, .priority, .compute) { display: none !important; }
+  :host(ee-remote-task-list) .cur-tk-meta { display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: 12px; row-gap: 2px; margin: 0; }
+  :host(ee-remote-task-list) .cur-tk-meta dt { margin: 0; font: 400 12px/20px var(--cur-font-ui); color: var(--cur-fg-muted); }
+  :host(ee-remote-task-list) .cur-tk-meta dd {
+    margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font: 500 12px/20px var(--cur-font-ui); color: var(--cur-fg); font-variant-numeric: tabular-nums;
+  }
+  :host(ee-remote-task-list) .cur-tk-meta dd span { font-weight: 400; color: var(--cur-fg-muted); }
+  :host(ee-remote-task-list) .cur-tk-meta dd.is-id { font: 400 12px/20px var(--cur-font-code); user-select: all; }
+  :host(ee-remote-task-list) :is(.task.legacy .info, .info.gm2) .error-message {
+    order: -1; position: relative; margin: 0 0 8px; padding: 8px 10px 8px 32px; border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere;
+    font: 400 12px/18px var(--cur-font-ui); color: var(--cur-fg) !important;
+    background: color-mix(in srgb, var(--cur-error) 10%, transparent); border: 1px solid color-mix(in srgb, var(--cur-error) 35%, transparent);
+  }
+  :host(ee-remote-task-list) :is(.task.legacy .info, .info.gm2) .error-message::before {
+    content: ''; position: absolute; left: 10px; top: 10px; width: 14px; height: 14px; background: var(--cur-error); ${maskCss('circle-alert', '14px')}
+  }
+  :host(ee-remote-task-list) :is(.task.legacy .info, .info.gm2) .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  :host(ee-remote-task-list) :is(.task.legacy .info, .info.gm2) .links:not(:has(> :is(a, button))) { display: none; }
+  :host(ee-remote-task-list) .info .links :is(a, button) {
+    all: unset; box-sizing: border-box; height: 24px; padding: 0 8px; border-radius: 6px; cursor: pointer;
+    display: inline-flex !important; align-items: center; gap: 6px; white-space: nowrap;
+    border: 1px solid var(--cur-border-strong) !important; background: transparent !important; color: var(--cur-fg) !important;
+    font: 500 12px/16px var(--cur-font-ui) !important; text-decoration: none !important;
+  }
+  :host(ee-remote-task-list) .info .links :is(a, button)::before {
+    content: ''; flex: none; width: 14px; height: 14px; background: var(--cur-fg-muted); ${maskCss('external-link', '14px')}
+  }
+  :host(ee-remote-task-list) .info .links .cur-tk-copy::before { ${maskCss('copy', '14px')} }
+  :host(ee-remote-task-list) :is(.task .info, .info.gm2) .links button.cancel-button {
+    order: 10; margin-left: auto; width: auto !important; height: 24px !important; padding: 0 8px !important; text-indent: 0;
+    overflow: visible; font: 500 12px/16px var(--cur-font-ui) !important; color: var(--cur-error) !important;
+    border: 1px solid color-mix(in srgb, var(--cur-error) 35%, transparent) !important;
+  }
+  :host(ee-remote-task-list) :is(.task .info, .info.gm2) .links button.cancel-button::before { background: var(--cur-error); ${maskCss('x', '14px')} }
+  :host(ee-remote-task-list) :is(.task .info, .info.gm2) .links button.cancel-button::after { display: none; }
+  :host(ee-remote-task-list) .info .links :is(a, button):hover { background: var(--cur-bg-hover) !important; }
+  :host(ee-remote-task-list) .info .links :is(a, button):focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
+  :host(ee-remote-task-list) .show-more {
+    display: flex !important; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box;
+    width: auto !important; height: 32px; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important;
+    background: transparent !important; color: var(--cur-fg-muted) !important; box-shadow: none !important; cursor: pointer;
+    font: 500 12px/32px var(--cur-font-ui) !important;
+  }
+  :host(ee-remote-task-list) .show-more::before { content: ''; width: 14px; height: 14px; background: currentColor; ${maskCss('chevron-down', '14px')} }
+  :host(ee-remote-task-list) .show-more:hover { background: var(--cur-bg-hover) !important; color: var(--cur-fg) !important; }
+  @container (max-width: 460px) {
+    :host(ee-remote-task-list) .task.legacy .content::after { display: none; }
+    :host(ee-remote-task-list) .task.legacy .content { padding-right: 92px !important; }
+  }
   /* Unsubmitted tasks' header: "Updating…" in UI type with a small loader, then Clear and Run all as
      24px ghost buttons (never GEE's filled RUN ALL): Clear muted, Run all with an accent play */
   :host(ee-staleness-indicator) .text { font: 400 11px/14px var(--cur-font-ui) !important; text-transform: none !important; letter-spacing: 0 !important; }
@@ -4523,10 +4976,12 @@
   // Opening animation (DS OpeningAnimation): over the page from document-start until the workbench, the editor
   // and the map are in place, and for at least INTRO_MIN; a click or a key skips it; off with orbit.intro = off.
   // Never on a page that was already loaded (Orbit injected late) or in a frame.
+  // GEE's Task Manager page (code.earthengine.google.com/tasks): no workbench, its own page (initTaskManager)
+  const IS_TM = /^\/tasks\/?$/.test(location.pathname);
   const INTRO_KEY = 'orbit.intro';
   const introOn = () => { try { return localStorage.getItem(INTRO_KEY) !== 'off'; } catch (_) { return true; } };
   const initIntro = () => {
-    if (!introOn() || window.top !== window || document.readyState !== 'loading') return;
+    if (!introOn() || IS_TM || window.top !== window || document.readyState !== 'loading') return;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const INTRO_MIN = still ? 1200 : 3500;
     const INTRO_MAX = 15000;
@@ -7902,6 +8357,7 @@
       const root = ref.deref();
       if (root) adopt(root, shadowSheet); else roots.delete(ref);
     }), 2000);
+    if (IS_TM) { initTaskManager(); return; }
     tuneAce();
     initLayout();
   };
@@ -8571,8 +9027,23 @@
     d.className = 'cur-rail-initial';
     return d;
   };
+  // the Task Manager page has no user-box: its header's account menu (picture, email; Switch Account)
+  const tmUser = () => {
+    const app = document.querySelector('ee-task-manager-app');
+    const sr = app && app.shadowRoot;
+    const hs = sr && sr.querySelector('ee-header') && sr.querySelector('ee-header').shadowRoot;
+    const img = hs && hs.querySelector('img.user-picture');
+    return { email: (img && img.alt) || '', picture: (img && img.src) || '', projectId: sr ? ((sr.querySelector('.project b') || {}).textContent || '').trim() : '', menu: hs && hs.querySelector('ee-menu-button.account') };
+  };
+  const tmAccountItem = (re) => {
+    const mb = tmUser().menu;
+    const all = [];
+    const walk = (r) => { for (const e of r.querySelectorAll('*')) { if (e.tagName === 'PAPER-ITEM') all.push(e); if (e.shadowRoot) walk(e.shadowRoot); } };
+    if (mb) { walk(mb); if (mb.shadowRoot) walk(mb.shadowRoot); }
+    return all.find((p) => re.test(p.textContent.trim()));
+  };
   const accountMenu = () => {
-    const u = geeUser();
+    const u = IS_TM ? tmUser() : geeUser();
     const card = () => {
       const c = document.createElement('div');
       c.className = 'cur-account-card';
@@ -8585,6 +9056,12 @@
       c.append(avatarNode(u), who);
       return c;
     };
+    if (IS_TM) {
+      // the project lives here, as in the Code Editor: Change project opens GEE's Choose Project
+      return [{ node: card }, '-',
+        { label: 'Change project', icon: 'repeat', run: () => { const sr = document.querySelector('ee-task-manager-app').shadowRoot; const b = sr && sr.querySelector('.project ee-button'); if (b) b.click(); } },
+        { label: 'Switch account', icon: 'user', run: () => { const it = tmAccountItem(/^Switch Account/i); if (it) it.click(); } }];
+    }
     return [
       { node: card },
       '-',
@@ -8622,7 +9099,7 @@
   };
   const refreshAccount = (btn = document.querySelector('.cur-rail-account')) => {
     if (!btn) return;
-    const u = geeUser();
+    const u = IS_TM ? tmUser() : geeUser();
     const key = `${u.picture}|${u.email}|${u.projectId}`;
     if (btn.dataset.who === key) return;
     btn.dataset.who = key;
@@ -8660,7 +9137,7 @@
       icon: THEME_ICONS[mode],
       label, selected: mode === currentTheme, run: () => setTheme(mode),
     })) },
-    { label: 'Map position', icon: LAYOUT_ICONS[currentLayout] || 'panel-bottom', sub: Object.entries(LAYOUTS).map(([mode, { title }]) => ({
+    ...(IS_TM ? [] : [{ label: 'Map position', icon: LAYOUT_ICONS[currentLayout] || 'panel-bottom', sub: Object.entries(LAYOUTS).map(([mode, { title }]) => ({
       label: title, icon: LAYOUT_ICONS[mode], selected: mode === currentLayout, run: () => applyLayout(mode, { resetSplit: mode !== currentLayout }),
     })) },
     // three dots per scheme: keyword, string, number
@@ -8668,7 +9145,7 @@
       label: t.label, checked: key === savedSyntax(), swatches: [0, 1, 2].map((i) => t.colors[i]),
       preview: () => paintSyntax(key), run: () => setSyntax(key),
     })), leave: () => paintSyntax(savedSyntax()) },
-    { label: 'Editor settings…', icon: 'type', run: () => openEditorSettings() },
+    { label: 'Editor settings…', icon: 'type', run: () => openEditorSettings() }]),
     { label: 'Opening animation', toggle: introOn(), run: (on) => { try { localStorage.setItem(INTRO_KEY, on ? 'on' : 'off'); } catch (_) { /* private mode */ } } },
     '-',
     { label: "What's new", icon: 'sparkles', run: () => openUrl(`${ORBIT_REPO}/commits/master`) },
@@ -8808,7 +9285,37 @@
   // Tasks: the rail's Tasks button counts the tasks waiting to be run (GEE's unsubmitted list) and, when
   // a script emits a new one, pulses and shows a toast (DS ActivityRail, Toast)
   let taskSeen = null; // names already announced
-  const taskToast = (names, open) => {
+  // Run in the toast: the new tasks run one after the other through GEE's own RUN on each row. RUN opens GEE's
+  // task configuration dialog (body > ee-image|table|video…-config-dialog, removed when it closes); the next one
+  // opens when it is gone, and a dialog closed without submitting (the task still waits) stops the sequence.
+  const waitingRows = () => {
+    const sr = document.querySelector('ee-task-pane') && document.querySelector('ee-task-pane').shadowRoot;
+    return sr ? [...sr.querySelectorAll('.client-task-list .task.awaiting-user-config')] : [];
+  };
+  const taskRowName = (t) => (t.querySelector('.content') || t).textContent.trim();
+  const configDialog = () => [...document.body.children].find((c) => /-config-dialog$/i.test(c.tagName));
+  let runningQueue = false;
+  const runWaitingTasks = async (names) => {
+    if (runningQueue) return true;
+    runningQueue = true;
+    try {
+      for (const name of names) {
+        const row = waitingRows().find((t) => taskRowName(t) === name);
+        const b = row && row.querySelector('ee-button.run-button');
+        if (!b) continue;
+        const before = waitingRows().filter((t) => taskRowName(t) === name).length;
+        b.click();
+        if (!(await waitFor(() => !!configDialog(), 5000))) return false;
+        await waitFor(() => !configDialog(), 30 * 60 * 1000);
+        await new Promise((r) => setTimeout(r, 300));
+        if (waitingRows().filter((t) => taskRowName(t) === name).length >= before) break; // cancelled: stop here
+      }
+      return true;
+    } finally {
+      runningQueue = false;
+    }
+  };
+  const taskToast = (names, open, allNew = true) => {
     document.querySelectorAll('.cur-toast').forEach((t) => t.remove());
     const t = document.createElement('div');
     t.className = 'cur-toast';
@@ -8828,13 +9335,21 @@
     go.className = 'cur-toast-btn';
     go.textContent = 'Open Tasks';
     go.addEventListener('click', () => { t.remove(); open(); });
+    // Run (one), Run all (every waiting task is new), Run N new (older ones wait too): only the new tasks run
+    const run = document.createElement('button');
+    run.type = 'button';
+    run.className = 'cur-toast-btn cur-toast-run';
+    run.textContent = names.length === 1 ? 'Run' : allNew ? 'Run all' : `Run ${names.length} new`;
+    run.title = names.length === 1 ? `Run ${names[0]}` : `Run the ${names.length} new tasks, one dialog after the other`;
+    run.addEventListener('click', async () => { t.remove(); if (!(await runWaitingTasks(names))) open(); });
+    go.classList.add('is-ghost');
     const x = document.createElement('button');
     x.type = 'button';
     x.className = 'cur-toast-x';
     x.title = 'Dismiss';
     x.setAttribute('aria-label', 'Dismiss');
     x.addEventListener('click', () => t.remove());
-    t.append(ic, txt, go, x);
+    t.append(ic, txt, run, go, x);
     document.body.appendChild(t);
     let left = 6000;
     let since = Date.now();
@@ -8865,7 +9380,7 @@
     ring.className = 'cur-rail-ring';
     rb.append(ring);
     setTimeout(() => { ring.remove(); rb.classList.remove('cur-rail-pulse'); }, 1000);
-    if (!open) taskToast(fresh, () => rb.click());
+    if (!open) taskToast(fresh, () => rb.click(), fresh.length === names.length);
   };
   const updateRail = () => {
     const rail = document.getElementById('cur-rail');
@@ -10161,10 +10676,22 @@
     } else list.scrollTop = keepScroll;
   };
   // the workspace for GEE's save dialog: [repository, folders] when the screen is a writable folder
+  // (the navigator's first screen falls back to the last writable screen shown, orbit.scriptsWorkspace)
+  const SCRIPTS_WS_KEY = 'orbit.scriptsWorkspace';
   const snavWorkspace = () => {
     const host = snavHost();
-    const repo = host && snavPath.length && snavRepo(host, snavPath[0]);
-    return repo && snavWritable(repo) ? [...snavPath] : null;
+    if (!host) return null;
+    const repo = snavPath.length && snavRepo(host, snavPath[0]);
+    if (repo && snavWritable(repo)) {
+      try { localStorage.setItem(SCRIPTS_WS_KEY, JSON.stringify(snavPath)); } catch (_) { /* ignore */ }
+      return [...snavPath];
+    }
+    if (snavPath.length) return null;
+    try {
+      const last = JSON.parse(localStorage.getItem(SCRIPTS_WS_KEY) || 'null');
+      if (Array.isArray(last) && last.length && last.every((x) => typeof x === 'string') && snavWritable(snavRepo(host, last[0]))) return last;
+    } catch (_) { /* ignore */ }
+    return null;
   };
   // GEE's save / new file / new folder dialog (ee-commit-config-dialog: a repository select and a path
   // in it), filled with the workspace: the first save of a new script and creations, never a Save as
@@ -10203,39 +10730,46 @@
     const picker = sr.querySelector('.path-picker');
     const box = sr.querySelector('.save-script-content .filepath');
     if (!picker || !box || picker.querySelector('.cur-ws-path')) return;
-    const name = String(inp.value || cfg.filepath || '').replace(/^.*\//, '');
-    inp.value = name;
-    d.setAttribute('cur-ws', '');
-    if (pi) pi.setAttribute('cur-tight', '');
+    const wsLabel = `${[snavRepoParts(ws[0], snavMine(snavHost()))[1], ...folders].join(' / ')} /`;
     const path = document.createElement('span');
     path.className = 'cur-ws-path';
     const pathTx = document.createElement('span');
-    pathTx.textContent = `${[snavRepoParts(ws[0], snavMine(snavHost()))[1], ...folders].join(' / ')} /`;
+    pathTx.textContent = wsLabel;
     path.append(pathTx);
     path.title = [ws[0], ...folders].join('/');
-    picker.insertBefore(path, inp);
     const hint = document.createElement('div');
     hint.className = 'cur-ws-hint';
-    hint.append('Saved in your workspace. ');
+    const hintTx = document.createElement('span');
     const change = document.createElement('button');
     change.type = 'button';
     change.className = 'cur-ws-change';
-    change.textContent = 'Change location';
-    hint.append(change);
+    hint.append(hintTx, change);
     box.append(hint);
     const locked = () => d.hasAttribute('cur-ws');
+    // locked: the workspace's repository picked, its folders shown before the name; unlocked: the folders back in the field
+    const lock = (on) => {
+      const v = String(inp.value || '');
+      if (on) {
+        dd.selectedIndex = at;
+        inp.value = prefix && v.startsWith(prefix) ? v.slice(prefix.length) : v.replace(/^.*\//, '');
+        picker.insertBefore(path, inp);
+      } else {
+        inp.value = prefix + v;
+        path.remove();
+      }
+      d.toggleAttribute('cur-ws', on);
+      if (pi) pi.toggleAttribute('cur-tight', on);
+      hintTx.textContent = on ? 'Saved in your workspace. ' : '';
+      change.textContent = on ? 'Change location' : `Use workspace (${wsLabel.replace(/ \/$/, '')})`;
+      if (field) { field.focus(); const fv = field.value; try { field.setSelectionRange(on ? 0 : fv.lastIndexOf('/') + 1, fv.length); } catch (_) { /* ignore */ } }
+    };
     const compose = () => { if (locked() && prefix && !String(inp.value).startsWith(prefix)) inp.value = prefix + String(inp.value).replace(/^\/+/, ''); };
     const isOk = (e) => e.composedPath().some((el) => el.classList && el.classList.contains('ok-button'));
     for (const type of ['pointerdown', 'mousedown', 'click']) sr.addEventListener(type, (e) => { if (isOk(e)) compose(); }, true);
     sr.addEventListener('keydown', (e) => { if (e.key === 'Enter') compose(); }, true);
-    change.addEventListener('click', () => {
-      d.removeAttribute('cur-ws');
-      if (pi) pi.removeAttribute('cur-tight');
-      inp.value = prefix + String(inp.value);
-      path.remove();
-      hint.remove();
-      if (field) { field.focus(); const v = field.value; try { field.setSelectionRange(v.lastIndexOf('/') + 1, v.length); } catch (_) { /* ignore */ } }
-    });
+    change.addEventListener('click', () => lock(!locked()));
+    inp.value = String(inp.value || cfg.filepath || '').replace(/^.*\//, '');
+    lock(true);
     if (field) {
       await new Promise((r) => setTimeout(r, 50));
       try { field.focus(); field.select(); } catch (_) { /* ignore */ }
@@ -10573,6 +11107,199 @@
   };
 
   // Share (an ee-share-dialog in a host's shadow root, e.g. share-asset-dialog; DS ShareDialog)
+  // GEE's project picker ("Choose a Cloud Project for your tasks": body > ee-dialog > .project-selector-dialog >
+  // ee-mwc-project-selector (shadow) > ee-autocomplete (shadow: mwc-textfield + mwc-menu of mwc-list-items: Refresh,
+  // overline sections, name + project ID). Orbit's dialog anatomy (DS ProjectDialog); GEE's autocomplete keeps the
+  // filtering and the pick, its menu floats (menuFixed), so the dialog never clips it.
+  const syncProjectDialog = (dlg) => {
+    const ps = dlg.querySelector('ee-mwc-project-selector');
+    const ac = ps && ps.shadowRoot && ps.shadowRoot.querySelector('ee-autocomplete');
+    const esr = dlg.shadowRoot;
+    const acs = ac && ac.shadowRoot;
+    if (!acs || !esr) return;
+    const bar = esr.querySelector('.paper-dialog-title');
+    const h2 = bar && bar.querySelector('h2');
+    if (!bar || !h2) return;
+    if (!dlg.hasAttribute('cur-project')) {
+      dlg.setAttribute('cur-project', '');
+      ac.setAttribute('cur-pp', '');
+      ac.menuFixed = true;
+    }
+    if (!bar.querySelector(':scope > .cur-ad-head')) {
+      const head = document.createElement('div');
+      head.className = 'cur-ad-head';
+      const tile = document.createElement('span');
+      tile.className = 'cur-ad-tile';
+      tile.style.setProperty('--i', 'var(--cur-icon-folder)');
+      const name = document.createElement('span');
+      name.className = 'cur-ad-name';
+      name.textContent = 'Choose project';
+      head.append(tile, name);
+      h2.before(head);
+      const x = document.createElement('button');
+      x.type = 'button';
+      x.className = 'cur-up-x';
+      x.title = 'Close';
+      x.setAttribute('aria-label', 'Close');
+      x.addEventListener('click', () => { const c = esr.querySelector('ee-button.cancel-button'); if (c) c.click(); });
+      bar.append(x);
+    }
+    const ok = esr.querySelector('ee-button.ok-button');
+    if (ok && !ok.hasAttribute('cur-ok')) { ok.setAttribute('cur-ok', 'check'); ok.style.setProperty('--cur-ok-label', '"Select"'); }
+    const desc = dlg.querySelector('.project-selector-dialog > p.description');
+    if (desc && !desc.dataset.cur) { desc.dataset.cur = '1'; desc.textContent = 'Only tasks from the selected project are shown.'; }
+    if (!dlg.querySelector('.cur-pp-label')) {
+      const lb = document.createElement('div');
+      lb.className = 'cur-pp-label';
+      lb.textContent = 'Project';
+      ps.before(lb);
+    }
+    const tf = acs.querySelector('mwc-textfield');
+    if (tf && !tf.hasAttribute('cur-pp')) { tf.setAttribute('cur-pp', ''); tf.placeholder = 'Search projects'; }
+    const menu = acs.querySelector('mwc-menu');
+    const surf = menu && menu.shadowRoot && menu.shadowRoot.querySelector('mwc-menu-surface');
+    if (surf && !surf.hasAttribute('cur-pp')) surf.setAttribute('cur-pp', '');
+    const mark = () => {
+      for (const li of acs.querySelectorAll('mwc-list-item:not([cur-pp])')) {
+        li.setAttribute('cur-pp', '');
+        const t = li.querySelector('.title');
+        const st = li.querySelector('.subtitle');
+        if (t && st && t.textContent.trim() === st.textContent.trim()) st.setAttribute('cur-same', '');
+      }
+      const rf = acs.querySelector('mwc-list-item.header.primary > span');
+      if (rf && rf.textContent.trim() === 'Refresh') rf.textContent = 'Refresh list';
+      for (const h of acs.querySelectorAll('mwc-list-item.header.secondary')) {
+        const tx = h.textContent.trim();
+        const nx = /earth engine/i.test(tx) ? 'Earth Engine projects' : /all cloud/i.test(tx) ? 'All Cloud projects' : tx;
+        if (tx !== nx) h.textContent = nx;
+      }
+    };
+    if (!acs.__orbitPP) {
+      acs.__orbitPP = new MutationObserver(mark);
+      acs.__orbitPP.observe(acs, { childList: true, subtree: true });
+    }
+    mark();
+  };
+  // GEE's task configuration dialog (body > ee-image|table|video|…-config-dialog, opened by a waiting task's Run; DS
+  // TaskConfigDialog, board 9.8): Orbit's dialog anatomy. Each shadow host inside gets cur-tc so SHADOW_CSS can reach its
+  // parts; fields are marked cur-tcf with their label in data-cur-label (drawn above the box), GEE's floating label hidden.
+  const TC_KINDS = [[/image/i, 'Export image', 'image'], [/table|feature/i, 'Export table', 'table'], [/video/i, 'Export video', 'film'], [/tile|map/i, 'Export map tiles', 'map']];
+  const TC_DEST = [[/^drive/i, 'drive', 'Drive'], [/cloud storage/i, 'gcs', 'Cloud Storage'], [/feature view/i, 'fv', 'Feature View'], [/bigquery/i, 'bq', 'BigQuery'], [/asset/i, 'asset', 'Asset']];
+  const tcLabel = (l) => (l || '').replace(/\s*\*\s*$/, '').replace(/\s*\(no spaces\)/i, '').replace(/\s*\(m\/px\)/i, '').replace(/\s*\(px\)/i, '')
+    .replace(/^Coordinate Reference System \(CRS\)$/i, 'CRS').replace(/^Drive folder$/i, 'Folder').replace(/^Filename$/i, 'File name')
+    .replace(/^File format$/i, 'Format').replace(/^GCS bucket name$/i, 'Bucket').replace(/^Output prefix$/i, 'Prefix').replace(/^Table Name$/, 'Table name');
+  const tcField = (el) => {
+    if (el.hasAttribute('cur-tcf') && el.__orbitTcDone) return;
+    const raw = el.getAttribute('label') || el.label || '';
+    el.setAttribute('cur-tcf', '');
+    el.dataset.curLabel = tcLabel(raw);
+    if (/m\/px/i.test(raw)) el.dataset.curSuffix = 'm/px';
+    else if (/\(px\)/i.test(raw)) el.dataset.curSuffix = 'px';
+    if (el.tagName === 'PAPER-INPUT') {
+      el.setAttribute('cur-field', ''); el.setAttribute('cur-plain', '');
+      const pc = el.shadowRoot && el.shadowRoot.querySelector('paper-input-container');
+      if (pc) { pc.setAttribute('cur-field', ''); el.__orbitTcDone = true; }
+      if (/drive folder/i.test(raw)) { const f = el.shadowRoot && el.shadowRoot.querySelector('input'); if (f) f.placeholder = 'My Drive root'; }
+    } else if (el.tagName === 'EE-DROPDOWN-MENU') {
+      el.setAttribute('cur-field', ''); el.setAttribute('cur-plain', '');
+      const pdm = el.shadowRoot && el.shadowRoot.querySelector('paper-dropdown-menu-light');
+      if (pdm) { pdm.setAttribute('cur-field', ''); pdm.setAttribute('cur-plain', ''); pdm.setAttribute('cur-tcsel', ''); el.__orbitTcDone = true; }
+    }
+  };
+  const syncTaskConfig = (d) => {
+    const sr = d.shadowRoot;
+    const dlg = sr && sr.querySelector('ee-dialog');
+    const esr = dlg && dlg.shadowRoot;
+    const bar = esr && esr.querySelector('.paper-dialog-title');
+    const h2 = bar && bar.querySelector('h2');
+    if (!h2) return;
+    // every ee-* host inside, light or shadow (the destinations nest theirs: ee-asset-selector, ee-bigquery-config-input)
+    const roots = [];
+    const walk = (h) => {
+      roots.push(h);
+      for (const r of [h, h.shadowRoot]) for (const c of r.querySelectorAll('*')) if (c.shadowRoot && /^EE-/.test(c.tagName) && c.tagName !== 'EE-DIALOG' && !roots.includes(c)) walk(c);
+    };
+    walk(d);
+    for (const host of roots) {
+      if (!host.hasAttribute('cur-tc')) host.setAttribute('cur-tc', '');
+      for (const el of host.shadowRoot.querySelectorAll('paper-input[label], ee-dropdown-menu[label], ee-dropdown-menu.pyramiding-policy, ee-dropdown-menu.dimension-select')) tcField(el);
+      const tabs = host.shadowRoot.querySelector('paper-tabs');
+      if (tabs && !tabs.hasAttribute('cur-tc')) {
+        tabs.setAttribute('cur-tc', '');
+        for (const t of tabs.querySelectorAll('paper-tab')) {
+          t.setAttribute('cur-tc', '');
+          const h4 = t.querySelector('h4');
+          const tx = h4 ? h4.textContent.trim() : '';
+          const m = TC_DEST.find(([re]) => re.test(tx));
+          if (m) { t.dataset.curD = m[1]; if (h4 && !h4.querySelector('span')) { const sp = document.createElement('span'); sp.textContent = m[2]; h4.textContent = ''; h4.append(sp); } }
+          t.title = tx;
+        }
+      }
+    }
+    const pyr = d.querySelector('ee-destination-input');
+    const pp = pyr && pyr.shadowRoot && pyr.shadowRoot.querySelector('ee-dropdown-menu.pyramiding-policy');
+    if (pp && !pp.dataset.curLabel) pp.dataset.curLabel = 'Pyramiding policy';
+    const as = pyr && pyr.shadowRoot && pyr.shadowRoot.querySelector('ee-asset-selector');
+    if (as && as.shadowRoot && !as.hasAttribute('cur-tcf')) {
+      as.setAttribute('cur-tc', '');
+      as.setAttribute('cur-tcf', '');
+      as.dataset.curLabel = 'Asset ID';
+      const rs = as.shadowRoot.querySelector('ee-dropdown-menu');
+      const pdm = rs && rs.shadowRoot && rs.shadowRoot.querySelector('paper-dropdown-menu-light');
+      if (rs) { rs.setAttribute('cur-field', ''); rs.setAttribute('cur-plain', ''); }
+      if (pdm) { pdm.setAttribute('cur-field', ''); pdm.setAttribute('cur-plain', ''); pdm.setAttribute('cur-tcsel', ''); }
+      const ai = as.shadowRoot.querySelector('paper-input');
+      if (ai) {
+        ai.setAttribute('cur-field', ''); ai.setAttribute('cur-plain', '');
+        const pc = ai.shadowRoot && ai.shadowRoot.querySelector('paper-input-container');
+        if (pc) pc.setAttribute('cur-field', '');
+        const f = ai.shadowRoot && ai.shadowRoot.querySelector('input');
+        if (f) f.placeholder = 'Asset name';
+      }
+    }
+    if (!dlg.hasAttribute('cur-tconf')) dlg.setAttribute('cur-tconf', '');
+    if (!bar.querySelector(':scope > .cur-ad-head')) {
+      const t = h2.textContent;
+      const k = TC_KINDS.find(([re]) => re.test(t)) || [null, 'Run task', 'upload'];
+      const head = document.createElement('div');
+      head.className = 'cur-ad-head';
+      const tile = document.createElement('span');
+      tile.className = 'cur-ad-tile';
+      tile.style.setProperty('--i', `var(--cur-icon-${k[2]})`);
+      const name = document.createElement('span');
+      name.className = 'cur-ad-name';
+      name.textContent = k[1];
+      head.append(tile, name);
+      h2.before(head);
+      const x = document.createElement('button');
+      x.type = 'button';
+      x.className = 'cur-up-x';
+      x.title = 'Close';
+      x.setAttribute('aria-label', 'Close');
+      x.addEventListener('click', () => { const c = esr.querySelector('ee-button.cancel-button'); if (c) c.click(); });
+      bar.append(x);
+    }
+    const ok = esr.querySelector('ee-button.ok-button');
+    if (ok && !ok.hasAttribute('cur-ok')) { ok.setAttribute('cur-ok', 'play'); ok.style.setProperty('--cur-ok-label', '"Run"'); }
+    const nm = sr.querySelector('form > paper-input.description');
+    if (nm && !sr.querySelector('.cur-tc-hint')) {
+      const hint = document.createElement('div');
+      hint.className = 'cur-tc-hint';
+      hint.textContent = 'Letters, numbers, - and _ only.';
+      nm.after(hint);
+    }
+    const zp = sr.querySelector('ee-zippy.task-config-preview');
+    const zc = zp && zp.shadowRoot && zp.shadowRoot.querySelector('.zippy');
+    if (zc) {
+      const st = () => zp.toggleAttribute('cur-open', !zc.classList.contains('collapsed'));
+      if (!zp.__orbitTc) { zp.__orbitTc = new MutationObserver(st); zp.__orbitTc.observe(zc, { attributes: true, attributeFilter: ['class'] }); }
+      st();
+    }
+    const em = sr.querySelector('form > ee-error-message');
+    if (em) em.toggleAttribute('cur-empty', !(em.shadowRoot ? em.shadowRoot.textContent : em.textContent).trim());
+    const zh = sr.querySelector('ee-zippy.task-config-preview > p.header');
+    if (zh && zh.textContent.trim() === 'Task configuration') zh.textContent = 'Task configuration (JSON)';
+  };
   const syncShareDialog = (sd) => {
     const sr = sd.shadowRoot;
     const ed = sr && sr.querySelector('ee-dialog');
@@ -11133,6 +11860,66 @@
   // marks the parts of GEE's save / create dialog that SHADOW_CSS restyles (their shadow roots
   // cannot see the dialog's classes): ee-dialog cur-commit, each ee-input / paper-input /
   // paper-input-container and the repository's ee-dropdown-menu / paper-dropdown-menu-light cur-field
+  // the dialog's anatomy (DS ScriptsNavigator, the save dialog): a head with the action's tile and name
+  // ("Save script", "New script", "New folder", "Save as") and an × that cancels, the OK as Save / Create
+  // with its icon, and the full path under the location field, kept up to date while the dialog is open
+  const COMMIT_KINDS = { save: ['Save script', 'save', 'Save'], file: ['New script', 'file-plus', 'Create'], folder: ['New folder', 'folder-plus', 'Create'], copy: ['Save as', 'copy', 'Save'] };
+  const commitChrome = (d, dlg) => {
+    const esr = dlg.shadowRoot;
+    const bar = esr && esr.querySelector('.paper-dialog-title');
+    const h2 = bar && bar.querySelector('h2');
+    const cfg = d.config || {};
+    const kind = cfg.action === 'create' ? (cfg.fileType === 'folder' ? 'folder' : 'file')
+      : /save as|copy/i.test(h2 ? h2.textContent : '') || cfg.action === 'copy' ? 'copy' : 'save';
+    const [label, icon, okLabel] = COMMIT_KINDS[kind];
+    if (bar && h2 && !bar.querySelector(':scope > .cur-ad-head')) {
+      const head = document.createElement('div');
+      head.className = 'cur-ad-head';
+      const tile = document.createElement('span');
+      tile.className = 'cur-ad-tile';
+      tile.style.setProperty('--i', `var(--cur-icon-${icon})`);
+      const name = document.createElement('span');
+      name.className = 'cur-ad-name';
+      name.textContent = label;
+      head.append(tile, name);
+      h2.before(head);
+      const x = document.createElement('button');
+      x.type = 'button';
+      x.className = 'cur-up-x';
+      x.title = 'Close';
+      x.setAttribute('aria-label', 'Close');
+      x.addEventListener('click', () => { const c = esr.querySelector('ee-button.cancel-button'); if (c) c.click(); });
+      bar.append(x);
+    }
+    const ok = esr && esr.querySelector('ee-button.ok-button');
+    if (ok) {
+      ok.setAttribute('cur-ok', icon === 'copy' ? 'save' : icon);
+      ok.style.setProperty('--cur-ok-label', JSON.stringify(okLabel));
+    }
+    const sr = d.shadowRoot;
+    const picker = sr.querySelector('.path-picker');
+    if (!picker || sr.querySelector('.cur-commit-full')) return;
+    const full = document.createElement('div');
+    full.className = 'cur-commit-full';
+    const hintAt = picker.parentElement.querySelector(':scope > .cur-ws-hint');
+    picker.after(full);
+    if (hintAt) full.after(hintAt);
+    const dd = sr.querySelector('ee-dropdown-menu.repo-select');
+    const inp = sr.querySelector('ee-input.script-path');
+    const tick = () => {
+      if (!d.isConnected || !full.isConnected) { clearInterval(t); return; }
+      const repo = (dd && (dd.selectedLabel || (d.writeableRepoNames || [])[dd.selectedIndex])) || cfg.repoName || '';
+      const ws = sr.querySelector('.cur-ws-path');
+      const pre = d.hasAttribute('cur-ws') && ws ? (ws.title.split('/').slice(repo.split('/').length).join('/')) : '';
+      const name = String((inp && inp.value) || '');
+      const txt = [repo, pre, name].filter(Boolean).join('/');
+      if (full.textContent !== txt) { full.textContent = txt; full.title = txt; }
+      const hint = sr.querySelector('.cur-ws-hint');
+      if (hint && hint.previousElementSibling !== full) full.after(hint);
+    };
+    const t = setInterval(tick, 250);
+    tick();
+  };
   const decorateCommit = async (d) => {
     for (let i = 0; i < 40; i++) {
       const sr = d.shadowRoot;
@@ -11147,14 +11934,15 @@
           x.setAttribute('cur-field', '');
           const pi = pis[k];
           pi.setAttribute('cur-field', '');
-          if (!x.classList.contains('script-path')) pi.setAttribute('cur-plain', '');
+          pi.setAttribute('cur-plain', '');
           const pc = pi.shadowRoot.querySelector('paper-input-container');
           if (pc) pc.setAttribute('cur-field', '');
           const f = pi.shadowRoot.querySelector('input');
           if (f && x.classList.contains('commit-change')) f.placeholder = d.config && d.config.action === 'create' ? 'What this script does' : 'What changed';
         });
-        if (dd) dd.setAttribute('cur-field', '');
-        if (pdm) pdm.setAttribute('cur-field', '');
+        if (dd) { dd.setAttribute('cur-field', ''); dd.setAttribute('cur-plain', ''); }
+        if (pdm) { pdm.setAttribute('cur-field', ''); pdm.setAttribute('cur-plain', ''); }
+        commitChrome(d, dlg);
         const desc = sr.querySelector('.form-field.description');
         if (desc && !desc.querySelector('.cur-commit-hint')) {
           const hint = document.createElement('div');
@@ -11188,6 +11976,7 @@
       for (const m of muts) for (const n of m.addedNodes) {
         if (n.nodeName === 'EE-COMMIT-CONFIG-DIALOG') { decorateCommit(n); prefillSave(n); }
         if (n.nodeName === 'EE-HISTORY-DIALOG') takeHistoryDialog(n);
+        else if (/-CONFIG-DIALOG$/.test(n.nodeName) && n.nodeName !== 'EE-COMMIT-CONFIG-DIALOG') { let k = 0; const step = () => { syncTaskConfig(n); if (k++ < 30) requestAnimationFrame(step); }; step(); }
       }
     }).observe(document.body, { childList: true });
     const titleEl = document.querySelector('title');
@@ -11908,12 +12697,623 @@
         try { return l ? new URL(l.getAttribute('href'), location.href).href : fallback; } catch (_) { return fallback; }
       };
       const bar = panelBar('Tasks');
-      bar.append(
-        barLink('list-checks', 'Task Manager', href(/Task Manager/i, 'https://code.earthengine.google.com/tasks'), 'Search or cancel tasks in the Task Manager (opens in a new tab)'),
-        barLink('cloud', 'Cloud Console', href(/Cloud Console/i, 'https://console.cloud.google.com/earth-engine/tasks'), 'Tasks page in the Cloud Console (opens in a new tab)'),
+      bar.classList.add('cur-insp-bar', 'cur-tk-bar');
+      const f = document.createElement('input');
+      f.type = 'search';
+      f.className = 'cur-insp-filter';
+      f.placeholder = 'Filter tasks';
+      f.setAttribute('aria-label', 'Filter tasks');
+      f.value = TASKF.q;
+      f.addEventListener('input', () => { TASKF.q = f.value.trim(); syncTaskList(); });
+      f.addEventListener('keydown', (e) => {
+        e.stopPropagation();
+        if (e.key === 'Escape' && f.value) { f.value = ''; TASKF.q = ''; syncTaskList(); }
+      });
+      const seg = makeTaskSeg(TASK_STATES, syncTaskList);
+      const linkBtn = (icon, label, url) => {
+        const a = barLink(icon, '', url, label);
+        a.classList.add('cur-pb-icon');
+        a.setAttribute('aria-label', label);
+        return a;
+      };
+      const d = document.createElement('span');
+      d.className = 'cur-pb-div cur-tk-div';
+      d.setAttribute('aria-hidden', 'true');
+      bar.append(f, seg, d,
+        linkBtn('list-checks', 'Task Manager: search or cancel tasks (opens in a new tab)', href(/Task Manager/i, 'https://code.earthengine.google.com/tasks')),
+        linkBtn('cloud', 'Tasks page in the Cloud Console (opens in a new tab)', href(/Cloud Console/i, 'https://console.cloud.google.com/earth-engine/tasks')),
         ...panelMinButton());
       tab.insertBefore(bar, tp);
+      syncTaskList();
     }
+  };
+
+  // the state filter as a segmented control (Tasks panel and the Task Manager page): All / Running / … with counts
+  const makeTaskSeg = (states, onPick) => {
+    const seg = document.createElement('div');
+    seg.className = 'cur-ed-seg cur-insp-seg cur-tk-seg';
+    seg.setAttribute('role', 'radiogroup');
+    seg.setAttribute('aria-label', 'Show tasks');
+    states.forEach(([k, label, icon]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.state = k;
+      b.dataset.label = label;
+      b.title = label;
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', String(TASKF.state === k));
+      // a narrow toolbar shows the icon alone (container query); the name and count stay in the tooltip
+      const ic = document.createElement('span');
+      ic.className = 'cur-tk-ic';
+      ic.setAttribute('aria-hidden', 'true');
+      ic.style.setProperty('--i', `var(--cur-icon-${icon})`);
+      const l = document.createElement('span');
+      l.className = 'cur-tk-l';
+      l.textContent = label;
+      const n = document.createElement('span');
+      n.className = 'cur-tk-n';
+      b.append(ic, l, n);
+      b.addEventListener('click', () => {
+        TASKF.state = k;
+        seg.querySelectorAll('button').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+        onPick();
+      });
+      seg.appendChild(b);
+    });
+    return seg;
+  };
+
+  // ----- Tasks as a list (syncTaskList; DS TaskList) -----
+  // GEE's lists stay (ee-task-pane: the unsubmitted tasks; ee-remote-task-list: the submitted ones, each
+  // .task.legacy.type-<KIND>.<state>); Orbit filters them by name and state (cur-hide on the rows), counts
+  // each state into the toolbar's segments, and adds Copy task ID to an expanded task's links.
+  const TASK_STATES = [['all', 'All', 'list'], ['running', 'Running', 'loader'], ['completed', 'Completed', 'circle-check'], ['failed', 'Failed', 'circle-x']];
+  const TM_STATES = [...TASK_STATES, ['cancelled', 'Cancelled', 'circle-slash']]; // the Task Manager page lists cancelled tasks too
+  const TASKF = { q: '', state: 'all' };
+  const resyncTasks = () => (IS_TM ? syncTaskManager() : syncTaskList());
+  const TASK_NAMES = new WeakMap(); // rows are keyed by task in GEE's list, so a row keeps its name
+  const taskEl = (row) => (row.classList.contains('task') ? row : row.querySelector(':scope > .task'));
+  const taskState = (t) => {
+    const c = t.classList;
+    if (c.contains('completed')) return 'completed';
+    if (c.contains('failed')) return 'failed';
+    if (c.contains('cancelled') || c.contains('cancel-requested') || t.hasAttribute('cur-cancelled')) return 'cancelled';
+    if (c.contains('ready') || c.contains('submitted-to-backend') || [...c].some((x) => /running/.test(x))) return 'running';
+    return 'other';
+  };
+  // an open task's details as a label / value grid: Status (phase · attempt), Runtime (· started), Compute,
+  // Priority, Task ID; read from GEE's lines (hidden by CSS), rebuilt only when their text changes
+  const taskMeta = (info) => {
+    const line = (cls) => {
+      const el = info.querySelector(`:scope > .${cls}`);
+      if (!el) return null;
+      const b = el.querySelector('b');
+      const v = b ? b.textContent.trim() : '';
+      const all = el.textContent.replace(/\s+/g, ' ').trim();
+      const rest = b ? all.slice(all.indexOf(v) + v.length).trim() : '';
+      return { v, rest };
+    };
+    const ph = line('phase');
+    const at = line('attempt');
+    const rt = line('start-time');
+    const cu = line('compute');
+    const pr = line('priority');
+    const id = line('task-id');
+    const rows = [];
+    if (ph) rows.push(['Status', ph.v, at && at.v ? at.v : '']);
+    if (rt) {
+      const m = /started\s+([\d-]+\s+[\d:]+)/.exec(rt.rest);
+      rows.push(['Runtime', rt.v, m ? `started ${m[1].replace(/:\d\d$/, '')}` : rt.rest.replace(/[()]/g, '')]);
+    }
+    if (cu && cu.v) {
+      const m = /^([\d.,]+)\s*(.*)$/.exec(cu.v);
+      const n = m ? parseFloat(m[1].replace(/,/g, '')) : NaN;
+      rows.push(['Compute', Number.isFinite(n) ? n.toLocaleString('en-US', { maximumFractionDigits: n < 10 ? 2 : 0 }) : cu.v, m ? m[2] : '', '', ' ']);
+    }
+    if (pr) rows.push(['Priority', pr.v, pr.rest.replace(/[()]/g, '')]);
+    if (id && id.v) rows.push(['Task ID', id.v, '', 'is-id']);
+    const sig = JSON.stringify(rows);
+    let dl = info.querySelector(':scope > .cur-tk-meta');
+    if (dl && dl.__sig === sig) return;
+    if (!dl) {
+      dl = document.createElement('dl');
+      dl.className = 'cur-tk-meta';
+      info.insertBefore(dl, info.querySelector(':scope > .links'));
+    }
+    dl.__sig = sig;
+    dl.replaceChildren(...rows.flatMap(([k, v, extra, cls, sep = ' · ']) => {
+      const dt = document.createElement('dt');
+      dt.textContent = k;
+      const dd = document.createElement('dd');
+      if (cls) dd.className = cls;
+      dd.textContent = v;
+      if (extra) { const sp = document.createElement('span'); sp.textContent = `${sep}${extra}`; dd.append(sp); }
+      dd.title = dd.textContent;
+      return [dt, dd];
+    }));
+  };
+  // Load more from the top. GEE's "Show more" fires increase-task-limit: GEE adds 100 to its limit and lists the
+  // operations again from the first page (500 a page). Several events at once each start their own listing, so
+  // the steps go one after the other: each waits until its rows arrive. The limit itself is in GEE's closure.
+  const TASKLOAD = { on: false, stop: false, target: 0, n: 0 };
+  const fmtN = (n) => n.toLocaleString('en-US');
+  const taskRows = (sr) => sr.querySelectorAll('.remote-tasks > .task').length;
+  const loadMoreTasks = async (more) => {
+    const pane = document.querySelector('ee-task-pane');
+    const rl = pane && pane.shadowRoot && pane.shadowRoot.querySelector('ee-remote-task-list');
+    const sr = rl && rl.shadowRoot;
+    if (!sr || TASKLOAD.on) return;
+    Object.assign(TASKLOAD, { on: true, stop: false, n: taskRows(sr), target: taskRows(sr) + more });
+    syncTaskList();
+    try {
+      while (!TASKLOAD.stop && pane.hasMoreTasks !== false && taskRows(sr) < TASKLOAD.target) {
+        const before = taskRows(sr);
+        rl.dispatchEvent(new Event('increase-task-limit', { bubbles: true, composed: true }));
+        const ok = await waitFor(() => taskRows(sr) > before || pane.hasMoreTasks === false, 30000);
+        TASKLOAD.n = taskRows(sr);
+        syncTaskList();
+        if (!ok || taskRows(sr) <= before) break;
+      }
+    } finally {
+      TASKLOAD.on = false;
+      syncTaskList();
+    }
+  };
+  // Cancel the filtered tasks. GEE cancels one task at a time (each running task's Cancel); Orbit asks
+  // ee.data.cancelOperation for each task the filter shows that can still stop (running, submitted,
+  // queued), one after the other, after a confirmation. The rows follow GEE's tasks Map in order, so a row's
+  // task (its remoteId) is the value at the same index. Only plain All with no text never offers it.
+  const TASKCANCEL = { on: false, stop: false, n: 0, total: 0, ok: 0, bad: 0, done: 0 };
+  const TASK_KINDS = { EXPORT_IMAGE: 'Image export', EXPORT_FEATURES: 'Table export', EXPORT_VIDEO: 'Video export', EXPORT_TILES: 'Map tiles',
+    EXPORT_MAP: 'Map tiles', INGEST_IMAGE: 'Image upload', INGEST_TABLE: 'Table upload', EXPORT_CLASSIFIER: 'Classifier export' };
+  const cancellableTasks = (rl) => {
+    const sr = rl && rl.shadowRoot;
+    if (!sr || !(rl.tasks instanceof Map) || (TASKF.state === 'all' && !TASKF.q)) return [];
+    // the panel's rows are .task.legacy; the Task Manager's are earth-gm2-menu-item > .task.gm2
+    const rows = [...sr.querySelectorAll('.remote-tasks > .task, .remote-tasks > earth-gm2-menu-item')];
+    const tasks = [...rl.tasks.values()];
+    if (rows.length !== tasks.length) return [];
+    const out = [];
+    rows.forEach((row, i) => {
+      const st = tasks[i] && tasks[i].status;
+      const t = taskEl(row);
+      if (!st || !st.remoteId || !t || row.hasAttribute('cur-hide') || taskState(t) !== 'running') return;
+      const kind = ([...t.classList].find((c) => c.startsWith('type-')) || '').slice(5);
+      out.push({ row: t, id: st.remoteId, name: (t.querySelector('.content') || t).textContent.trim(), kind: TASK_KINDS[kind] || 'Task', ready: t.classList.contains('ready') });
+    });
+    return out;
+  };
+  const cancelTasks = async (list) => {
+    if (TASKCANCEL.on || !list.length || !(window.ee && ee.data && ee.data.cancelOperation)) return;
+    Object.assign(TASKCANCEL, { on: true, stop: false, n: 0, total: list.length, ok: 0, bad: 0, done: 0 });
+    resyncTasks();
+    try {
+      for (const t of list) {
+        if (TASKCANCEL.stop) break;
+        const err = await new Promise((res) => {
+          try { ee.data.cancelOperation(t.id, (_, e) => res(e || null)); } catch (e) { res(e); }
+        });
+        TASKCANCEL.n++;
+        if (err) TASKCANCEL.bad++;
+        else { TASKCANCEL.ok++; if (t.row.isConnected) t.row.setAttribute('cur-cancelled', ''); }
+        resyncTasks();
+      }
+    } finally {
+      TASKCANCEL.on = false;
+      TASKCANCEL.done = Date.now();
+      resyncTasks();
+      setTimeout(() => { TASKCANCEL.done = 0; resyncTasks(); }, 4000);
+    }
+  };
+  // Cancel 12 tasks? — the first five, the filter in effect; Keep running is focused (Enter is safe)
+  const confirmTaskCancel = (list, opener) => {
+    document.querySelector('.cur-confirm')?.remove();
+    const n = list.length;
+    const wrap = document.createElement('div');
+    wrap.className = 'cur-confirm';
+    const card = document.createElement('div');
+    card.className = 'cur-cf-card';
+    card.setAttribute('role', 'alertdialog');
+    card.setAttribute('aria-modal', 'true');
+    const title = `Cancel ${fmtN(n)} task${n === 1 ? '' : 's'}?`;
+    card.setAttribute('aria-label', title);
+    const head = document.createElement('div');
+    head.className = 'cur-cf-head';
+    const tile = document.createElement('span');
+    tile.className = 'cur-cf-tile';
+    const h = document.createElement('h2');
+    h.textContent = title;
+    const x = document.createElement('button');
+    x.type = 'button';
+    x.className = 'cur-cf-x';
+    x.setAttribute('aria-label', 'Close');
+    head.append(tile, h, x);
+    const body = document.createElement('div');
+    body.className = 'cur-cf-body';
+    const p = document.createElement('p');
+    p.textContent = `${n === 1 ? 'This task stops' : 'These tasks stop'} and cannot be resumed. Files already written stay where they are.`;
+    const filt = document.createElement('p');
+    filt.className = 'cur-cf-filter';
+    const sl = (TM_STATES.find((s) => s[0] === TASKF.state) || [])[1];
+    filt.textContent = `Filter: ${[TASKF.state !== 'all' ? sl : '', TASKF.q ? `“${TASKF.q}”` : ''].filter(Boolean).join(' · ')}`;
+    const box = document.createElement('div');
+    box.className = 'cur-cf-list';
+    for (const t of list.slice(0, 5)) {
+      const r = document.createElement('div');
+      r.className = `cur-cf-row${t.ready ? ' is-ready' : ''}`;
+      const nm = document.createElement('span');
+      nm.className = 'cur-cf-name';
+      nm.textContent = t.name;
+      nm.title = t.name;
+      const k = document.createElement('span');
+      k.className = 'cur-cf-kind';
+      k.textContent = t.kind;
+      r.append(nm, k);
+      box.append(r);
+    }
+    if (n > 5) {
+      const r = document.createElement('div');
+      r.className = 'cur-cf-row is-more';
+      r.textContent = `+${fmtN(n - 5)} more`;
+      box.append(r);
+    }
+    body.append(p, filt, box);
+    const foot = document.createElement('div');
+    foot.className = 'cur-cf-foot';
+    const keep = document.createElement('button');
+    keep.type = 'button';
+    keep.textContent = 'Keep running';
+    const go = document.createElement('button');
+    go.type = 'button';
+    go.className = 'is-danger';
+    go.textContent = `Cancel ${fmtN(n)} task${n === 1 ? '' : 's'}`;
+    foot.append(keep, go);
+    card.append(head, body, foot);
+    wrap.append(card);
+    const close = () => { wrap.remove(); document.removeEventListener('keydown', onKey, true); if (opener && opener.isConnected) opener.focus(); };
+    const onKey = (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+      else if (e.key === 'Tab') {
+        const f = [x, keep, go];
+        const i = f.indexOf(document.activeElement);
+        e.preventDefault();
+        f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
+      }
+    };
+    document.addEventListener('keydown', onKey, true);
+    wrap.addEventListener('mousedown', (e) => { if (e.target === wrap) close(); });
+    x.addEventListener('click', close);
+    keep.addEventListener('click', close);
+    go.addEventListener('click', () => { close(); cancelTasks(list); });
+    document.body.append(wrap);
+    keep.focus();
+  };
+  const syncTaskMore = (title, pane, counts) => {
+    let box = title.querySelector(':scope > .cur-tk-more');
+    if (!box) {
+      box = document.createElement('span');
+      box.className = 'cur-tk-more';
+      title.append(box);
+    }
+    const n = counts.all;
+    const more = !IS_TM && pane.hasMoreTasks !== false; // the Task Manager keeps GEE's Show more at the list's end
+    const rl = IS_TM ? tmParts().rl : title.getRootNode().host;
+    const canc = TASKCANCEL.on || TASKLOAD.on ? [] : cancellableTasks(rl);
+    const state = TASKCANCEL.on ? `cancel|${TASKCANCEL.n}|${TASKCANCEL.total}`
+      : TASKLOAD.on ? `load|${TASKLOAD.n}|${TASKLOAD.target}`
+      : `${more ? 'more' : 'all'}|${n}|${counts.running}|${canc.length}|${TASKCANCEL.done ? `${TASKCANCEL.ok},${TASKCANCEL.bad}` : ''}`;
+    if (box.__state === state) return;
+    box.__state = state;
+    const sum = document.createElement('span');
+    sum.className = 'cur-tk-sum';
+    if (TASKCANCEL.on) {
+      const prog = document.createElement('span');
+      prog.className = 'cur-tk-prog';
+      prog.setAttribute('role', 'status');
+      prog.textContent = `Cancelling ${fmtN(TASKCANCEL.n)} / ${fmtN(TASKCANCEL.total)}`;
+      const stop = document.createElement('button');
+      stop.type = 'button';
+      stop.className = 'cur-tk-stop';
+      stop.title = 'Stop cancelling';
+      stop.setAttribute('aria-label', 'Stop cancelling');
+      stop.addEventListener('click', (e) => { e.stopPropagation(); TASKCANCEL.stop = true; });
+      box.replaceChildren(prog, stop);
+      return;
+    }
+    if (TASKLOAD.on) {
+      const prog = document.createElement('span');
+      prog.className = 'cur-tk-prog';
+      prog.setAttribute('role', 'status');
+      prog.textContent = `Loading ${fmtN(TASKLOAD.n)} / ${fmtN(TASKLOAD.target)}`;
+      const stop = document.createElement('button');
+      stop.type = 'button';
+      stop.className = 'cur-tk-stop';
+      stop.title = 'Stop loading';
+      stop.setAttribute('aria-label', 'Stop loading');
+      stop.addEventListener('click', (e) => { e.stopPropagation(); TASKLOAD.stop = true; });
+      box.replaceChildren(prog, stop);
+      return;
+    }
+    sum.textContent = IS_TM ? `${fmtN(n)} task${n === 1 ? '' : 's'}${counts.running ? ` · ${fmtN(counts.running)} running` : ''}`
+      : more ? `${fmtN(n)} loaded${counts.running ? ` · ${fmtN(counts.running)} running` : ''}`
+      : `All ${fmtN(n)} tasks loaded${counts.running ? ` · ${fmtN(counts.running)} running` : ''}`;
+    if (TASKCANCEL.done) {
+      sum.textContent = `${fmtN(TASKCANCEL.ok)} cancelled`;
+      sum.setAttribute('role', 'status');
+      if (TASKCANCEL.bad) {
+        const bad = document.createElement('span');
+        bad.className = 'cur-tk-bad';
+        bad.textContent = ` · ${fmtN(TASKCANCEL.bad)} failed`;
+        sum.append(bad);
+      }
+    }
+    box.replaceChildren(sum);
+    if (canc.length) {
+      const c = document.createElement('button');
+      c.type = 'button';
+      c.className = 'cur-tk-cancel';
+      c.textContent = `Cancel ${fmtN(canc.length)}`;
+      c.title = `Cancel the ${fmtN(canc.length)} task${canc.length === 1 ? '' : 's'} shown that ${canc.length === 1 ? 'is' : 'are'} still running`;
+      c.addEventListener('click', (e) => { e.stopPropagation(); confirmTaskCancel(cancellableTasks(rl), c); });
+      box.append(c);
+    }
+    if (!more || !n) return;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = 'Load more';
+    b.setAttribute('aria-haspopup', 'menu');
+    b.setAttribute('aria-expanded', 'false');
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (menuEl) { const was = b.getAttribute('aria-expanded') === 'true'; closeMenu(); if (was) return; }
+      const cur = taskRows(title.getRootNode());
+      menuEl = buildMenu([{ header: 'Load more tasks' },
+        ...[100, 500, 1000].map((k) => ({ label: `${fmtN(k)} more`, hint: `up to ${fmtN(cur + k)}`, run: () => loadMoreTasks(k) }))]);
+      menuEl.classList.add('cur-side-menu', 'plain');
+      document.body.appendChild(menuEl);
+      const r = b.getBoundingClientRect();
+      const h = menuEl.offsetHeight;
+      menuEl.style.left = `${Math.round(Math.max(8, r.right - menuEl.offsetWidth))}px`;
+      menuEl.style.top = `${Math.round(r.bottom + 4 + h > window.innerHeight ? Math.max(8, r.top - h - 4) : r.bottom + 4)}px`;
+      b.setAttribute('aria-expanded', 'true');
+      const off = () => { if (!document.body.contains(menuEl)) { b.setAttribute('aria-expanded', 'false'); clearInterval(t); } };
+      const t = setInterval(off, 300);
+    });
+    box.append(b);
+  };
+  // an open task's links get Copy task ID
+  const taskCopyId = (info) => {
+    const links = info.querySelector('.links');
+    if (!links || links.querySelector('.cur-tk-copy')) return;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'cur-tk-copy';
+    b.textContent = 'Copy task ID';
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const id = ((info.querySelector('.task-id b') || {}).textContent || '').trim();
+      if (!id) return;
+      copyText(id);
+      b.textContent = 'Copied';
+      setTimeout(() => { b.textContent = 'Copy task ID'; }, 1200);
+    });
+    links.append(b);
+  };
+  let taskObs = null;
+  const syncTaskList = () => {
+    const pane = document.querySelector('ee-task-pane');
+    const psr = pane && pane.shadowRoot;
+    const rl = psr && psr.querySelector('ee-remote-task-list');
+    const sr = rl && rl.shadowRoot;
+    if (!sr) return;
+    if (taskObs !== sr) {
+      taskObs = sr;
+      let raf = 0;
+      new MutationObserver(() => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; syncTaskList(); }); })
+        .observe(sr, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    }
+    const q = TASKF.q.toLowerCase();
+    // the segments count the tasks the name filter keeps; the title's summary counts every loaded task
+    const counts = { all: 0, running: 0, completed: 0, failed: 0 };
+    const total = { all: 0, running: 0 };
+    let shown = 0;
+    for (const t of sr.querySelectorAll('.remote-tasks > .task')) {
+      const st = taskState(t);
+      total.all++;
+      if (st === 'running') total.running++;
+      let name = '';
+      if (q) {
+        name = TASK_NAMES.get(t);
+        if (name == null) { name = ((t.querySelector('.content') || t).textContent || '').toLowerCase(); TASK_NAMES.set(t, name); }
+      }
+      const named = !q || name.includes(q);
+      if (named) { counts.all++; if (counts[st] != null) counts[st]++; }
+      const hide = (TASKF.state !== 'all' && st !== TASKF.state) || !named;
+      if (t.hasAttribute('cur-hide') !== hide) t.toggleAttribute('cur-hide', hide);
+      if (!hide) shown++;
+      const info = t.querySelector('.info');
+      if (info) { taskMeta(info); taskCopyId(info); }
+    }
+    // the unsubmitted tasks: the name filter applies, a state filter hides them
+    for (const t of psr.querySelectorAll('.client-task-list .task')) {
+      const name = ((t.querySelector('.content') || t).textContent || '').toLowerCase();
+      const hide = !!q && !name.includes(q);
+      if (t.hasAttribute('cur-hide') !== hide) t.toggleAttribute('cur-hide', hide);
+    }
+    pane.toggleAttribute('cur-tstate', TASKF.state !== 'all');
+    const list = sr.querySelector('.remote-tasks');
+    if (list) {
+      const label = { all: '', running: 'running', completed: 'completed', failed: 'failed' }[TASKF.state];
+      const empty = shown || !total.all ? ''
+        : q ? `No tasks match “${TASKF.q}”.` : `No ${label} tasks.`;
+      if ((list.getAttribute('data-cur-empty') || '') !== empty) {
+        if (empty) list.setAttribute('data-cur-empty', empty); else list.removeAttribute('data-cur-empty');
+      }
+    }
+    const title = sr.querySelector('.section-title');
+    if (title) syncTaskMore(title, pane, total);
+    for (const b of document.querySelectorAll('.cur-tk-seg button')) {
+      const n = counts[b.dataset.state];
+      const el = b.querySelector('.cur-tk-n');
+      const txt = n ? String(n) : '';
+      if (el && el.textContent !== txt) el.textContent = txt;
+      const tip = n ? `${b.dataset.label} · ${n}` : b.dataset.label;
+      if (b.title !== tip) { b.title = tip; b.setAttribute('aria-label', tip); }
+      b.toggleAttribute('data-alert', b.dataset.state === 'failed' && n > 0);
+    }
+  };
+
+  // ----- Task Manager page (code.earthengine.google.com/tasks; initTaskManager, syncTaskManager; DS TaskManagerPage) -----
+  // GEE's page: ee-task-manager-app (shadow) > ee-header (logo, account), .main (.title, .header, .project with
+  // Choose Project, ee-message, .search with ee-search, .edit-container with Bulk cancel mode, .content >
+  // ee-remote-task-list in its gm2 style: earth-gm2-menu-item > iron-icon + .task.gm2.type-<KIND>.<state>, an open
+  // task's .info as the next sibling, Show more at the end), ee-footer. Orbit keeps it and drives it: the title
+  // bar gets the crumb, the project chip and links; GEE's text, search and bulk mode are hidden; Orbit's page
+  // head, the Tasks panel's toolbar (filter, state segments with counts) and the list header (summary, Cancel N,
+  // the same confirmation and progress as the panel) are added; rows and details take the panel's look.
+  const tmParts = () => {
+    const app = document.querySelector('ee-task-manager-app');
+    const sr = app && app.shadowRoot;
+    const rl = sr && sr.querySelector('ee-remote-task-list');
+    return { app, sr, main: sr && sr.querySelector('.main'), rl, rs: rl && rl.shadowRoot };
+  };
+  const tmProject = (sr) => ((sr.querySelector('.project b') || {}).textContent || '').trim();
+  const tmBuild = ({ sr, main, rs }) => {
+    const hdr = sr.querySelector('ee-header');
+    const hs = hdr && hdr.shadowRoot;
+    const hc = hs && hs.querySelector('.head-container');
+    if (hc && !hc.querySelector(':scope > .cur-tm-tools')) {
+      const logo = hc.querySelector('.logo');
+      if (logo) {
+        const crumb = document.createElement('span');
+        crumb.className = 'cur-tm-crumb';
+        crumb.innerHTML = '<span class="cur-tm-ee">Earth Engine</span><span class="cur-tm-sep">/</span><span>Tasks</span>';
+        logo.append(crumb);
+      }
+      const tools = document.createElement('div');
+      tools.className = 'cur-tm-tools';
+      hc.insertBefore(tools, hc.querySelector('.account'));
+      tmRail(cloud);
+    }
+    if (main && !main.querySelector(':scope > .cur-tm-head')) {
+      const head = document.createElement('div');
+      head.className = 'cur-tm-head';
+      head.innerHTML = '<h1>Tasks</h1><span class="cur-tm-sub"></span>';
+      const bar = document.createElement('div');
+      bar.className = 'cur-panel-bar cur-insp-bar cur-tk-bar cur-tm-bar';
+      const f = document.createElement('input');
+      f.type = 'search';
+      f.className = 'cur-insp-filter';
+      f.placeholder = 'Filter by name';
+      f.setAttribute('aria-label', 'Filter tasks by name');
+      f.value = TASKF.q;
+      f.addEventListener('input', () => { TASKF.q = f.value.trim(); syncTaskManager(); });
+      f.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && f.value) { f.value = ''; TASKF.q = ''; syncTaskManager(); }
+      });
+      bar.append(f, makeTaskSeg(TM_STATES, syncTaskManager));
+      main.insertBefore(head, main.firstChild);
+      head.after(bar);
+    }
+    const list = rs.querySelector('.remote-tasks');
+    if (list && !rs.querySelector('.cur-tm-cols')) {
+      const cols = document.createElement('div');
+      cols.className = 'cur-tm-cols';
+      cols.innerHTML = '<span class="cur-tm-col-name">Name</span><span class="cur-tm-col-kind">Kind</span><span class="cur-tm-col-time">Runtime</span>';
+      list.before(cols);
+    }
+  };
+  // the Code Editor's activity rail (DS ActivityRail): Code Editor, Tasks (this page), Cloud Console; Orbit and the
+  // account at the bottom. GEE routes same-site links itself (pushState, no load), so the editor is opened with assign.
+  const tmRail = (cloud) => {
+    if (document.getElementById('cur-rail')) return;
+    const rail = document.createElement('nav');
+    rail.id = 'cur-rail';
+    rail.setAttribute('aria-label', 'Activity bar');
+    const tasks = railButton('tasks', 'list-checks', 'Tasks', () => { const app = tmParts().app; if (app) app.scrollTo({ top: 0, behavior: 'smooth' }); });
+    tasks.setAttribute('aria-pressed', 'true');
+    rail.append(
+      railButton('code', 'code-xml', 'Code Editor', () => location.assign('/')),
+      railPiece('cur-rail-sep'), tasks,
+      railButton('cloud', 'cloud', 'Tasks in the Cloud Console', () => openUrl(cloud)),
+      railPiece('cur-rail-spacer'), orbitButton(), accountButton());
+    document.body.append(rail);
+    document.documentElement.classList.add('cur-rail');
+    document.addEventListener('mousedown', (e) => {
+      if (menuEl && !menuEl.contains(e.target) && !(e.target.closest && e.target.closest('.cur-rail-account, .cur-rail-orbit'))) closeMenu();
+    }, true);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); }, true);
+    window.addEventListener('resize', closeMenu);
+  };
+  let tmObs = null;
+  const syncTaskManager = () => {
+    const p = tmParts();
+    if (!p.rs) return;
+    if (!p.sr.__orbitPage) { p.sr.__orbitPage = true; adopt(p.sr, pageSheet); }
+    for (const pd of document.querySelectorAll('body > ee-dialog')) syncProjectDialog(pd);
+    tmBuild(p);
+    const { sr, rs } = p;
+    if (tmObs !== rs) {
+      tmObs = rs;
+      let raf = 0;
+      new MutationObserver((muts) => {
+        if (muts.every((m) => m.target.closest && m.target.closest('.cur-tm-cols'))) return;
+        if (!raf) raf = requestAnimationFrame(() => { raf = 0; syncTaskManager(); });
+      }).observe(rs, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    }
+    const q = TASKF.q.toLowerCase();
+    const counts = { all: 0, running: 0, completed: 0, failed: 0, cancelled: 0 };
+    const total = { all: 0, running: 0 };
+    let shown = 0;
+    for (const row of rs.querySelectorAll('.remote-tasks > earth-gm2-menu-item')) {
+      const t = taskEl(row);
+      if (!t) continue;
+      const st = taskState(t);
+      total.all++;
+      if (st === 'running') total.running++;
+      let name = '';
+      if (q) {
+        name = TASK_NAMES.get(row);
+        if (name == null) { name = ((t.querySelector('.content') || t).textContent || '').toLowerCase(); TASK_NAMES.set(row, name); }
+      }
+      const named = !q || name.includes(q);
+      if (named) { counts.all++; if (counts[st] != null) counts[st]++; }
+      const hide = (TASKF.state !== 'all' && st !== TASKF.state) || !named;
+      if (row.hasAttribute('cur-hide') !== hide) row.toggleAttribute('cur-hide', hide);
+      if (!hide) shown++;
+      const info = row.nextElementSibling && row.nextElementSibling.classList.contains('info') ? row.nextElementSibling : null;
+      if (info) { taskMeta(info); taskCopyId(info); }
+    }
+    const list = rs.querySelector('.remote-tasks');
+    if (list) {
+      const label = (TM_STATES.find((x) => x[0] === TASKF.state) || [])[1] || '';
+      const empty = shown || !total.all ? '' : q ? `No tasks match “${TASKF.q}”.` : `No ${label.toLowerCase()} tasks.`;
+      if ((list.getAttribute('data-cur-empty') || '') !== empty) {
+        if (empty) list.setAttribute('data-cur-empty', empty); else list.removeAttribute('data-cur-empty');
+      }
+    }
+    const bar = sr.querySelector('.cur-tm-bar'); // the summary, Cancel N and the progress sit at the toolbar's right end
+    if (bar) syncTaskMore(bar, null, total);
+    for (const b of sr.querySelectorAll('.cur-tk-seg button')) {
+      const n = counts[b.dataset.state];
+      const el = b.querySelector('.cur-tk-n');
+      const txt = n ? fmtN(n) : '';
+      if (el && el.textContent !== txt) el.textContent = txt;
+      const tip = n ? `${b.dataset.label} · ${fmtN(n)}` : b.dataset.label;
+      if (b.title !== tip) { b.title = tip; b.setAttribute('aria-label', tip); }
+      b.toggleAttribute('data-alert', b.dataset.state === 'failed' && n > 0);
+    }
+    const tb = document.querySelector('#cur-rail button[data-key="tasks"]');
+    if (tb) tb.classList.toggle('processing', total.running > 0);
+    refreshAccount();
+    const proj = tmProject(sr);
+    const sub = sr.querySelector('.cur-tm-sub');
+    const subTx = `Last 10 days${proj ? ` · ${proj}` : ''}`;
+    if (sub && sub.textContent !== subTx) sub.textContent = subTx;
+  };
+  const initTaskManager = () => {
+    document.documentElement.classList.add('cur-tm');
+    setInterval(syncTaskManager, 400);
   };
 
   // ----- Inspector as a table (syncInspector, from syncEmptyStates and an observer) -----
@@ -12348,6 +13748,7 @@
       const syncEmptyStates = () => {
         for (const con of document.querySelectorAll('ee-console')) con.toggleAttribute('cur-empty', !con.children.length);
         syncPanelBars();
+        syncTaskList();
         syncPanelMin();
         syncInspector();
         syncRunning();
@@ -12363,6 +13764,8 @@
         // Asset details: a head in place of the title text, icons on the header buttons
         for (const ad of document.querySelectorAll('asset-dialog')) syncAssetDialog(ad);
         for (const ud of document.querySelectorAll('body > ee-upload-dialog')) syncUploadDialog(ud);
+        for (const pd of document.querySelectorAll('body > ee-dialog')) syncProjectDialog(pd);
+        for (const tc of document.body.children) if (/-config-dialog$/i.test(tc.tagName) && tc.tagName !== 'EE-COMMIT-CONFIG-DIALOG') syncTaskConfig(tc);
         // script panels on the map: clear of Orbit's map controls (also on map resizes)
         watchMapPanels();
         layoutMapPanels();
