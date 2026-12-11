@@ -7,10 +7,13 @@ All notable changes to Orbit for Earth Engine are listed here. The format follow
 ### Fixed
 
 - Layers card: opacity sliders are no longer drawn at 0 when layers are added while the card is closed.
+- Revision history: a script with no history no longer shows a squeezed footer and empty diff; the footer note shortens instead of wrapping in a narrow pane.
+- Measure: the running distance moves to the left of the last point when it would sit under the map controls.
 
 ### Changed
 
 - The Orbit menu's and the extension popup's **What's new** open this changelog.
+- The default dark editor colour scheme is now called Orbit Dark (it was labelled Cursor Dark); your choice is kept.
 
 ## [0.0.1] – 2026-12-11 (beta)
 

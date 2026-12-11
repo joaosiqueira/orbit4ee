@@ -109,7 +109,7 @@ Switch in the Orbit menu > Theme, or from the extension's popup. Each theme reme
 
 **What it does.** Sets the code's syntax colours.
 
-- With Orbit Dark: the default scheme, One Dark, Tokyo Night, GitHub Dark, Dracula, Monokai and Nord.
+- With Orbit Dark: Orbit Dark (the default), One Dark, Tokyo Night, GitHub Dark, Dracula, Monokai and Nord.
 - With Orbit Light and Orbit Classic: Orbit Light, GitHub Light, One Light, Solarized Light and Earth Engine (the Code Editor's own colours, with bold keywords; Classic's default).
 
 **How to use it.** Orbit menu > Editor colours. Hovering a row previews it in the editor; clicking keeps it. Every scheme meets a 4.5:1 contrast ratio on its editor background, comments included.

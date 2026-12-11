@@ -258,7 +258,7 @@
   `;
 
   // ---------------------------------------------------------------------------
-  // Palette (Cursor Dark–inspired)
+  // Palette (Orbit Dark)
   // ---------------------------------------------------------------------------
   // Orbit Light: neutral Apple-like greys, cool and never yellow (#f5f5f7 chrome, a #fbfbfd editor,
   // white menus and cards on soft shadows), with a burnt-orange accent. Only the values change;
@@ -631,7 +631,7 @@
   // Every colour passes 4.5:1 on its themes' editor and active line (comments included): the
   // schemes' own values were lightened (dark) or darkened (light), hue kept.
   const SYNTAX_THEMES = {
-    cursor:   { label: 'Cursor Dark', colors: ['#83d6c5', '#e394dc', '#ebc88d', '#8b8b8b', '#efb080', '#87c3ff', '#82d2ce', '#aa9bf5', '#d6d6dd', '#9a9aa2'] },
+    cursor:   { label: 'Orbit Dark',  colors: ['#83d6c5', '#e394dc', '#ebc88d', '#8b8b8b', '#efb080', '#87c3ff', '#82d2ce', '#aa9bf5', '#d6d6dd', '#9a9aa2'] },
     onedark:  { label: 'One Dark',    colors: ['#c678dd', '#98c379', '#d19a66', '#828790', '#61afef', '#e5c07b', '#56b6c2', '#e06c75', '#abb2bf', '#abb2bf'] },
     tokyo:    { label: 'Tokyo Night', colors: ['#bb9af7', '#9ece6a', '#ff9e64', '#7c85ad', '#7aa2f7', '#2ac3de', '#7dcfff', '#73daca', '#c0caf5', '#89ddff'] },
     github:   { label: 'GitHub Dark', colors: ['#ff7b72', '#a5d6ff', '#79c0ff', '#8b949e', '#d2a8ff', '#ffa657', '#79c0ff', '#7ee787', '#e6edf3', '#c9d1d9'] },
@@ -1105,7 +1105,9 @@
   .cur-hist-list .cur-hist-empty, .cur-hist-list .cur-hist-loading { padding: 16px; }
   .cur-hist-empty-ic { width: 20px; height: 20px; color: var(--cur-fg-muted); }
   .cur-hist-foot { flex: none; display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 16px; border-top: 1px solid var(--cur-hairline); }
-  .cur-hist-note { flex: 1; min-width: 0; font: 400 12px/16px var(--cur-font-ui); color: var(--cur-fg-muted); }
+  .cur-hist-note { flex: 1; min-width: 0; font: 400 12px/16px var(--cur-font-ui); color: var(--cur-fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cur-hist-foot > :not(.cur-hist-note) { flex: none; }
+  .cur-hist-foot[hidden], .cur-hist-diff[hidden] { display: none !important; }
   .cur-hist-btn { all: unset; box-sizing: border-box; height: 28px; padding: 0 12px; border-radius: 6px; font: 500 13px/28px var(--cur-font-ui); cursor: pointer; }
   .cur-hist-btn.is-ghost { border: 1px solid var(--cur-border); color: var(--cur-fg); }
   .cur-hist-btn.is-ghost:hover { background: var(--cur-bg-hover); }
@@ -2863,6 +2865,7 @@
   }
   /* a path's running total sits beside its end */
   .cur-measure-label.is-end { transform: translate(12px, -50%); }
+  .cur-measure-label.is-end.is-left { transform: translate(calc(-100% - 12px), -50%); }
   /* status pill at the top centre, like GEE's drawing status: what to click, and an × to stop */
   .cur-measure-pill {
     position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 1000002; height: 38px; box-sizing: border-box;
@@ -5297,6 +5300,10 @@
         if (!p) return;
         this.div.style.left = `${p.x}px`;
         this.div.style.top = `${p.y}px`;
+        // a running total near the right edge would sit under the map kit: put it left of the point
+        const c = proj.fromLatLngToContainerPixel(this.pos);
+        const room = map.getDiv().clientWidth - 58 - 12;
+        this.div.classList.toggle('is-left', !!c && this.div.classList.contains('is-end') && c.x + 12 + this.div.offsetWidth > room);
       }
       onRemove() { this.div.remove(); }
       // end: beside the point (a path's running total), else centred on it (an area)
@@ -11831,7 +11838,7 @@
     } catch (err) { hist = []; }
     if (!dlg.isConnected) return;
     list.textContent = '';
-    if (!hist.length) { list.append(histEl('div', 'cur-hist-empty', 'No history.')); return; }
+    if (!hist.length) { list.append(histEl('div', 'cur-hist-empty', 'No history.')); if (isFile) { foot.hidden = true; pane.hidden = true; } return; }
     hist.forEach((c, i) => {
       const r = histEl('div', 'cur-hist-row');
       r.setAttribute('role', 'option');
