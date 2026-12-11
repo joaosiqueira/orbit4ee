@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Orbit for Earth Engine
 // @namespace    https://github.com/joaosiqueira/dark-mode-gee
-// @version      3.2.0
+// @version      0.0.1
 // @description  A modern dark workspace for the Earth Engine Code Editor: activity rail, editor tabs, map kit, geometries panel and editor colour schemes.
 // @author       Joao Siqueira
 // @license      Unlicense
@@ -11,10 +11,10 @@
 // @require      https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js
 // @grant        none
 // @inject-into  page
-// @homepageURL  https://github.com/joaosiqueira/dark-mode-gee
-// @supportURL   https://github.com/joaosiqueira/dark-mode-gee/issues
-// @updateURL    https://raw.githubusercontent.com/joaosiqueira/dark-mode-gee/master/orbit.user.js
-// @downloadURL  https://raw.githubusercontent.com/joaosiqueira/dark-mode-gee/master/orbit.user.js
+// @homepageURL  https://github.com/joaosiqueira/orbit4ee
+// @supportURL   https://github.com/joaosiqueira/orbit4ee/issues
+// @updateURL    https://raw.githubusercontent.com/joaosiqueira/orbit4ee/master/orbit.user.js
+// @downloadURL  https://raw.githubusercontent.com/joaosiqueira/orbit4ee/master/orbit.user.js
 // ==/UserScript==
 
 /*
@@ -5154,8 +5154,10 @@
   // (a link), the data attribution (©) and keyboard shortcuts (a button, the rest)
   const mapFooter = (map) => {
     const root = map.getDiv();
-    const scale = [...root.querySelectorAll('button.gm-style-cc')].find((b) => b.querySelector('span'));
-    const out = { scale: null, shortcuts: null, data: null, terms: null, row: null, logo: root.querySelector('a[href*="maps.google"]') };
+    // the overview is a second map inside this one's .gm-style, with its own footer: skip it
+    const own = (el) => !el.closest('.cur-overview');
+    const scale = [...root.querySelectorAll('button.gm-style-cc')].find((b) => own(b) && b.querySelector('span'));
+    const out = { scale: null, shortcuts: null, data: null, terms: null, row: null, logo: [...root.querySelectorAll('a[href*="maps.google"]')].find(own) || null };
     if (!scale || !scale.parentElement) return out;
     out.scale = scale;
     out.row = scale.parentElement;
@@ -6374,6 +6376,7 @@
           return `<div class="cur-lg-row">${vSwatch(kind, { ...base, ...s.style })}<span class="cur-lg-name" title="${lgEsc(text)}">${lgEsc(text)}</span></div>`;
         }).join('');
         if (shown.length < list.length) html += `<button type="button" class="cur-lg-more" data-act="more">+${list.length - shown.length} values</button>`;
+        else if (st.more && list.length > 12) html += `<button type="button" class="cur-lg-more" data-act="more">Show fewer</button>`;
         return html;
       }
       if (main) {
@@ -6417,6 +6420,7 @@
       const shown = list.length > 12 && !st.more ? list.slice(0, 8) : list;
       html += shown.map((c) => `<div class="cur-lg-row cur-lg-class${named ? '' : ' is-plain'}" title="${lgEsc(c.name ? `${c.v} · ${c.name}` : c.v)}"><span class="cur-lg-sw" style="background:${lgEsc(c.color)}"></span><span class="cur-lg-val">${lgEsc(lgNum(c.v))}</span>${named ? `<span class="cur-lg-name">${lgEsc(c.name || '')}</span>` : ''}</div>`).join('');
       if (shown.length < list.length) html += `<button type="button" class="cur-lg-more" data-act="more">+${list.length - shown.length} classes</button>`;
+      else if (st.more && list.length > 12) html += `<button type="button" class="cur-lg-more" data-act="more">Show fewer</button>`;
       return html;
     }
     if (m.kind === 'raw') return note('No visualization parameters');
@@ -9109,7 +9113,7 @@
   };
 
   // ----- Orbit menu (the rail's Orbit button): the theme's own settings and links -----
-  const ORBIT_REPO = 'https://github.com/joaosiqueira/dark-mode-gee';
+  const ORBIT_REPO = 'https://github.com/joaosiqueira/orbit4ee';
   // the Chrome extension's build writes its version here (its scripts have no GM_info); empty when hot-loaded
   const BUILD_VERSION = '';
   const orbitVersion = () => { try { return GM_info.script.version; } catch (_) { return BUILD_VERSION; } };

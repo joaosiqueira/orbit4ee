@@ -31,6 +31,8 @@ const version = meta('version');
 if (!/^\d+(\.\d+){0,3}$/.test(version || '')) throw new Error(`@version "${version}" is not a Chrome version`);
 const name = meta('name');
 const homepage = meta('homepageURL');
+// shown by Chrome and the store instead of the version; drop " beta" for the stable release
+const versionName = `${version} beta`;
 
 // the store's limit is 132 characters
 const description = 'A modern dark workspace for the Earth Engine Code Editor: activity rail, editor tabs, map kit and editor colour schemes.';
@@ -46,6 +48,7 @@ const manifest = {
   manifest_version: 3,
   name,
   version,
+  version_name: versionName,
   description,
   homepage_url: homepage,
   minimum_chrome_version: '111', // content scripts in the MAIN world

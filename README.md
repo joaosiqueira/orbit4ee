@@ -1,4 +1,4 @@
-[![Install with Tampermonkey](https://img.shields.io/badge/Install%20with-Tampermonkey-00485b.svg?style=for-the-badge&logo=tampermonkey)](https://raw.githubusercontent.com/joaosiqueira/dark-mode-gee/master/orbit.user.js)
+[![Install with Tampermonkey](https://img.shields.io/badge/Install%20with-Tampermonkey-00485b.svg?style=for-the-badge&logo=tampermonkey)](https://raw.githubusercontent.com/joaosiqueira/orbit4ee/master/orbit.user.js)
 
 # Orbit for Earth Engine
 
@@ -38,13 +38,13 @@ It also adds a **map position switch** to the title bar (four buttons at the rig
 
 Colours you set yourself in code (for example `ui.Label` backgrounds in a legend, or chart series colours) are kept. Only GEE's default white is replaced.
 
-![Darker Theme for Google Earth Engine code editor](https://raw.githubusercontent.com/joaosiqueira/dark-mode-gee/master/darker.png)
+![Darker Theme for Google Earth Engine code editor](https://raw.githubusercontent.com/joaosiqueira/orbit4ee/master/darker.png)
 
 ## How to use it
 
 1. Install a userscript manager: **Tampermonkey** ([Chrome](https://chrome.google.com/webstore/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo), [Firefox](https://addons.mozilla.org/firefox/addon/tampermonkey/), [Edge](https://microsoftedge.microsoft.com/addons/detail/tampermonkey/iikmkjmpaadaobahmlepeloendndfphd)) or **Violentmonkey**.
    - In Chrome, Tampermonkey requires **Developer mode** (or "Allow user scripts") to be enabled in `chrome://extensions`.
-2. Install the theme: [click to install `orbit.user.js`](https://raw.githubusercontent.com/joaosiqueira/dark-mode-gee/master/orbit.user.js).
+2. Install the theme: [click to install `orbit.user.js`](https://raw.githubusercontent.com/joaosiqueira/orbit4ee/master/orbit.user.js).
 3. Reload the Code Editor.
 
 ### As a Chrome extension (development)
@@ -52,6 +52,8 @@ Colours you set yourself in code (for example `ui.Label` backgrounds in a legend
 Run `node scripts/build-extension.mjs` (Node 18 or later). Then open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick `dist/extension`. Turn the Tampermonkey copy off while the extension is on, so the theme doesn't load twice. The build also writes `dist/orbit-for-earth-engine-<version>.zip` for the Chrome Web Store.
 
 The extension's button in Chrome's toolbar opens a popup: a switch that turns Orbit on or off (the open Code Editor tabs reload), the theme, map position and editor colours, and shortcuts to open the Code Editor, Find and replace, Editor settings and Chrome's keyboard shortcuts page, where you can give keys to "Turn Orbit on or off" and "Switch the theme". After changing the build, click the extension's reload button in `chrome://extensions`.
+
+Orbit has no server and collects nothing: see the [privacy policy](PRIVACY.md).
 
 If you use another extension that also darkens the Code Editor (for example the eeol dark mode), turn its dark mode off so the two themes don't conflict.
 
@@ -66,7 +68,7 @@ Open the script in your userscript manager and edit:
 
 Most of the current Code Editor is built from Web Components whose styles live inside Shadow DOM, which a stylesheet extension such as Stylus cannot reach. A userscript can inject the theme into each component as it is created.
 
-The previous Stylus theme ([`google-earth-engine-dark-mode.user.css`](https://raw.githubusercontent.com/joaosiqueira/dark-mode-gee/master/google-earth-engine-dark-mode.user.css)) is still in the repository, but it is no longer maintained.
+The previous Stylus theme ([`google-earth-engine-dark-mode.user.css`](https://raw.githubusercontent.com/joaosiqueira/orbit4ee/master/google-earth-engine-dark-mode.user.css)) is still in the repository, but it is no longer maintained.
 
 ## Disclaimer
 
