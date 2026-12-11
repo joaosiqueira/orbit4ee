@@ -3095,7 +3095,12 @@
   .map-control-list.layer-list .cur-layers-toggle[aria-expanded="true"]::before { transform: rotate(90deg); }
   .map-control-list.layer-list .cur-layers-toggle:hover { background: var(--cur-bg-hover); color: var(--cur-fg-strong); }
   .map-control-list.layer-list .cur-layers-toggle:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
-  .map-control-list.layer-list.cur-collapsed .layers-list { display: none !important; }
+  /* closed: no height, but the rows keep their width, so GEE's opacity sliders (which place their
+     thumb from their own width when a layer is added) are not drawn at 0 */
+  .map-control-list.layer-list.cur-collapsed .layers-list {
+    height: 0 !important; max-height: 0 !important; min-height: 0 !important; padding: 0 !important;
+    overflow: hidden !important; visibility: hidden !important; pointer-events: none;
+  }
   .map-control-list.layer-list.cur-collapsed .title { border-bottom-color: transparent !important; }
   /* GEE's tile-loading canvas (one bar per layer, at the header's top right) is hidden: loading is
      shown on each row instead (syncLayerLoading, DS LayersCard): a 2px accent glint slides under the
@@ -9152,7 +9157,7 @@
     { label: 'Editor settings…', icon: 'type', run: () => openEditorSettings() }]),
     { label: 'Opening animation', toggle: introOn(), run: (on) => { try { localStorage.setItem(INTRO_KEY, on ? 'on' : 'off'); } catch (_) { /* private mode */ } } },
     '-',
-    { label: "What's new", icon: 'sparkles', run: () => openUrl(`${ORBIT_REPO}/commits/master`) },
+    { label: "What's new", icon: 'sparkles', run: () => openUrl(`${ORBIT_REPO}/blob/master/CHANGELOG.md`) },
     { label: 'Report a problem', icon: 'bug', run: () => openUrl(`${ORBIT_REPO}/issues/new`) },
     { label: 'Source code', icon: 'code-xml', run: () => openUrl(ORBIT_REPO) },
     '-',

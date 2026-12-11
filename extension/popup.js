@@ -125,7 +125,7 @@ $('find').addEventListener('click', () => inTab('find'));
 $('settings').addEventListener('click', () => inTab('editorSettings'));
 $('shortcuts').addEventListener('click', () => { chrome.tabs.create({ url: 'chrome://extensions/shortcuts' }); window.close(); });
 const link = (url) => () => { chrome.tabs.create({ url }); window.close(); };
-$('news').addEventListener('click', link(`${REPO}/commits/master`));
+$('news').addEventListener('click', link(`${REPO}/blob/master/CHANGELOG.md`));
 $('report').addEventListener('click', link(`${REPO}/issues/new`));
 $('source').addEventListener('click', link(REPO));
 
