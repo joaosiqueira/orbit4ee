@@ -76,6 +76,10 @@ Measurements are geodesic (on the sphere) and use the scale's units (kilometres 
 
 ## Timelapse
 
+![Selecting an area for a timelapse, with the settings card](images/timelapse-area.png)
+
+*Selecting the area: the rectangle, its size, and the settings card in Layer mode.*
+
 **What it does.** Animates an area of the map through time, with labels drawn on each frame, and saves it as a video or a GIF.
 
 **How to use it.**
@@ -88,6 +92,10 @@ Measurements are geodesic (on the sphere) and use the scale's units (kilometres 
 4. Set the **size** (480, 720 or 1000 px on the longest side) and the **speed** (1–30 frames per second).
 5. Choose the **labels**: the date (2020, 2020-06, Jun 2020 or 2020-06-15), a title, a scale bar, a north arrow and the legend (for a palette), and the corner for the date and title.
 6. Click **Create**. Orbit asks Earth Engine for one thumbnail per frame (four at a time, with Stop) and opens the player.
+
+![The timelapse player with a labelled frame](images/timelapse-player.png)
+
+*The player: a monthly NDVI frame with its title, date, scale bar, north arrow, legend and attribution.*
 
 **The player** plays, pauses (Space), steps frame by frame (← →), scrubs, changes speed (0.5×, 1×, 2×) and loops. **Download MP4** records the video in the browser (WebM where MP4 is not available); **Download GIF** encodes an animated GIF. **Copy as script** copies a script with the same frames: `ui.Thumbnail` to preview them and `Export.video.toDrive` to export them at full size. Earth Engine's video export has no text, so the labels appear only in Orbit's own timelapse.
 
