@@ -12,6 +12,7 @@ All notable changes to Orbit for Earth Engine are listed here. The format follow
 
 ### Changed
 
+- Removed the unmaintained Stylus theme (`google-earth-engine-dark-mode.user.css`), its `misc/processing.gif` and the old `darker.png` screenshot.
 - The Orbit menu's and the extension popup's **What's new** open this changelog.
 - The default dark editor colour scheme is now called Orbit Dark (it was labelled Cursor Dark); your choice is kept.
 
@@ -109,4 +110,4 @@ The first public beta, and the first release as a Chrome extension. Version numb
 
 ## Before 0.0.1
 
-The project began in 2020 as a dark theme for the Code Editor written for the Stylus extension (`google-earth-engine-dark-mode.user.css`). Stylus can't reach the Shadow DOM parts of today's Code Editor, so in December 2026 it was rewritten as a userscript, soon named Orbit for Earth Engine. The userscript had its own version numbers, up to 3.2.0; the beta restarted the numbering at 0.0.1. The repository was renamed from `dark-mode-gee` to `orbit4ee`. The Stylus file is still in the repository but is no longer maintained.
+The project began in 2020 as a dark theme for the Code Editor written for the Stylus extension (`google-earth-engine-dark-mode.user.css`). Stylus can't reach the Shadow DOM parts of today's Code Editor, so in December 2026 it was rewritten as a userscript, soon named Orbit for Earth Engine. The userscript had its own version numbers, up to 3.2.0; the beta restarted the numbering at 0.0.1. The repository was renamed from `dark-mode-gee` to `orbit4ee`. The Stylus file is no longer maintained and was removed after 0.0.1; the v0.0.1 tag still has it.

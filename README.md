@@ -70,7 +70,7 @@ Found something broken, or have an idea? [Open an issue](https://github.com/joao
 
 ## The old Stylus theme
 
-The previous Stylus theme, [`google-earth-engine-dark-mode.user.css`](google-earth-engine-dark-mode.user.css), is still in the repository but is no longer maintained.
+Orbit began as a Stylus theme, `google-earth-engine-dark-mode.user.css`. It is no longer maintained and has left the repository; the last copy is in the [v0.0.1 tag](https://github.com/joaosiqueira/orbit4ee/blob/v0.0.1/google-earth-engine-dark-mode.user.css).
 
 ## Licence
 
