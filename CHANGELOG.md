@@ -4,7 +4,14 @@ All notable changes to Orbit for Earth Engine are listed here. The format follow
 
 ## [Unreleased]
 
+### Added
+
+- **Timelapse** (map palette, or right-click > Timelapse of this view): select a rectangle, animate a layer that is an image collection, an image with a band per year (MapBiomas-style) or a collection by ID, with the date, title, scale bar, north arrow, legend and attribution drawn on each frame; play it, download MP4 or GIF, or copy an `Export.video` script. See [Map > Timelapse](docs/map.md#timelapse).
+- Layer visualization editor: a colour ramp under the palette's swatches.
+
 ### Fixed
+
+- Layer visualization editor: the dialog no longer opens off screen to the left of the Layers card.
 
 - Layers card: opacity sliders are no longer drawn at 0 when layers are added while the card is closed.
 - Revision history: a script with no history no longer shows a squeezed footer and empty diff; the footer note shortens instead of wrapping in a narrow pane.

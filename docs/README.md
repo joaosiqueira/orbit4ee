@@ -12,7 +12,7 @@ To install Orbit, see the [project README](../README.md#install).
 | --- | --- |
 | [Workspace](workspace.md) | Title bar, activity rail, editor tabs, toolbar, find and replace, map position, Orbit menu, themes, editor colours and settings, account menu, opening animation, the extension popup, keyboard shortcuts |
 | [Side panels](side-panels.md) | Scripts, Docs and Assets navigators, saving into a workspace, revision history, doc tabs, upload, asset details and share dialogs, the Geometries panel |
-| [Map](map.md) | Map kit, base maps, drawing palette, measure, coordinates, right-click menu, grid, overview, saved views, go to coordinates, labels, multiple maps |
+| [Map](map.md) | Map kit, base maps, drawing palette, measure, timelapse, coordinates, right-click menu, grid, overview, saved views, go to coordinates, labels, multiple maps |
 | [Layers and legends](layers.md) | The Layers card, legends for images and vectors, long class lists, Label by, the visualization editor |
 | [Console and charts](console.md) | Console toolbar, printed objects, errors, charts, the large chart view, tables, minimizing the panel |
 | [Inspector](inspector.md) | The point card, the table view, filters, Copy table, Earth Engine's view |

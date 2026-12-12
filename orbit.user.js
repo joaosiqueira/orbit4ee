@@ -205,6 +205,14 @@
     'sun-moon': `<path d='M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4'/><path d='M12 2v2'/><path d='M12 20v2'/><path d='m4.9 4.9 1.4 1.4'/><path d='m17.7 17.7 1.4 1.4'/><path d='M2 12h2'/><path d='M20 12h2'/><path d='m6.3 17.7-1.4 1.4'/><path d='m19.1 4.9-1.4 1.4'/>`,
   };
   Object.assign(ICONS, {
+    // timelapse (DS Timelapse)
+    clapperboard: `<path d='M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z'/><path d='m6.2 5.3 3.1 3.9'/><path d='m12.4 3.4 3.1 4'/><path d='M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z'/>`,
+    'square-dashed': `<path d='M5 3a2 2 0 0 0-2 2'/><path d='M19 3a2 2 0 0 1 2 2'/><path d='M21 19a2 2 0 0 1-2 2'/><path d='M5 21a2 2 0 0 1-2-2'/><path d='M9 3h1'/><path d='M9 21h1'/><path d='M14 3h1'/><path d='M14 21h1'/><path d='M3 9v1'/><path d='M21 9v1'/><path d='M3 14v1'/><path d='M21 14v1'/>`,
+    pause: `<rect x='6' y='4' width='4' height='16' rx='1' fill='black'/><rect x='14' y='4' width='4' height='16' rx='1' fill='black'/>`,
+    'corner-tl': `<rect x='3' y='3' width='18' height='18' rx='2'/><rect x='6.5' y='6.5' width='6' height='4' rx='1' fill='black'/>`,
+    'corner-tr': `<rect x='3' y='3' width='18' height='18' rx='2'/><rect x='11.5' y='6.5' width='6' height='4' rx='1' fill='black'/>`,
+    'corner-bl': `<rect x='3' y='3' width='18' height='18' rx='2'/><rect x='6.5' y='13.5' width='6' height='4' rx='1' fill='black'/>`,
+    'corner-br': `<rect x='3' y='3' width='18' height='18' rx='2'/><rect x='11.5' y='13.5' width='6' height='4' rx='1' fill='black'/>`,
     alert: `<path d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'/><path d='M12 9v4'/><path d='M12 17h.01'/>`,
     'circle-check': `<circle cx='12' cy='12' r='10'/><path d='m9 12 2 2 4-4'/>`,
     'circle-x': `<circle cx='12' cy='12' r='10'/><path d='m15 9-6 6'/><path d='m9 9 6 6'/>`,
@@ -2883,6 +2891,111 @@
   .cur-measure-pill .cur-mp-close::before { content: ''; width: 16px; height: 16px; background: currentColor; ${maskCss('x', '16px')} }
   .cur-measure-pill button:hover { background: var(--cur-bg-hover); color: var(--cur-fg-strong); }
   .cur-measure-pill button:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
+  /* Timelapse (setupTimelapse; DS Timelapse): the palette's solo button, the size chip, the settings card, the player */
+  .cur-palette .cur-pal-solo[aria-pressed="true"] { color: var(--cur-accent); background: var(--cur-accent-soft); }
+  .cur-tl-size {
+    position: absolute; transform: translate(6px, 6px); height: 24px; box-sizing: border-box; padding: 0 8px; white-space: nowrap; pointer-events: none;
+    display: flex; align-items: center; border-radius: 999px; font: 500 12px/16px var(--cur-font-ui); font-variant-numeric: tabular-nums; color: var(--cur-fg-strong);
+    background: var(--cur-kit-bg); border: 1px solid var(--cur-glass-border); box-shadow: var(--cur-glass-shadow); backdrop-filter: blur(12px) saturate(1.2);
+  }
+  .cur-tl-size[hidden] { display: none; }
+  .cur-tl-panel {
+    position: absolute; right: 58px; top: 10px; z-index: 1000003; width: min(320px, calc(100% - 68px)); max-height: calc(100% - 20px); box-sizing: border-box;
+    display: flex; flex-direction: column; overflow: hidden; border-radius: 10px; font: 400 12px/16px var(--cur-font-ui); color: var(--cur-fg);
+    background: var(--cur-glass); backdrop-filter: blur(12px) saturate(1.2); border: 1px solid var(--cur-glass-border); box-shadow: var(--cur-glass-shadow);
+    animation: cur-pop .14s ease-out;
+  }
+  .cur-tl-head { height: 36px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 6px 0 8px; border-bottom: 1px solid var(--cur-hairline); }
+  .cur-tl-tile { width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; background: var(--cur-accent-soft); }
+  .cur-tl-tile::before { content: ''; width: 14px; height: 14px; background: var(--cur-accent); ${maskCss('clapperboard', '14px')} }
+  .cur-tl-over { flex: 1; font: 600 11px/14px var(--cur-font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--cur-fg-muted); }
+  .cur-tl-x { all: unset; width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; cursor: pointer; color: var(--cur-fg-muted); }
+  .cur-tl-x::before { content: ''; width: 16px; height: 16px; background: currentColor; ${maskCss('x', '16px')} }
+  .cur-tl-x:hover { background: var(--cur-bg-hover); color: var(--cur-fg); }
+  .cur-tl-body { flex: 1; min-height: 0; overflow: auto; padding: 4px 12px 12px; overscroll-behavior: contain; }
+  .cur-tl-body .cur-ed-sec { margin: 14px 0 6px; }
+  .cur-tl-body .cur-ed-row { height: 28px; }
+  .cur-tl-area { height: 36px; display: flex; align-items: center; gap: 8px; }
+  .cur-tl-area span { flex: 1; min-width: 0; color: var(--cur-fg-muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cur-tl-panel .cur-tl-ghost {
+    all: unset; box-sizing: border-box; height: 28px; padding: 0 8px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    font: 500 12px/16px var(--cur-font-ui); color: var(--cur-fg-muted);
+  }
+  .cur-tl-panel .cur-tl-ghost[data-act="redraw"] { --i: var(--cur-icon-square-dashed); }
+  .cur-tl-panel .cur-tl-ghost:is([data-act="redraw"], .has-i)::before { content: ''; width: 14px; height: 14px; background: currentColor; -webkit-mask: var(--i) center / 14px 14px no-repeat; mask: var(--i) center / 14px 14px no-repeat; }
+  .cur-tl-panel .cur-tl-ghost:hover:not(:disabled) { background: var(--cur-bg-hover); color: var(--cur-fg); }
+  .cur-tl-panel :is(.cur-tl-ghost, .cur-tl-primary):disabled { opacity: .45; cursor: default; }
+  .cur-tl-panel .cur-tl-seg { width: 100%; }
+  .cur-tl-panel .cur-ed-row .cur-tl-seg { width: auto; }
+  .cur-tl-panel .cur-tl-seg button { flex: 1; display: inline-flex; align-items: center; justify-content: center; }
+  .cur-tl-panel .cur-tl-seg button.has-i { min-width: 30px; padding: 0 6px; }
+  .cur-tl-panel .cur-tl-seg button.has-i::before { content: ''; width: 14px; height: 14px; background: currentColor; -webkit-mask: var(--i) center / 14px 14px no-repeat; mask: var(--i) center / 14px 14px no-repeat; }
+  .cur-tl-unit { color: var(--cur-fg-muted); }
+  .cur-tl-field { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; min-width: 0; }
+  .cur-tl-field > span { font: 500 12px/16px var(--cur-font-ui); color: var(--cur-fg-muted); }
+  .cur-tl-field.is-bare { margin-top: 4px; }
+  .cur-tl-field input {
+    all: unset; box-sizing: border-box; height: 36px; width: 100%; padding: 0 10px; border-radius: 6px; font: 400 13px/18px var(--cur-font-ui); color: var(--cur-fg);
+    background: var(--cur-field-bg); border: 1px solid var(--cur-field-border);
+  }
+  .cur-tl-field.is-code input { font-family: var(--cur-font-code); font-size: 12px; }
+  .cur-tl-field input::placeholder { color: var(--cur-fg-subtle); }
+  .cur-tl-field input:hover { border-color: var(--cur-field-border-hover); }
+  .cur-tl-field input:focus { border-color: var(--cur-accent); }
+  .cur-tl-panel .cur-tl-select { width: 100%; min-width: 0; height: 36px; line-height: 34px; overflow: hidden; text-overflow: ellipsis; }
+  .cur-tl-panel .cur-tl-select::after { top: 10px; }
+  .cur-tl-panel .cur-tl-select.is-mini { width: auto; min-width: 0; height: 24px; line-height: 22px; font-size: 12px; padding-right: 24px; }
+  .cur-tl-panel .cur-tl-select.is-mini::after { top: 4px; right: 6px; }
+  .cur-tl-2, .cur-tl-3 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cur-tl-3 { grid-template-columns: 1.6fr 1fr 1fr; }
+  .cur-tl-hint { margin: 6px 0 0; color: var(--cur-fg-muted); }
+  .cur-tl-sum { margin: 4px 0 0; color: var(--cur-fg-muted); font-variant-numeric: tabular-nums; min-height: 16px; }
+  .cur-tl-warn {
+    flex: none; margin: 0 12px 12px; padding: 8px 10px 8px 32px; position: relative; border-radius: 8px; color: var(--cur-fg);
+    background: color-mix(in srgb, var(--cur-warning) 10%, transparent); border: 1px solid color-mix(in srgb, var(--cur-warning) 35%, transparent);
+  }
+  .cur-tl-warn::before { content: ''; position: absolute; left: 10px; top: 9px; width: 14px; height: 14px; background: var(--cur-warning); ${maskCss('alert', '14px')} }
+  .cur-tl-foot { height: 52px; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px; border-top: 1px solid var(--cur-hairline); }
+  .cur-tl-panel .cur-tl-primary {
+    all: unset; box-sizing: border-box; height: 28px; padding: 0 12px 0 10px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    font: 500 13px/18px var(--cur-font-ui); color: #fff; background: var(--cur-accent-strong);
+  }
+  .cur-tl-panel .cur-tl-primary::before { content: ''; width: 14px; height: 14px; background: #fff; ${maskCss('play', '14px')} }
+  .cur-tl-panel .cur-tl-primary:hover:not(:disabled) { background: var(--cur-accent-strong-hover); }
+  .cur-tl-foot.is-busy { justify-content: flex-start; }
+  .cur-tl-prog { flex: none; font-variant-numeric: tabular-nums; color: var(--cur-fg-muted); }
+  .cur-tl-track { flex: 1; height: 4px; border-radius: 999px; background: var(--cur-ov-12); overflow: hidden; }
+  .cur-tl-track i { display: block; height: 100%; background: var(--cur-accent); transition: width .2s; }
+  .cur-tl-panel button:focus-visible, .cur-tl-modal button:focus-visible, .cur-tl-scrub:focus-visible { outline: 2px solid var(--cur-accent); outline-offset: 1px; }
+  .cur-menu.cur-tl-menu { position: fixed; z-index: 1000200; }
+  .cur-tl-card { width: min(1100px, calc(100vw - 80px)); height: auto; max-height: calc(100vh - 56px); }
+  .cur-tl-modal .cur-cm-head button.is-code::before { ${maskCss('code', '14px')} }
+  .cur-tl-modal .cur-cm-head button:disabled { opacity: .45; cursor: default; }
+  .cur-tl-enc { font: 400 12px/16px var(--cur-font-ui); color: var(--cur-fg-muted); font-variant-numeric: tabular-nums; margin-right: 6px; }
+  .cur-tl-stage { flex: 1; min-height: 0; display: grid; place-items: center; padding: 16px 16px 8px; }
+  .cur-tl-stage canvas { max-width: 100%; max-height: calc(100vh - 56px - 48px - 36px - 40px); width: auto; height: auto; border-radius: 8px; background: var(--cur-bg-elev); display: block; }
+  .cur-tl-transport { height: 36px; flex: none; display: flex; align-items: center; gap: 6px; padding: 0 12px 10px; font: 400 12px/16px var(--cur-font-ui); font-variant-numeric: tabular-nums; }
+  .cur-tl-transport > button:not(.cur-ed-select) { all: unset; box-sizing: border-box; width: 24px; height: 24px; flex: none; border-radius: 6px; display: grid; place-items: center; cursor: pointer; color: var(--cur-fg-muted); }
+  .cur-tl-transport > button:not(.cur-ed-select)::before { content: ''; width: 16px; height: 16px; background: currentColor; ${maskCss('chevron-left', '16px')} }
+  .cur-tl-transport > button[data-step="1"]::before { ${maskCss('chevron', '16px')} }
+  .cur-tl-transport > button.cur-tl-play { width: 28px; height: 28px; color: var(--cur-accent); }
+  .cur-tl-transport > button.cur-tl-play::before { ${maskCss('play', '16px')} }
+  .cur-tl-transport > button.cur-tl-play.is-playing::before { ${maskCss('pause', '16px')} }
+  .cur-tl-transport > button.cur-tl-loop::before { ${maskCss('repeat', '16px')} }
+  .cur-tl-transport > button.cur-tl-loop[aria-pressed="true"] { color: var(--cur-accent); background: var(--cur-accent-soft); }
+  .cur-tl-transport > button:not(.cur-ed-select):hover { background: var(--cur-bg-hover); }
+  .cur-tl-scrub { flex: 1; position: relative; height: 24px; margin: 0 10px; cursor: pointer; touch-action: none; }
+  .cur-tl-scrub::before { content: ''; position: absolute; left: 0; right: 0; top: 10px; height: 4px; border-radius: 999px; background: var(--cur-ov-12); }
+  .cur-tl-fill { position: absolute; left: 0; top: 10px; height: 4px; border-radius: 999px; background: var(--cur-accent); }
+  .cur-tl-ticks i { position: absolute; top: 17px; width: 1px; height: 4px; background: var(--cur-fg-subtle); }
+  .cur-tl-thumb { position: absolute; top: 5px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.4), 0 0 0 1px var(--cur-hairline); }
+  .cur-tl-now { min-width: 64px; color: var(--cur-fg-strong); font-weight: 500; }
+  .cur-tl-count { min-width: 52px; color: var(--cur-fg-muted); }
+  .cur-tl-transport .cur-tl-speed { min-width: 0; height: 24px; line-height: 22px; font-size: 12px; padding-right: 24px; }
+  .cur-tl-transport .cur-tl-speed::after { top: 4px; right: 6px; }
+  @media (max-width: 760px) {
+    .cur-tl-modal .cur-cm-head button[data-f] { font-size: 0; gap: 0; width: 28px; padding: 0; justify-content: center; }
+  }
   .gm-style .cur-basemap button.cur-kit-scale {
     width: auto; min-width: var(--cur-tile); display: flex; align-items: center; gap: 10px; padding: 0 9px; white-space: nowrap;
   }
@@ -2973,9 +3086,9 @@
   /* drawing, re-laid out (positions and looks only; GEE/Google keep all behaviour):
      vertical tool palette on the left, Geometry Imports right below it, and the drawing
      status as a pill at the top centre of the map */
-  /* below Orbit's palette, which is 79px tall (2 groups x 30px, a 9px separator, 8px padding, 2px border) */
+  /* below Orbit's palette, which is 118px tall (3 buttons x 30px, two 9px separators, 8px padding, 2px border) */
   /* the geometry kit (palette + Geometry Imports) sits at the top right and Layers at the top left */
-  .gm-style .map-control-list.geometry-editor { left: auto !important; right: 10px !important; top: 86px !important; }
+  .gm-style .map-control-list.geometry-editor { left: auto !important; right: 10px !important; top: 125px !important; }
   .gm-style .drawingmanager-message { left: 50% !important; top: 0 !important; transform: translateX(-50%); }
   /* Geometry Imports collapses to an icon (badge added by syncGeoBadges) and expands on hover */
   .gm-style .map-control-list.geometry-editor:not(:hover) {
@@ -3463,6 +3576,9 @@
   .visualization-popup .ee-palette .palette-edit::before { ${maskCss('pencil', '14px')} }
   .visualization-popup .ee-palette .palette-controls .goog-control:hover { background: var(--cur-bg-hover) !important; color: var(--cur-fg-strong); }
   .visualization-popup .ee-palette .goog-control-disabled { opacity: .35; pointer-events: none; }
+  /* the gradient the swatches make (syncVisRamp) */
+  .visualization-popup .ee-palette .cur-vis-ramp { flex: 0 0 100%; height: 8px; border-radius: 4px; }
+  .visualization-popup .ee-palette .cur-vis-ramp[hidden] { display: none; }
   /* footer */
   .visualization-popup .modal-dialog-buttons {
     display: flex; justify-content: flex-end; align-items: center; gap: 8px; box-sizing: border-box; height: 52px; padding: 0 16px !important; margin-top: 0;
@@ -5450,7 +5566,7 @@
   // and closes it, and the group's button takes the picked icon.
   const DRAW_TOOLS = [['hand', 'Pan the map'], ['map-pin', 'Draw a point'], ['spline', 'Draw a line'], ['pentagon', 'Draw a polygon'], ['square', 'Draw a rectangle']];
   const MEASURE_MODES = [['distance', 'ruler', 'Measure distance'], ['area', 'land-plot', 'Measure area']];
-  const setupPalette = (map, measure) => {
+  const setupPalette = (map, measure, timelapse) => {
     const geeBar = () => map.getDiv().querySelector('.gmnoprint[role="menubar"]:not(.gm-style-mtc-bbw)');
     const geeTools = () => { const b = geeBar(); return b ? [...b.querySelectorAll(':scope > div button')] : []; };
     const pal = document.createElement('div');
@@ -5496,6 +5612,7 @@
       b.addEventListener('click', (e) => {
         e.stopPropagation();
         if (measure.isOn()) measure.stop();
+        if (timelapse && timelapse.isOn() && i > 0) timelapse.stop();
         const t = geeTools()[i];
         if (t && t.getAttribute('aria-checked') !== 'true') t.click();
         closeFly();
@@ -5510,6 +5627,7 @@
       b.addEventListener('click', (e) => {
         e.stopPropagation();
         closeFly();
+        if (timelapse && timelapse.isOn()) timelapse.stop();
         if (measure.isOn() && measure.mode() === mode) measure.stop(); // picking the running mode stops it
         else measure.start(mode);
         sync();
@@ -5520,6 +5638,13 @@
     sep.className = 'cur-pal-sep';
     sep.setAttribute('aria-hidden', 'true');
     pal.append(draw.gEl, sep, meas.gEl);
+    // Timelapse: a plain button (no flyout), pressed while the tool is on
+    const tlBtn = btn('clapperboard', 'Timelapse of an area', 'cur-pal-solo');
+    if (timelapse) {
+      tlBtn.addEventListener('click', (e) => { e.stopPropagation(); closeFly(); if (timelapse.isOn()) timelapse.stop(); else timelapse.start(); sync(); });
+      const sep2 = sep.cloneNode();
+      pal.append(sep2, tlBtn);
+    }
     ['mousedown', 'dblclick', 'click', 'contextmenu', 'wheel'].forEach((t) => pal.addEventListener(t, (e) => e.stopPropagation()));
     document.addEventListener('mousedown', (e) => { if (!pal.contains(e.target)) closeFly(); }, true);
     pal.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pal.querySelector('.cur-pal-main[aria-expanded="true"]')) { e.stopPropagation(); closeFly(); } });
@@ -5541,11 +5666,977 @@
       meas.main.title = measuring ? `${m[2]} (on)` : `${m[2]} (click to choose distance or area)`;
       meas.main.setAttribute('aria-pressed', String(measuring));
       meas.fly.querySelectorAll('button').forEach((b) => b.setAttribute('aria-checked', String(measuring && b.dataset.mode === m[0])));
+      tlBtn.setAttribute('aria-pressed', String(!!(timelapse && timelapse.isOn())));
     };
     sync();
     setInterval(sync, 400);
     return sync;
   };
+  // The layer visualization editor's palette (DS Dialog): a ramp under the swatches shows the
+  // gradient they make, in their order (GEE draws only the swatches)
+  // GEE opens the editor to the left of the layer's gear, as if Layers sat at the map's right; Orbit
+  // moved Layers to the left, so a dialog that would leave the window goes right of the card instead
+  const placeVisPopup = () => {
+    for (const pop of document.querySelectorAll('.modal-dialog.visualization-popup')) {
+      if (getComputedStyle(pop).display === 'none') continue;
+      const r = pop.getBoundingClientRect();
+      if (r.left >= 8 && r.top >= 8 && r.right <= innerWidth - 8 && r.bottom <= innerHeight - 8) continue;
+      const card = document.querySelector('.gm-style .map-control-list.layer-list > .inner');
+      const c = card && card.getBoundingClientRect();
+      let x = r.left < 8 && c ? c.right + 8 : r.left;
+      x = Math.max(8, Math.min(x, innerWidth - r.width - 8));
+      const y = Math.max(8, Math.min(r.top, innerHeight - r.height - 8));
+      pop.style.left = `${Math.round(x + window.scrollX)}px`;
+      pop.style.top = `${Math.round(y + window.scrollY)}px`;
+    }
+  };
+  document.addEventListener('click', (e) => {
+    if (e.target && e.target.closest && e.target.closest('.layers-list .edit-button')) { setTimeout(placeVisPopup, 0); setTimeout(placeVisPopup, 120); }
+  }, true);
+  const syncVisRamp = () => {
+    placeVisPopup();
+    for (const pal of document.querySelectorAll('.visualization-popup .ee-palette')) {
+      const cols = [...pal.querySelectorAll('.palette-container .swatch')]
+        .filter((sw) => sw.offsetParent)
+        .map((sw) => getComputedStyle(sw).backgroundColor)
+        .filter((c) => c && c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent');
+      let ramp = pal.querySelector(':scope > .cur-vis-ramp');
+      if (!ramp) { ramp = document.createElement('div'); ramp.className = 'cur-vis-ramp'; ramp.setAttribute('aria-hidden', 'true'); pal.appendChild(ramp); }
+      const bg = cols.length ? `linear-gradient(90deg, ${(cols.length === 1 ? [cols[0], cols[0]] : cols).join(', ')})` : '';
+      ramp.hidden = !cols.length;
+      if (ramp.__bg !== bg) { ramp.__bg = bg; ramp.style.background = bg; }
+    }
+  };
+
+  // ----- Timelapse (setupTimelapse; DS Timelapse) -----
+  // The palette's Timelapse button: drag a rectangle on the map, pick what to animate (a Layers layer
+  // that is an image collection, an image whose bands are years, or a collection by its ID), and
+  // Orbit asks Earth Engine for one thumbnail per frame (getThumbURL in EPSG:3857, like the map),
+  // draws the labels itself on a canvas (date, title, scale bar, north arrow, legend, attribution) and
+  // plays the frames in a player that downloads MP4 (WebM where MP4 can't be recorded) or GIF, or
+  // copies an Export.video script. Earth Engine's thumbnails allow CORS, so the canvas stays readable.
+  const TL_MAX_FRAMES = 120;
+  // the player and its menus open in the full-screen map when there is one
+  const tlHost = () => document.fullscreenElement || document.body;
+  const TL_KEY = 'orbit.timelapse';
+  const TL_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const TL_FORMATS = [['y', '2020'], ['ym', '2020-06'], ['my', 'Jun 2020'], ['ymd', '2020-06-15']];
+  const TL_STEPS = [['year', 'Year'], ['month', 'Month'], ['week', 'Week'], ['image', 'Each image']];
+  const TL_COMBINE = [['mosaic', 'Mosaic'], ['median', 'Median'], ['mean', 'Mean']];
+  const TL_SIZES = [480, 720, 1000];
+  const TL_CORNERS = [['tl', 'Top left'], ['tr', 'Top right'], ['bl', 'Bottom left'], ['br', 'Bottom right']];
+  const TL_YEAR = /(?:^|\D)((?:18|19|20)\d\d)(?!\d)/;
+  const tlPad = (n) => String(n).padStart(2, '0');
+  const tlDate = (t, f) => {
+    const d = new Date(t);
+    const y = d.getUTCFullYear(), m = d.getUTCMonth();
+    if (f === 'y') return String(y);
+    if (f === 'ym') return `${y}-${tlPad(m + 1)}`;
+    if (f === 'my') return `${TL_MONTHS[m]} ${y}`;
+    return `${y}-${tlPad(m + 1)}-${tlPad(d.getUTCDate())}`;
+  };
+  const tlIso = (t) => new Date(t).toISOString().slice(0, 10);
+  const tlPrefs = () => {
+    let v = {};
+    try { v = JSON.parse(localStorage.getItem(TL_KEY) || '{}') || {}; } catch (_) { /* ignore */ }
+    return {
+      src: 'layer', layer: null, id: '', start: '', end: '', step: 'year', combine: 'median', bands: '', min: '', max: '', palette: '',
+      size: 720, fps: 4, date: true, format: 'y', title: false, titleText: '', scale: true, north: true, legend: true, corner: 'tl', ...v,
+    };
+  };
+  const saveTlPrefs = (p) => {
+    const keep = {};
+    ['src', 'id', 'start', 'end', 'step', 'combine', 'bands', 'min', 'max', 'palette', 'size', 'fps', 'date', 'format', 'title', 'titleText', 'scale', 'north', 'legend', 'corner']
+      .forEach((k) => { keep[k] = p[k]; });
+    try { localStorage.setItem(TL_KEY, JSON.stringify(keep)); } catch (_) { /* ignore */ }
+  };
+  // frames of a collection: the images' dates grouped by the step (UTC)
+  const tlPeriods = (times, step) => {
+    const ts = [...new Set(times.filter(Number.isFinite))].sort((a, b) => a - b);
+    if (!ts.length) return [];
+    if (step === 'image') return ts.map((t) => ({ t0: t, t1: t + 1, at: t }));
+    const DAY = 86400000, w0 = ts[0] - (((ts[0] % DAY) + DAY) % DAY);
+    const span = (t) => {
+      const d = new Date(t), y = d.getUTCFullYear(), m = d.getUTCMonth();
+      if (step === 'year') return [Date.UTC(y, 0, 1), Date.UTC(y + 1, 0, 1)];
+      if (step === 'month') return [Date.UTC(y, m, 1), Date.UTC(y, m + 1, 1)];
+      const k = Math.floor((t - w0) / (7 * DAY));
+      return [w0 + k * 7 * DAY, w0 + (k + 1) * 7 * DAY];
+    };
+    const out = [];
+    for (const t of ts) {
+      const [a, b] = span(t);
+      if (!out.length || out[out.length - 1].t0 !== a) out.push({ t0: a, t1: b, at: a });
+    }
+    return out;
+  };
+  const tlDefaultStep = (times) => {
+    const ts = times.filter(Number.isFinite);
+    if (ts.length <= 40) return 'image';
+    const years = (Math.max(...ts) - Math.min(...ts)) / (365.25 * 86400000);
+    return years >= 3 ? 'year' : years >= 0.4 ? 'month' : 'week';
+  };
+  const tlDefaultFormat = (step) => (step === 'year' ? 'y' : step === 'month' ? 'my' : 'ymd');
+  // the collection behind a layer: Map.addLayer(collection) draws collection.mosaic()
+  const tlCollectionOf = (m) => {
+    try {
+      if (m.imageFn === 'ImageCollection.mosaic' && m.imageArgs.collection) return { col: ee.ImageCollection(m.imageArgs.collection), how: 'mosaic' };
+    } catch (_) { /* not a collection */ }
+    return null;
+  };
+  const tlVisArgs = (vis) => {
+    if (!vis) return null;
+    const v = {};
+    if (vis.bands && vis.bands.length) v.bands = vis.bands;
+    if (vis.min && vis.min.length) v.min = vis.min;
+    if (vis.max && vis.max.length) v.max = vis.max;
+    if (vis.gamma && vis.gamma.length) v.gamma = vis.gamma;
+    if (vis.palette && vis.palette.length) v.palette = vis.palette.map((c) => String(c).replace(/^#/, ''));
+    return Object.keys(v).length ? v : null;
+  };
+  // a Layers row as a timelapse source (null when it is not one), with the reason
+  const tlLayerSources = async () => {
+    const rows = layerRows();
+    const out = await Promise.all(rows.map(async (row, i) => {
+      const name = ((row.querySelector('.name') || {}).textContent || `Layer ${i + 1}`).trim();
+      const m = legendModel(reqForRow(rows, i));
+      if (!m || m.kind === 'vector') return { name, ok: false, why: m ? 'Features, not images' : 'Not readable yet' };
+      const vis = m.kind === 'image' ? { bands: m.bands, min: m.min, max: m.max, gamma: m.gamma, palette: m.palette } : null;
+      const c = tlCollectionOf(m);
+      if (c) return { name, ok: true, kind: 'col', col: c.col, how: c.how, vis, what: 'Collection · frames by date' };
+      try {
+        const bands = await evaluate(m.image.bandNames());
+        const sel = vis && vis.bands && vis.bands.length === 1 ? vis.bands[0] : null;
+        const pat = sel && TL_YEAR.test(sel) ? sel.replace(TL_YEAR.exec(sel)[1], '@') : null;
+        const years = bands.filter((b) => TL_YEAR.test(b) && (!pat || b.replace(TL_YEAR.exec(b)[1], '@') === pat));
+        if (years.length >= 2 && (!vis || !vis.bands || vis.bands.length <= 1)) {
+          return { name, ok: true, kind: 'bands', image: m.image, bands: years, vis, what: `Image · ${years.length} bands by year` };
+        }
+      } catch (_) { /* fall through */ }
+      return { name, ok: false, why: 'An image, not a collection' };
+    }));
+    return out;
+  };
+  // the frames as [{ label time or text, image }] for the current settings; times are counted first
+  const tlFrames = async (src, p, region) => {
+    if (src.kind === 'bands') {
+      return src.bands.map((b) => {
+        const v = tlVisArgs(src.vis) || {};
+        v.bands = [b];
+        return { label: TL_YEAR.exec(b)[1], image: ee.Image(src.image).select([b]).visualize(v), period: null, band: b };
+      });
+    }
+    const col = src.col.filterBounds(region);
+    const times = src.times || (src.times = await evaluate(col.limit(5000, 'system:time_start').aggregate_array('system:time_start')));
+    const periods = tlPeriods(times, p.step);
+    const vis = tlVisArgs(src.vis);
+    return periods.map((q) => {
+      const sub = col.filterDate(q.t0, q.t1);
+      let img = p.combine === 'mosaic' ? sub.mosaic() : p.combine === 'mean' ? sub.mean() : sub.median();
+      if (vis) img = img.visualize(vis);
+      return { label: tlDate(q.at, p.format), image: img, period: q };
+    });
+  };
+  const tlThumb = (img, params) => new Promise((ok, ko) => {
+    img.getThumbURL(params, (url, err) => {
+      if (err || !url) { ko(new Error(err || 'No thumbnail')); return; }
+      const im = new Image();
+      im.crossOrigin = 'anonymous';
+      im.onload = () => ok(im);
+      im.onerror = () => ko(new Error('The thumbnail did not load'));
+      im.src = url;
+    });
+  });
+  // the frame size in pixels: the rectangle's Web Mercator aspect, even sides (H.264 needs them)
+  const tlSize = (b, size) => {
+    const y = (lat) => Math.log(Math.tan(Math.PI / 4 + rad(lat) / 2));
+    const dx = rad(b.e - b.w), dy = y(b.n) - y(b.s);
+    const a = dx / Math.max(dy, 1e-9);
+    let W = a >= 1 ? size : size * a, H = a >= 1 ? size / a : size;
+    W = Math.max(16, Math.round(W / 2) * 2); H = Math.max(16, Math.round(H / 2) * 2);
+    return [W, H];
+  };
+  const tlKm = (b) => {
+    const mid = (b.s + b.n) / 2;
+    const w = 2 * R_EARTH * Math.asin(Math.min(1, Math.abs(Math.cos(rad(mid)) * Math.sin(rad(b.e - b.w) / 2))));
+    const h = R_EARTH * rad(b.n - b.s);
+    const f = (m) => (m >= 10000 ? `${Math.round(m / 1000)}` : m >= 1000 ? `${+(m / 1000).toFixed(1)}` : `${+(m / 1000).toFixed(2)}`);
+    return `${f(w)} × ${f(h)} km`;
+  };
+  // the labels, drawn on each frame: content of the video, so the same in every theme
+  const tlDraw = (ctx, frame, t) => {
+    const { W, H, p, b, legend, attribution } = t;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, W, H);
+    if (frame.img) ctx.drawImage(frame.img, 0, 0, W, H);
+    // sizes follow the frame (1000px = 1), with a floor so small frames stay legible
+    const s = Math.max(W, H) / 1000;
+    const z = (px, min) => Math.round(Math.max(px * s, min));
+    const pad = z(16, 10), gap = z(6, 4), inset = z(10, 7);
+    const ui = getComputedStyle(document.documentElement).getPropertyValue('--cur-font-ui').trim() || 'system-ui, sans-serif';
+    const font = (w, px) => `${w} ${px}px ${ui}`;
+    const pill = (x, y, w, h, r = z(6, 5)) => { ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); };
+    const text = (str, x, y, f, color = '#fff') => { ctx.font = f; ctx.fillStyle = color; ctx.textBaseline = 'middle'; ctx.fillText(str, x, y); };
+    const width = (str, f) => { ctx.font = f; return ctx.measureText(str).width; };
+    const top = p.corner[0] === 't', left = p.corner[1] === 'l';
+    // date and title: one pill in the chosen corner, the title above the date
+    const lines = [];
+    if (p.title && p.titleText.trim()) { const px = z(20, 13); lines.push([p.titleText.trim(), font(600, px), Math.round(px * 1.3)]); }
+    if (p.date && frame.label) { const px = z(28, 17); lines.push([frame.label, font(600, px), Math.round(px * 1.25)]); }
+    let stackH = 0;
+    if (lines.length) {
+      const w = Math.max(...lines.map(([str, f]) => width(str, f))) + 2 * inset;
+      const h = lines.reduce((sum, l) => sum + l[2], 0) + 2 * gap;
+      const x = left ? pad : W - pad - w, y0 = top ? pad : H - pad - h;
+      pill(x, y0, w, h);
+      let yy = y0 + gap;
+      lines.forEach(([str, f, lh]) => { text(str, x + inset, yy + lh / 2, f); yy += lh; });
+      stackH = h + gap;
+    }
+    const small = font(500, z(13, 11)), tiny = font(400, z(11, 10));
+    // north arrow: a dark disc at the top right, or the top left when the date is there
+    if (p.north) {
+      const r = z(16, 12), cx = p.corner === 'tr' ? pad + r : W - pad - r, cy = pad + r;
+      ctx.fillStyle = 'rgba(0,0,0,.55)';
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+      const u = r / 16;
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.moveTo(cx, cy - 11 * u); ctx.lineTo(cx + 6 * u, cy + 1 * u); ctx.lineTo(cx, cy - 2 * u); ctx.lineTo(cx - 6 * u, cy + 1 * u); ctx.closePath(); ctx.fill();
+      ctx.textAlign = 'center';
+      text('N', cx, cy + 7 * u, font(600, Math.max(9, Math.round(10 * u))));
+      ctx.textAlign = 'left';
+    }
+    // scale bar at the bottom left (above the date when the date is there): Web Mercator's
+    // horizontal scale at the centre latitude, on a dark pill
+    if (p.scale) {
+      const mpp = (rad(b.e - b.w) * R_EARTH * Math.cos(rad((b.s + b.n) / 2))) / W;
+      const target = mpp * W * 0.2;
+      const pow = 10 ** Math.floor(Math.log10(target));
+      const len = [5, 2, 1].map((k) => k * pow).find((v) => v <= target) || pow;
+      const px = Math.round(len / mpp);
+      const label = len >= 1000 ? `${len / 1000} km` : `${len} m`;
+      const fh = z(13, 11), barH = z(4, 3);
+      const w = Math.max(px, width(label, small)) + 2 * inset, h = fh + barH + 3 * gap;
+      const x = pad, y0 = H - pad - h - (p.corner === 'bl' ? stackH : 0);
+      pill(x, y0, w, h);
+      text(label, x + inset, y0 + gap + fh / 2, small);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(x + inset, y0 + h - gap - barH, px, barH);
+    }
+    // attribution and legend (a palette's gradient) at the bottom right
+    let ay = H - pad - (p.corner === 'br' ? stackH : 0);
+    if (attribution) {
+      const fh = z(11, 10), w = width(attribution, tiny) + 2 * gap * 1.4, h = fh + 2 * gap;
+      pill(W - pad - w, ay - h, w, h, z(4, 3));
+      text(attribution, W - pad - w + gap * 1.4, ay - h / 2, tiny, 'rgba(255,255,255,.85)');
+      ay -= h + gap;
+    }
+    if (p.legend && legend) {
+      const fh = z(11, 10), lw = z(180, 120), gh = z(8, 6);
+      const lh = gh + fh + 3 * gap, lx = W - pad - lw, ly = ay - lh;
+      pill(lx, ly, lw, lh);
+      const gx = lx + inset, gw = lw - 2 * inset, gy = ly + gap;
+      const grad = ctx.createLinearGradient(gx, 0, gx + gw, 0);
+      legend.colors.forEach((c, i) => grad.addColorStop(legend.colors.length > 1 ? i / (legend.colors.length - 1) : 0, c));
+      ctx.fillStyle = grad;
+      ctx.fillRect(gx, gy, gw, gh);
+      const ty = gy + gh + gap + fh / 2;
+      const lf = font(500, fh);
+      text(legend.min, gx, ty, lf);
+      text(legend.max, gx + gw - width(legend.max, lf), ty, lf);
+      if (legend.name) { const nf = font(400, fh); text(legend.name, gx + gw / 2 - width(legend.name, nf) / 2, ty, nf, 'rgba(255,255,255,.8)'); }
+    }
+  };
+
+  // GIF: one palette for every frame (median cut over a sample of all of them, so colours don't
+  // flicker), nearest colour through a 6-bit cache, LZW like gif.js
+  const tlMedianCut = (px, n = 256) => {
+    let boxes = [Array.from({ length: px.length / 3 }, (_, i) => i)];
+    const range = (ix) => {
+      const lo = [255, 255, 255], hi = [0, 0, 0];
+      for (const i of ix) for (let c = 0; c < 3; c++) { const v = px[i * 3 + c]; if (v < lo[c]) lo[c] = v; if (v > hi[c]) hi[c] = v; }
+      const r = [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]];
+      const c = r[0] >= r[1] && r[0] >= r[2] ? 0 : r[1] >= r[2] ? 1 : 2;
+      return { c, r: r[c] };
+    };
+    let info = boxes.map(range);
+    while (boxes.length < n) {
+      let k = -1, best = 0;
+      info.forEach((f, i) => { const sc = f.r * Math.sqrt(boxes[i].length); if (boxes[i].length > 1 && sc > best) { best = sc; k = i; } });
+      if (k < 0) break;
+      const ix = boxes[k], c = info[k].c;
+      ix.sort((a, b2) => px[a * 3 + c] - px[b2 * 3 + c]);
+      const a = ix.slice(0, ix.length >> 1), b2 = ix.slice(ix.length >> 1);
+      boxes.splice(k, 1, a, b2);
+      info.splice(k, 1, range(a), range(b2));
+    }
+    const pal = new Uint8Array(n * 3);
+    boxes.forEach((ix, j) => {
+      let r = 0, g2 = 0, bl = 0;
+      for (const i of ix) { r += px[i * 3]; g2 += px[i * 3 + 1]; bl += px[i * 3 + 2]; }
+      const m = Math.max(1, ix.length);
+      pal[j * 3] = Math.round(r / m); pal[j * 3 + 1] = Math.round(g2 / m); pal[j * 3 + 2] = Math.round(bl / m);
+    });
+    return pal;
+  };
+  const tlLzw = (ix, out) => {
+    const MIN = 8, CLEAR = 256, EOI = 257;
+    let size = MIN + 1, next = EOI + 1, cur = 0, bits = 0;
+    const table = new Int32Array(4096 * 256);
+    const bytes = [];
+    const emit = (c) => {
+      cur |= c << bits; bits += size;
+      while (bits >= 8) { bytes.push(cur & 255); cur >>>= 8; bits -= 8; }
+      if (next > (1 << size) - 1 && size < 12) size += 1;
+    };
+    emit(CLEAR);
+    let prefix = ix[0];
+    for (let i = 1; i < ix.length; i++) {
+      const k = ix[i], key = prefix * 256 + k, v = table[key];
+      if (v) { prefix = v - 1; continue; }
+      emit(prefix);
+      if (next < 4096) { table[key] = next + 1; next += 1; } else { emit(CLEAR); table.fill(0); size = MIN + 1; next = EOI + 1; }
+      prefix = k;
+    }
+    emit(prefix);
+    emit(EOI);
+    if (bits > 0) bytes.push(cur & 255);
+    out.push(MIN);
+    for (let i = 0; i < bytes.length; i += 255) { const n = Math.min(255, bytes.length - i); out.push(n); for (let j = 0; j < n; j++) out.push(bytes[i + j]); }
+    out.push(0);
+  };
+  const tlGif = async (canvases, fps, onProg, stopped) => {
+    const W = canvases[0].width, H = canvases[0].height;
+    const datas = canvases.map((c) => c.getContext('2d').getImageData(0, 0, W, H).data);
+    const total = W * H * datas.length, stride = Math.max(1, Math.floor(total / 150000));
+    const sample = [];
+    let k = 0;
+    for (const d of datas) for (let i = 0; i < W * H; i += 1) { if (k++ % stride === 0) sample.push(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]); }
+    const pal = tlMedianCut(Uint8Array.from(sample));
+    const cache = new Int16Array(1 << 18).fill(-1);
+    const nearest = (r, g2, bl) => {
+      const key = ((r >> 2) << 12) | ((g2 >> 2) << 6) | (bl >> 2);
+      let v = cache[key];
+      if (v >= 0) return v;
+      let best = 1e9;
+      for (let j = 0; j < 256; j++) {
+        const dr = pal[j * 3] - r, dg = pal[j * 3 + 1] - g2, db = pal[j * 3 + 2] - bl, dd = dr * dr + dg * dg + db * db;
+        if (dd < best) { best = dd; v = j; }
+      }
+      cache[key] = v;
+      return v;
+    };
+    const out = [];
+    const str = (s2) => { for (const ch of s2) out.push(ch.charCodeAt(0)); };
+    const u16 = (v) => { out.push(v & 255, (v >> 8) & 255); };
+    str('GIF89a'); u16(W); u16(H); out.push(0xf7, 0, 0);
+    for (let i = 0; i < 768; i++) out.push(pal[i]);
+    out.push(0x21, 0xff, 11); str('NETSCAPE2.0'); out.push(3, 1, 0, 0, 0);
+    const delay = Math.max(2, Math.round(100 / fps));
+    for (let f = 0; f < datas.length; f++) {
+      if (stopped()) return null;
+      const d = datas[f], ix = new Uint8Array(W * H);
+      for (let i = 0; i < W * H; i++) ix[i] = nearest(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]);
+      out.push(0x21, 0xf9, 4, 0x04); u16(delay); out.push(0, 0);
+      out.push(0x2c); u16(0); u16(0); u16(W); u16(H); out.push(0);
+      tlLzw(ix, out);
+      onProg((f + 1) / datas.length);
+      await new Promise((r) => setTimeout(r, 0));
+    }
+    out.push(0x3b);
+    return new Blob([Uint8Array.from(out)], { type: 'image/gif' });
+  };
+  // MP4 (or WebM): the canvas recorded in real time, one requestFrame per frame
+  const TL_VIDEO = ['video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+  const tlVideoType = () => (window.MediaRecorder ? TL_VIDEO.find((t) => MediaRecorder.isTypeSupported(t)) : null);
+  const tlRecord = async (canvases, fps, onProg, stopped) => {
+    const type = tlVideoType();
+    if (!type) return null;
+    const W = canvases[0].width, H = canvases[0].height;
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(canvases[0], 0, 0);
+    const stream = c.captureStream(0);
+    const track = stream.getVideoTracks()[0];
+    const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: Math.round(W * H * fps * 0.6) + 2e6 });
+    const chunks = [];
+    rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    const done = new Promise((r) => { rec.onstop = r; });
+    rec.start();
+    for (let i = 0; i <= canvases.length; i++) {
+      if (stopped()) { rec.stop(); await done; return null; }
+      ctx.drawImage(canvases[Math.min(i, canvases.length - 1)], 0, 0);
+      if (track.requestFrame) track.requestFrame();
+      onProg(Math.min(1, i / canvases.length));
+      await new Promise((r) => setTimeout(r, 1000 / fps));
+    }
+    rec.stop();
+    await done;
+    track.stop();
+    return new Blob(chunks, { type: type.split(';')[0] });
+  };
+
+  // the Export.video script for the same frames
+  const tlScript = (st) => {
+    const { b, p, src, frames, W, H } = st;
+    const lines = ['// Timelapse made with Orbit for Earth Engine', `var region = ee.Geometry.Rectangle([${fx(b.w)}, ${fx(b.s)}, ${fx(b.e)}, ${fx(b.n)}], null, false);`];
+    const vis = tlVisArgs(src.vis);
+    let json = '';
+    try { json = ee.Serializer.toCloudApiJSON(src.kind === 'bands' ? src.image : src.col); } catch (_) { /* by ID only */ }
+    if (src.kind === 'bands') {
+      lines.push(`var image = ee.Image(ee.Deserializer.fromCloudApiJSON(${JSON.stringify(json)}));`,
+        `var bands = ${JSON.stringify(src.bands)};`,
+        `var vis = ${JSON.stringify(vis || {})};`,
+        'var frames = ee.ImageCollection(bands.map(function (b) {',
+        '  var v = JSON.parse(JSON.stringify(vis)); v.bands = [b];',
+        '  return image.select([b]).visualize(v);',
+        '}));');
+    } else {
+      lines.push(src.id ? `var collection = ee.ImageCollection(${JSON.stringify(src.id)}).filterBounds(region);`
+        : `var collection = ee.ImageCollection(ee.Deserializer.fromCloudApiJSON(${JSON.stringify(json)})).filterBounds(region);`);
+      if (vis) lines.push(`var vis = ${JSON.stringify(vis)};`);
+      lines.push(`// one frame per ${p.step === 'image' ? 'image' : p.step}: [start, end] in milliseconds`,
+        `var periods = ${JSON.stringify(frames.map((f) => [f.period.t0, f.period.t1]))};`,
+        'var frames = ee.ImageCollection(periods.map(function (q) {',
+        `  return collection.filterDate(q[0], q[1]).${p.combine}()${vis ? '.visualize(vis)' : ''};`,
+        '}));');
+    }
+    lines.push(`print(ui.Thumbnail(frames, { region: region, dimensions: ${Math.max(W, H)}, framesPerSecond: ${p.fps}, crs: 'EPSG:3857' }));`,
+      'Export.video.toDrive({',
+      '  collection: frames,',
+      "  description: 'timelapse',",
+      '  region: region,',
+      `  dimensions: ${Math.max(W, H)},`,
+      `  framesPerSecond: ${p.fps},`,
+      "  crs: 'EPSG:3857',",
+      '});',
+      '// Export.video has no text: the date labels are drawn only in the timelapse Orbit makes.');
+    return lines.join('\n');
+  };
+
+  const setupTimelapse = (map, g, onState) => {
+    const st = { on: false, phase: 'off', b: null, p: tlPrefs(), sources: null, src: null, frames: null, info: '', busy: null, warn: '' };
+    let rect = null, dim = null, chip = null, pill = null, panel = null, dragFrom = null, listeners = [], prevDrag = null;
+    const accent = () => getComputedStyle(document.documentElement).getPropertyValue('--cur-accent').trim() || '#3a9ef6';
+    const boundsOf = () => {
+      const r = rect && rect.getBounds();
+      if (!r) return null;
+      const sw = r.getSouthWest(), ne = r.getNorthEast();
+      return { w: sw.lng(), s: sw.lat(), e: ne.lng(), n: ne.lat() };
+    };
+    class Chip extends g.OverlayView {
+      constructor() { super(); this.div = document.createElement('div'); this.div.className = 'cur-tl-size'; }
+      onAdd() { this.getPanes().floatPane.appendChild(this.div); }
+      draw() {
+        const b = boundsOf(), proj = this.getProjection();
+        if (!b || !proj) { this.div.hidden = true; return; }
+        const pt = proj.fromLatLngToDivPixel(new g.LatLng(b.s, b.e));
+        this.div.hidden = false;
+        this.div.style.left = `${Math.round(pt.x)}px`;
+        this.div.style.top = `${Math.round(pt.y)}px`;
+        this.div.textContent = tlKm(b);
+      }
+      onRemove() { this.div.remove(); }
+    }
+    const paintDim = () => {
+      const b = boundsOf();
+      if (!b) { if (dim) dim.setMap(null); return; }
+      const outer = [{ lat: 85, lng: -179.99 }, { lat: 85, lng: 0 }, { lat: 85, lng: 179.99 }, { lat: -85, lng: 179.99 }, { lat: -85, lng: 0 }, { lat: -85, lng: -179.99 }];
+      const inner = [{ lat: b.n, lng: b.w }, { lat: b.s, lng: b.w }, { lat: b.s, lng: b.e }, { lat: b.n, lng: b.e }];
+      if (!dim) dim = new g.Polygon({ orbitOwn: true, clickable: false, strokeWeight: 0, fillColor: '#000000', fillOpacity: 0.35, zIndex: 999990, map });
+      dim.setPaths([outer, inner]);
+      if (!dim.getMap()) dim.setMap(map);
+    };
+    const onBounds = () => {
+      paintDim();
+      if (chip) chip.draw();
+      if (st.b) {
+        const b = boundsOf();
+        if (b && (b.w !== st.b.w || b.s !== st.b.s || b.e !== st.b.e || b.n !== st.b.n)) { st.b = b; const cs = currentSource(); if (cs) cs.times = null; st.frames = null; queueAnalyze(); renderPanel(); }
+      }
+    };
+    const makeRect = (bounds) => {
+      if (!rect) {
+        rect = new g.Rectangle({
+          orbitOwn: true, bounds, editable: false, draggable: false, clickable: false,
+          strokeColor: accent(), strokeWeight: 2, strokeOpacity: 1, fillColor: accent(), fillOpacity: 0.1, zIndex: 999991, map,
+        });
+        rect.addListener('bounds_changed', onBounds);
+        chip = new Chip();
+        chip.setMap(map);
+      } else rect.setBounds(bounds);
+      onBounds();
+    };
+    const setPill = (hint) => {
+      if (!pill) {
+        pill = document.createElement('div');
+        pill.className = 'cur-measure-pill cur-tl-pill';
+        pill.setAttribute('role', 'status');
+        pill.innerHTML = '<span class="cur-mp-dot"></span><span class="cur-mp-title">Timelapse</span><span class="cur-mp-hint"></span>'
+          + '<span class="cur-mp-sep" aria-hidden="true"></span>'
+          + '<button type="button" class="cur-mp-close" aria-label="Close the timelapse" title="Close (Esc)"></button>';
+        pill.querySelector('.cur-mp-close').addEventListener('click', (e) => { e.stopPropagation(); stop(); });
+        ['mousedown', 'dblclick', 'click', 'contextmenu'].forEach((t) => pill.addEventListener(t, (e) => e.stopPropagation()));
+        map.getDiv().appendChild(pill);
+      }
+      pill.querySelector('.cur-mp-hint').textContent = hint;
+    };
+    // selecting: the map stops panning and a drag draws the rectangle
+    const select = () => {
+      st.phase = 'select';
+      closePanel();
+      if (rect) rect.setOptions({ editable: false, draggable: false });
+      setPill('Drag to select an area');
+      prevDrag = map.get('draggable') !== false;
+      map.setOptions({ draggable: false, draggableCursor: 'crosshair' });
+      listeners.forEach((l) => l.remove());
+      listeners = [
+        g.event.addListener(map, 'mousedown', (e) => { if (e.latLng) { dragFrom = e.latLng; makeRect(new g.LatLngBounds(e.latLng, e.latLng)); } }),
+        g.event.addListener(map, 'mousemove', (e) => {
+          if (!dragFrom || !e.latLng) return;
+          const a = dragFrom, c = e.latLng;
+          makeRect({ north: Math.max(a.lat(), c.lat()), south: Math.min(a.lat(), c.lat()), east: Math.max(a.lng(), c.lng()), west: Math.min(a.lng(), c.lng()) });
+        }),
+      ];
+      document.addEventListener('mouseup', onUp, true);
+    };
+    const onUp = () => {
+      if (!dragFrom) return;
+      dragFrom = null;
+      const b = boundsOf();
+      if (!b || Math.abs(b.e - b.w) < 1e-6 || Math.abs(b.n - b.s) < 1e-6) return; // a click: keep selecting
+      adjust();
+    };
+    const adjust = () => {
+      document.removeEventListener('mouseup', onUp, true);
+      listeners.forEach((l) => l.remove());
+      listeners = [];
+      map.setOptions({ draggable: prevDrag !== false, draggableCursor: null });
+      rect.setOptions({ editable: true, draggable: true });
+      st.phase = 'adjust';
+      st.b = boundsOf();
+      setPill('Drag the corners to adjust');
+      openPanel();
+    };
+    // from the right-click menu: the view, inset 10%
+    const fromView = () => {
+      const r = map.getBounds();
+      if (!r) return;
+      const sw = r.getSouthWest(), ne = r.getNorthEast();
+      const dx = (ne.lng() - sw.lng()) * 0.1, dy = (ne.lat() - sw.lat()) * 0.1;
+      start();
+      makeRect({ west: sw.lng() + dx, east: ne.lng() - dx, south: sw.lat() + dy, north: ne.lat() - dy });
+      adjust();
+    };
+    const onKey = (e) => {
+      if (e.key !== 'Escape' || menuEl || document.querySelector('.cur-tl-modal')) return;
+      e.preventDefault(); e.stopPropagation();
+      stop();
+    };
+    const start = () => {
+      if (st.on) { select(); return; }
+      if (MAPTOOLS && MAPTOOLS.measure && MAPTOOLS.measure.isOn()) MAPTOOLS.measure.stop();
+      const bar = map.getDiv().querySelector('.gmnoprint[role="menubar"]');
+      const hand = bar && bar.querySelector('button, [role="menuitemradio"]');
+      const active = bar && bar.querySelector('[aria-checked="true"]');
+      if (hand && active && active !== hand) hand.click();
+      st.on = true;
+      window.addEventListener('keydown', onKey, true);
+      select();
+      onState();
+    };
+    const stop = () => {
+      if (!st.on) return;
+      st.on = false;
+      st.phase = 'off';
+      if (st.busy) st.busy.stopped = true;
+      window.removeEventListener('keydown', onKey, true);
+      document.removeEventListener('mouseup', onUp, true);
+      listeners.forEach((l) => l.remove());
+      listeners = [];
+      dragFrom = null;
+      map.setOptions({ draggable: prevDrag !== false, draggableCursor: null });
+      if (rect) { rect.setMap(null); rect = null; }
+      if (dim) { dim.setMap(null); dim = null; }
+      if (chip) { chip.setMap(null); chip = null; }
+      if (pill) { pill.remove(); pill = null; }
+      closePanel();
+      st.b = null;
+      onState();
+    };
+
+    // ---- the settings card ----
+    let analyzeTimer = 0;
+    const queueAnalyze = () => { clearTimeout(analyzeTimer); analyzeTimer = setTimeout(analyze, 300); };
+    const currentSource = () => {
+      const p = st.p;
+      if (p.src === 'col') {
+        const id = p.id.trim();
+        if (!id) return null;
+        const key = `${id}|${p.start}|${p.end}`;
+        if (st.src && st.src.key === key) return st.src;
+        let col = ee.ImageCollection(id);
+        if (p.start && p.end) col = col.filterDate(p.start, p.end);
+        const list = (s2) => s2.split(/[\s,]+/).filter(Boolean);
+        const nums = (s2) => list(s2).map(Number).filter(Number.isFinite);
+        st.src = { key, kind: 'col', id, col, vis: { bands: list(p.bands), min: nums(p.min), max: nums(p.max), palette: list(p.palette).map((c) => (/^[0-9a-f]{6}$/i.test(c) ? `#${c}` : c)) }, name: id };
+        return st.src;
+      }
+      const s2 = st.sources && st.sources.find((x) => x.ok && x.name === p.layer);
+      return s2 || null;
+    };
+    const analyze = async () => {
+      const src = currentSource();
+      if (!src || !st.b) { st.frames = null; st.info = ''; renderPanel(); return; }
+      if (st.p.src === 'col') { src.vis.bands = st.p.bands.split(/[\s,]+/).filter(Boolean); }
+      const region = ee.Geometry.Rectangle([st.b.w, st.b.s, st.b.e, st.b.n], null, false);
+      st.info = 'Counting frames…';
+      renderPanel();
+      const ticket = (analyze.n = (analyze.n || 0) + 1);
+      try {
+        if (src.kind === 'col' && !src.times) src.times = await evaluate(src.col.filterBounds(region).limit(5000, 'system:time_start').aggregate_array('system:time_start'));
+        if (ticket !== analyze.n) return;
+        if (src.kind === 'col' && !src.stepSet) {
+          src.stepSet = true;
+          if (st.p.src === 'layer') { st.p.step = tlDefaultStep(src.times); st.p.format = tlDefaultFormat(st.p.step); st.p.combine = src.how || 'mosaic'; }
+        }
+        st.frames = await tlFrames(src, st.p, region);
+        st.info = '';
+      } catch (e) {
+        if (ticket !== analyze.n) return;
+        st.frames = null;
+        st.info = `Earth Engine: ${String(e.message || e).slice(0, 160)}`;
+      }
+      renderPanel();
+    };
+    const loadSources = async () => {
+      st.sources = null;
+      renderPanel();
+      try { st.sources = await tlLayerSources(); } catch (_) { st.sources = []; }
+      const ok = st.sources.filter((x) => x.ok);
+      if (!ok.find((x) => x.name === st.p.layer)) st.p.layer = ok.length ? ok[0].name : null;
+      if (!ok.length && st.p.src === 'layer' && st.sources.length === 0) { /* nothing on the map yet */ }
+      queueAnalyze();
+      renderPanel();
+    };
+    const openPanel = () => {
+      if (panel) { renderPanel(); return; }
+      panel = document.createElement('div');
+      panel.className = 'cur-tl-panel';
+      panel.setAttribute('role', 'dialog');
+      panel.setAttribute('aria-label', 'Timelapse');
+      ['mousedown', 'dblclick', 'click', 'contextmenu', 'wheel', 'keydown'].forEach((t) => panel.addEventListener(t, (e) => { if (t !== 'keydown' || e.key !== 'Escape') e.stopPropagation(); }));
+      map.getDiv().appendChild(panel);
+      st.src = null;
+      loadSources();
+      // a run changes the layers: read them again
+      let sig = layerSig();
+      layerWatch = setInterval(() => {
+        const now = layerSig();
+        if (now === sig || st.busy) return;
+        sig = now;
+        if (st.p.src === 'col') st.sources = null; else loadSources();
+      }, 1000);
+    };
+    let layerWatch = 0;
+    const layerSig = () => `${LAYER_REQS.length}|${layerRows().map((r) => (r.querySelector('.name') || {}).textContent).join('|')}`;
+    const closePanel = () => { clearInterval(layerWatch); if (panel) { panel.remove(); panel = null; } };
+    const esc = lgEsc;
+    const seg = (key, opts) => `<div class="cur-ed-seg cur-tl-seg" role="radiogroup" data-k="${key}">${opts.map(([v, label, icon]) => `<button type="button" role="radio" data-v="${esc(v)}" aria-checked="${String(st.p[key]) === String(v)}"${icon ? ` style="--i: var(--cur-icon-${icon})" class="has-i"` : ''}>${esc(label)}</button>`).join('')}</div>`;
+    const sw = (key, label) => `<div class="cur-ed-row"><span class="cur-ed-label">${esc(label)}</span><button type="button" class="cur-ed-switch" role="switch" data-k="${key}" aria-label="${esc(label)}" aria-checked="${!!st.p[key]}"></button></div>`;
+    const field = (key, label, ph, cls = '') => `<label class="cur-tl-field ${cls}"><span>${esc(label)}</span><input type="text" data-k="${key}" value="${esc(st.p[key] || '')}" placeholder="${esc(ph)}" spellcheck="false"></label>`;
+    const select2 = (key, label, opts) => {
+      const cur = opts.find((o) => String(o[0]) === String(st.p[key])) || opts[0];
+      return `<label class="cur-tl-field"><span>${esc(label)}</span><button type="button" class="cur-ed-select cur-tl-select" data-sel="${key}" aria-haspopup="menu">${esc(cur ? cur[1] : '')}</button></label>`;
+    };
+    const renderPanel = () => {
+      if (!panel) return;
+      const p = st.p, b = st.b;
+      const [W, H] = b ? tlSize(b, p.size) : [0, 0];
+      const src = currentSource();
+      const n = st.frames ? st.frames.length : 0;
+      const tooMany = n > TL_MAX_FRAMES;
+      const layerOpts = (st.sources || []).map((x) => [x.name, x.name]);
+      let html = `<div class="cur-tl-head"><span class="cur-tl-tile" aria-hidden="true"></span><span class="cur-tl-over">Timelapse</span>`
+        + '<button type="button" class="cur-tl-x" data-act="close" aria-label="Close" title="Close (Esc)"></button></div><div class="cur-tl-body">';
+      html += `<div class="cur-tl-area"><span>${b ? `${esc(tlKm(b))} · ${W} × ${H} px` : ''}</span><button type="button" class="cur-tl-ghost" data-act="redraw">Redraw</button></div>`;
+      html += '<div class="cur-ed-sec">Source</div>' + seg('src', [['layer', 'Layer'], ['col', 'Collection']]);
+      if (p.src === 'layer') {
+        if (!st.sources) html += '<p class="cur-tl-hint">Reading the layers…</p>';
+        else if (!st.sources.length) html += '<p class="cur-tl-hint">No layers on the map. Run a script that adds one, or use a collection.</p>';
+        else {
+          const curL = st.sources.find((x) => x.name === p.layer);
+          html += `<label class="cur-tl-field"><span>Layer</span><button type="button" class="cur-ed-select cur-tl-select" data-sel="layer" aria-haspopup="menu">${esc(curL ? curL.name : 'Choose a layer')}</button></label>`;
+          html += `<p class="cur-tl-hint">${esc(curL ? `${curL.what}. Frames follow the layer's visualization.` : 'None of the layers is a collection or an image with a band per year.')}</p>`;
+        }
+        void layerOpts;
+      } else {
+        html += field('id', 'Collection ID', 'LANDSAT/LC08/C02/T1_L2', 'is-code');
+        html += `<div class="cur-tl-2">${field('start', 'Start', 'YYYY-MM-DD')}${field('end', 'End', 'YYYY-MM-DD')}</div>`;
+        html += `<div class="cur-tl-3">${field('bands', 'Bands', 'SR_B4, SR_B3, SR_B2')}${field('min', 'Min', '7000')}${field('max', 'Max', '14000')}</div>`;
+        html += field('palette', 'Palette (one band)', 'optional: 000000, ffffff');
+      }
+      if (src && src.kind === 'col') html += `<div class="cur-tl-2">${select2('step', 'Step', TL_STEPS)}${select2('combine', 'Combine', TL_COMBINE)}</div>`;
+      html += '<div class="cur-ed-sec">Frames</div>';
+      html += `<div class="cur-ed-row"><span class="cur-ed-label">Size</span>${seg('size', TL_SIZES.map((v) => [v, `${v}`]))}<span class="cur-tl-unit">px</span></div>`;
+      html += `<div class="cur-ed-row"><span class="cur-ed-label">Speed</span><div class="cur-ed-step"><button type="button" data-fps="-1" aria-label="Slower"></button><span class="cur-ed-val">${p.fps}</span><span class="cur-ed-unit">fps</span><button type="button" data-d="1" data-fps="1" aria-label="Faster"></button></div></div>`;
+      html += `<p class="cur-tl-sum">${esc(st.info || (st.frames ? `${n} frame${n === 1 ? '' : 's'} · ${+(n / p.fps).toFixed(1)} s` : ''))}</p>`;
+      html += '<div class="cur-ed-sec">Labels</div>';
+      const fmts = src && src.kind === 'bands' ? [['y', '1985']] : TL_FORMATS;
+      html += `<div class="cur-ed-row"><span class="cur-ed-label">Date</span>${p.date ? `<button type="button" class="cur-ed-select cur-tl-select is-mini" data-sel="format" aria-haspopup="menu">${esc((fmts.find((f) => f[0] === p.format) || fmts[0])[1])}</button>` : ''}<button type="button" class="cur-ed-switch" role="switch" data-k="date" aria-label="Date" aria-checked="${!!p.date}"></button></div>`;
+      html += sw('title', 'Title');
+      if (p.title) html += `<label class="cur-tl-field is-bare"><input type="text" data-k="titleText" value="${esc(p.titleText)}" placeholder="Title" aria-label="Title"></label>`;
+      html += sw('scale', 'Scale bar') + sw('north', 'North arrow');
+      if (src && src.vis && src.vis.palette && src.vis.palette.length) html += sw('legend', 'Legend');
+      html += `<div class="cur-ed-row"><span class="cur-ed-label">Position</span>${seg('corner', TL_CORNERS.map(([v, label]) => [v, '', `corner-${v}`]))}</div>`;
+      html += '</div>';
+      if (tooMany) html += `<div class="cur-tl-warn" role="alert">This makes ${n} frames; a preview takes at most ${TL_MAX_FRAMES}. Use a longer step, or Copy as script to export it with Export.video.</div>`;
+      else if (st.warn) html += `<div class="cur-tl-warn" role="alert">${esc(st.warn)}</div>`;
+      if (st.busy) {
+        const k = st.busy.done / Math.max(1, st.busy.total);
+        html += `<div class="cur-tl-foot is-busy"><span class="cur-tl-prog">Rendering frames ${st.busy.done} / ${st.busy.total}</span><span class="cur-tl-track"><i style="width:${Math.round(k * 100)}%"></i></span><button type="button" class="cur-tl-ghost" data-act="halt">Stop</button></div>`;
+      } else {
+        const can = !!(st.frames && n && !tooMany);
+        html += `<div class="cur-tl-foot"><button type="button" class="cur-tl-ghost has-i" data-act="script" style="--i: var(--cur-icon-code)"${st.frames && n ? '' : ' disabled'}>Copy as script</button>`
+          + `<button type="button" class="cur-tl-primary" data-act="create"${can ? '' : ' disabled'}>Create</button></div>`;
+      }
+      const focusKey = document.activeElement && panel.contains(document.activeElement) && document.activeElement.dataset ? (document.activeElement.dataset.k || document.activeElement.dataset.act || document.activeElement.dataset.sel) : null;
+      const scroll = panel.querySelector('.cur-tl-body') ? panel.querySelector('.cur-tl-body').scrollTop : 0;
+      panel.innerHTML = html;
+      panel.querySelector('.cur-tl-body').scrollTop = scroll;
+      if (focusKey) { const f = panel.querySelector(`[data-k="${focusKey}"]:not(input), [data-act="${focusKey}"], [data-sel="${focusKey}"]`); if (f) f.focus(); }
+      wirePanel();
+    };
+    const setP = (k, v) => {
+      st.p[k] = v;
+      saveTlPrefs(st.p);
+      if (k === 'step') st.p.format = tlDefaultFormat(v);
+      if (['src', 'layer', 'id', 'start', 'end', 'step', 'combine', 'bands', 'min', 'max', 'palette', 'format'].includes(k)) {
+        if (['id', 'start', 'end', 'src'].includes(k)) st.src = null;
+        if (k === 'src' && v === 'layer' && !st.sources) { loadSources(); return; }
+        st.frames = null;
+        queueAnalyze();
+      }
+      st.warn = '';
+    };
+    const openSelect = (btn) => {
+      if (menuEl) { const was = btn.getAttribute('aria-expanded') === 'true'; closeMenu(); if (was) return; }
+      const key = btn.dataset.sel;
+      const src = currentSource();
+      let items;
+      if (key === 'layer') items = (st.sources || []).map((x) => ({ label: x.name, hint: x.ok ? x.what : x.why, checked: x.name === st.p.layer, disabled: () => !x.ok, run: () => { setP('layer', x.name); if (src) src.stepSet = false; renderPanel(); } }));
+      else {
+        const opts = key === 'step' ? TL_STEPS : key === 'combine' ? TL_COMBINE : (src && src.kind === 'bands' ? [['y', '1985']] : TL_FORMATS);
+        items = opts.map(([v, label]) => ({ label, checked: String(st.p[key]) === String(v), run: () => { setP(key, v); renderPanel(); } }));
+      }
+      menuEl = buildMenu(items);
+      menuEl.classList.add('cur-tl-menu');
+      tlHost().appendChild(menuEl);
+      const r = btn.getBoundingClientRect();
+      menuEl.style.minWidth = `${Math.round(r.width)}px`;
+      menuEl.style.top = `${Math.round(Math.min(r.bottom + 4, window.innerHeight - menuEl.offsetHeight - 6))}px`;
+      menuEl.style.left = `${Math.round(Math.min(r.left, window.innerWidth - menuEl.offsetWidth - 6))}px`;
+      btn.setAttribute('aria-expanded', 'true');
+    };
+    const wirePanel = () => {
+      panel.querySelectorAll('.cur-tl-seg button').forEach((bt) => bt.addEventListener('click', () => {
+        const k = bt.parentElement.dataset.k;
+        const v = k === 'size' ? Number(bt.dataset.v) : bt.dataset.v;
+        setP(k, v);
+        renderPanel();
+      }));
+      panel.querySelectorAll('.cur-ed-switch[data-k]').forEach((bt) => bt.addEventListener('click', () => { setP(bt.dataset.k, bt.getAttribute('aria-checked') !== 'true'); renderPanel(); }));
+      panel.querySelectorAll('input[data-k]').forEach((inp) => {
+        inp.addEventListener('input', () => { st.p[inp.dataset.k] = inp.value; saveTlPrefs(st.p); });
+        inp.addEventListener('change', () => { setP(inp.dataset.k, inp.value); });
+        inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
+      });
+      panel.querySelectorAll('[data-fps]').forEach((bt) => bt.addEventListener('click', () => { setP('fps', Math.min(30, Math.max(1, st.p.fps + Number(bt.dataset.fps)))); renderPanel(); }));
+      panel.querySelectorAll('[data-sel]').forEach((bt) => bt.addEventListener('click', (e) => { e.stopPropagation(); openSelect(bt); }));
+      panel.querySelectorAll('[data-act]').forEach((bt) => bt.addEventListener('click', () => {
+        const a = bt.dataset.act;
+        if (a === 'close') stop();
+        else if (a === 'redraw') select();
+        else if (a === 'halt' && st.busy) st.busy.stopped = true;
+        else if (a === 'script') scriptCopy();
+        else if (a === 'create') create();
+      }));
+    };
+    const scriptCopy = () => {
+      const src = currentSource();
+      if (!src || !st.frames) return;
+      const [W, H] = tlSize(st.b, st.p.size);
+      copyText(tlScript({ b: st.b, p: st.p, src, frames: st.frames, W, H }));
+    };
+    const legendOf = (src) => {
+      const v = src && src.vis;
+      if (!v || !v.palette || !v.palette.length) return null;
+      return { colors: v.palette, min: v.min && v.min.length ? lgNum(v.min[0]) : '0', max: v.max && v.max.length ? lgNum(v.max[0]) : '1', name: v.bands && v.bands.length === 1 && src.kind !== 'bands' ? v.bands[0] : '' };
+    };
+    // render: thumbnails four at a time, then the labels on a canvas per frame
+    const create = async () => {
+      const src = currentSource();
+      if (!src || !st.frames || st.busy) return;
+      const frames = st.frames;
+      const [W, H] = tlSize(st.b, st.p.size);
+      const region = ee.Geometry.Rectangle([st.b.w, st.b.s, st.b.e, st.b.n], null, false);
+      const busy = { done: 0, total: frames.length, stopped: false };
+      st.busy = busy;
+      st.warn = '';
+      renderPanel();
+      const imgs = new Array(frames.length).fill(null);
+      let next = 0, failed = 0;
+      const worker = async () => {
+        while (next < frames.length && !busy.stopped) {
+          const i = next++;
+          try { imgs[i] = await tlThumb(frames[i].image, { region, dimensions: `${W}x${H}`, format: 'png', crs: 'EPSG:3857' }); } catch (e) { failed += 1; console.warn('[orbit] timelapse frame', e); }
+          busy.done += 1;
+          if (st.busy === busy) renderPanel();
+        }
+      };
+      await Promise.all([worker(), worker(), worker(), worker()]);
+      if (st.busy !== busy) return;
+      st.busy = null;
+      if (busy.stopped) { renderPanel(); return; }
+      const ok = frames.map((f, i) => ({ label: f.label, img: imgs[i] })).filter((f) => f.img);
+      st.warn = failed ? `${failed} frame${failed === 1 ? '' : 's'} failed and ${failed === 1 ? 'was' : 'were'} skipped.` : '';
+      renderPanel();
+      if (!ok.length) { st.warn = 'No frame could be made. Check the source and the area.'; renderPanel(); return; }
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      const ctxInfo = { W, H, p: { ...st.p }, b: st.b, legend: legendOf(src), attribution: `Google Earth Engine · ${src.id || src.name}` };
+      const canvases = ok.map((f) => {
+        const c = document.createElement('canvas');
+        c.width = W; c.height = H;
+        tlDraw(c.getContext('2d'), f, ctxInfo);
+        return c;
+      });
+      openPlayer({ canvases, labels: ok.map((f) => f.label), fps: st.p.fps, title: (st.p.title && st.p.titleText.trim()) || `Timelapse · ${src.id || src.name}`, script: () => scriptCopy() });
+    };
+    return { start, stop, fromView, isOn: () => st.on };
+  };
+
+  // the player: the chart modal's anatomy, the frames on a canvas, a transport row under them
+  const openPlayer = ({ canvases, labels, fps: fps0, title, script }) => {
+    const W = canvases[0].width, H = canvases[0].height;
+    const vtype = tlVideoType();
+    const vext = vtype && /mp4/.test(vtype) ? 'MP4' : 'WebM';
+    const wrap = document.createElement('div');
+    wrap.className = 'cur-chart-modal cur-tl-modal';
+    wrap.innerHTML = '<div class="cur-cm-card cur-tl-card" role="dialog" aria-modal="true"><div class="cur-cm-head"><h2></h2>'
+      + `<span class="cur-tl-enc" role="status"></span>${vtype ? `<button type="button" data-f="video">Download ${vext}</button>` : ''}<button type="button" data-f="gif">Download GIF</button>`
+      + '<button type="button" data-f="script" class="is-code">Copy as script</button><span class="cur-cm-sep"></span>'
+      + '<button type="button" class="cur-cm-close" aria-label="Close" title="Close (Esc)"></button></div>'
+      + '<div class="cur-tl-stage"><canvas></canvas></div>'
+      + '<div class="cur-tl-transport"><button type="button" class="cur-tl-play" aria-label="Pause" title="Play / pause (Space)"></button>'
+      + '<button type="button" class="cur-tl-stepb" data-step="-1" aria-label="Previous frame" title="Previous frame (←)"></button>'
+      + '<button type="button" class="cur-tl-stepb" data-step="1" aria-label="Next frame" title="Next frame (→)"></button>'
+      + '<div class="cur-tl-scrub" role="slider" tabindex="0" aria-label="Frame"><span class="cur-tl-ticks"></span><i class="cur-tl-fill"></i><b class="cur-tl-thumb"></b></div>'
+      + '<span class="cur-tl-now"></span><span class="cur-tl-count"></span>'
+      + '<button type="button" class="cur-ed-select cur-tl-speed" aria-haspopup="menu" title="Speed"></button>'
+      + '<button type="button" class="cur-tl-loop" aria-pressed="true" aria-label="Loop" title="Loop"></button></div></div>';
+    wrap.querySelector('h2').textContent = title;
+    tlHost().appendChild(wrap);
+    const cv = wrap.querySelector('canvas');
+    cv.width = W; cv.height = H;
+    cv.style.aspectRatio = `${W} / ${H}`;
+    const ctx = cv.getContext('2d');
+    const n = canvases.length;
+    let i = 0, playing = n > 1, speed = 1, loop = true, timer = 0, enc = null;
+    const ticks = wrap.querySelector('.cur-tl-ticks');
+    if (n <= 60) ticks.innerHTML = Array.from({ length: n }, (_, k) => `<i style="left:${n > 1 ? (k / (n - 1)) * 100 : 0}%"></i>`).join('');
+    const show = () => {
+      ctx.drawImage(canvases[i], 0, 0);
+      const k = n > 1 ? i / (n - 1) : 0;
+      wrap.querySelector('.cur-tl-fill').style.width = `${k * 100}%`;
+      wrap.querySelector('.cur-tl-thumb').style.left = `${k * 100}%`;
+      wrap.querySelector('.cur-tl-now').textContent = labels[i] || '';
+      wrap.querySelector('.cur-tl-count').textContent = `${i + 1} / ${n}`;
+      const sc = wrap.querySelector('.cur-tl-scrub');
+      sc.setAttribute('aria-valuemin', '1'); sc.setAttribute('aria-valuemax', String(n)); sc.setAttribute('aria-valuenow', String(i + 1)); sc.setAttribute('aria-valuetext', labels[i] || String(i + 1));
+      const pb = wrap.querySelector('.cur-tl-play');
+      pb.classList.toggle('is-playing', playing);
+      pb.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+      wrap.querySelector('.cur-tl-speed').textContent = `${speed}×`;
+      wrap.querySelector('.cur-tl-loop').setAttribute('aria-pressed', String(loop));
+    };
+    const tick = () => {
+      clearTimeout(timer);
+      if (!playing) return;
+      timer = setTimeout(() => {
+        if (i >= n - 1 && !loop) { playing = false; show(); return; }
+        i = (i + 1) % n;
+        show();
+        tick();
+      }, 1000 / (fps0 * speed));
+    };
+    const go = (k) => { i = Math.max(0, Math.min(n - 1, k)); playing = false; clearTimeout(timer); show(); };
+    const toggle = () => { playing = !playing; if (playing && i >= n - 1 && !loop) i = 0; show(); tick(); };
+    wrap.querySelector('.cur-tl-play').addEventListener('click', toggle);
+    wrap.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => go(i + Number(b.dataset.step))));
+    wrap.querySelector('.cur-tl-loop').addEventListener('click', () => { loop = !loop; show(); });
+    const speedBtn = wrap.querySelector('.cur-tl-speed');
+    speedBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (menuEl) { closeMenu(); return; }
+      menuEl = buildMenu([0.5, 1, 2].map((v) => ({ label: `${v}×`, checked: v === speed, run: () => { speed = v; show(); tick(); } })));
+      menuEl.classList.add('cur-tl-menu');
+      menuEl.style.zIndex = '1000200';
+      tlHost().appendChild(menuEl);
+      const r = speedBtn.getBoundingClientRect();
+      menuEl.style.top = `${Math.round(r.top - menuEl.offsetHeight - 4)}px`;
+      menuEl.style.left = `${Math.round(r.left)}px`;
+    });
+    const scrub = wrap.querySelector('.cur-tl-scrub');
+    const at = (e) => { const r = scrub.getBoundingClientRect(); go(Math.round(((e.clientX - r.left) / Math.max(1, r.width)) * (n - 1))); };
+    scrub.addEventListener('pointerdown', (e) => { scrub.setPointerCapture(e.pointerId); at(e); });
+    scrub.addEventListener('pointermove', (e) => { if (scrub.hasPointerCapture(e.pointerId)) at(e); });
+    const status = wrap.querySelector('.cur-tl-enc');
+    const file = (title.replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') || 'timelapse').slice(0, 80);
+    const encode = async (kind, btn) => {
+      if (enc) return;
+      enc = { stopped: false };
+      const me = enc;
+      wrap.querySelectorAll('[data-f="video"], [data-f="gif"]').forEach((b) => { b.disabled = true; });
+      const label = kind === 'gif' ? 'Encoding GIF' : `Recording ${vext}`;
+      const prog = (k) => { status.textContent = `${label} ${Math.round(k * 100)}%`; };
+      prog(0);
+      try {
+        const blob = kind === 'gif' ? await tlGif(canvases, fps0, prog, () => me.stopped) : await tlRecord(canvases, fps0, prog, () => me.stopped);
+        if (blob && !me.stopped) saveAs(`${file}.${kind === 'gif' ? 'gif' : vext.toLowerCase()}`, URL.createObjectURL(blob));
+      } catch (e) { console.warn('[orbit] timelapse encode', e); }
+      status.textContent = '';
+      enc = null;
+      wrap.querySelectorAll('[data-f="video"], [data-f="gif"]').forEach((b) => { b.disabled = false; });
+      if (btn && btn.isConnected) btn.focus();
+    };
+    wrap.querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click', () => {
+      if (b.dataset.f === 'script') script();
+      else encode(b.dataset.f, b);
+    }));
+    const close = () => {
+      clearTimeout(timer);
+      if (enc) enc.stopped = true;
+      window.removeEventListener('keydown', onKey, true);
+      wrap.remove();
+    };
+    const onKey = (e) => {
+      if (menuEl) return;
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+      if (/^(INPUT|TEXTAREA)$/.test((e.target && e.target.tagName) || '') || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === ' ' && !(e.target && e.target.tagName === 'BUTTON')) { e.preventDefault(); e.stopPropagation(); toggle(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); go(i - 1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); go(i + 1); }
+    };
+    window.addEventListener('keydown', onKey, true);
+    wrap.addEventListener('mousedown', (e) => { if (e.target === wrap) close(); });
+    wrap.querySelector('.cur-cm-close').addEventListener('click', close);
+    show();
+    tick();
+    wrap.querySelector('.cur-tl-play').focus();
+  };
+
   // ----- Map tools: coordinates, right-click menu, grid, overview map, saved views, go to -----
   // What the map shows on top (base map menu > Show on map), kept in orbit.mapShow
   const SHOW_KEY = 'orbit.mapShow';
@@ -5882,6 +6973,7 @@
       items.push('-',
         { label: 'Measure distance from here', icon: 'ruler', run: () => MAPTOOLS && MAPTOOLS.measure.start('distance', at) },
         { label: 'Measure area from here', icon: 'pentagon', run: () => MAPTOOLS && MAPTOOLS.measure.start('area', at) },
+        { label: 'Timelapse of this view', icon: 'clapperboard', run: () => MAPTOOLS && MAPTOOLS.timelapse.fromView() },
         { label: 'Center map here', icon: 'locate-fixed', run: () => { map.panTo(at); pulseAt(map, g, at); } },
         '-',
         { label: 'Save this view', icon: 'bookmark-plus', run: () => setTimeout(() => openViewsMenu(viewsTile, true), 0) });
@@ -6284,6 +7376,15 @@
       } else {
         req.model = { kind: 'raw', image: ee.Image(obj) };
       }
+      // what the image itself is (the timelapse needs a layer's collection): the decoded objects'
+      // own fields are minified, so the function's name comes from the expression
+      if (req.model && req.model.kind !== 'vector') {
+        const node = (n) => (n && n.valueReference != null ? node(vals[n.valueReference]) : n);
+        const imgNode = fn === 'Image.visualize' ? node(ta.image) : top;
+        req.model.imageFn = (imgNode && imgNode.functionInvocationValue && imgNode.functionInvocationValue.functionName) || '';
+        const dec = fn === 'Image.visualize' ? da.image : obj;
+        req.model.imageArgs = (dec && dec.args) || {};
+      }
     } catch (e) { console.warn('[orbit] legend', e); }
     return req.model;
   };
@@ -6628,8 +7729,9 @@
   };
   const setupMapTools = (map, g, viewsTile) => {
     let palSync = () => {};
-    const measure = setupMeasure(map, g, () => palSync());
-    palSync = setupPalette(map, measure);
+    const measure = setupMeasure(map, g, () => { if (measure && measure.isOn && measure.isOn() && timelapse.isOn()) timelapse.stop(); palSync(); });
+    const timelapse = setupTimelapse(map, g, () => palSync());
+    palSync = setupPalette(map, measure, timelapse);
     const coords = setupCoords(map, g);
     const grid = setupGrid(map, g);
     const overview = setupOverview(map, g);
@@ -6646,7 +7748,7 @@
       north.classList.toggle('is-off', !s.north);
       geoLabels.set(s.geoNames);
     };
-    MAPTOOLS = { sync, measure, coords, syncLayerLabels, north };
+    MAPTOOLS = { sync, measure, timelapse, coords, syncLayerLabels, north };
     // Google builds .gm-style after the first tiles: place the grid once it exists
     const wait = setInterval(() => { if (map.getDiv().querySelector('.gm-style > div')) { clearInterval(wait); sync(); } }, 300);
   };
@@ -13771,6 +14873,7 @@
         syncSideHeads();
         syncSearchKinds();
         syncGoto();
+        syncVisRamp();
         // Manage Apps: the header's New app is primary, Add Cloud project a ghost button
         for (const apps of document.querySelectorAll('ee-app-management-dialog')) {
           if (!apps.shadowRoot) continue;

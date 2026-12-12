@@ -6,6 +6,7 @@ Orbit redraws the map's controls as cards in the theme's colours and adds tools 
 - [Base maps](#base-maps)
 - [Drawing palette](#drawing-palette)
 - [Measure](#measure)
+- [Timelapse](#timelapse)
 - [Coordinates bar](#coordinates-bar)
 - [Right-click menu](#right-click-menu)
 - [Grid, overview and north arrow](#grid-overview-and-north-arrow)
@@ -46,12 +47,12 @@ GEE switches back to the road map every time it opens a script; Orbit puts your 
 
 ## Drawing palette
 
-**What it does.** GEE's drawing toolbar becomes two grouped buttons at the map's top right: **Draw** and **Measure**. A click opens the group to the left:
+**What it does.** GEE's drawing toolbar becomes a palette at the map's top right with two grouped buttons, **Draw** and **Measure**, and the **Timelapse** button. A click on a group opens it to the left:
 
 - Draw: hand (pan), point, line, polygon, rectangle;
 - Measure: distance, area.
 
-Picking a tool closes the flyout, and the group's button takes the tool's icon.
+Picking a tool closes the flyout, and the group's button takes the tool's icon. [Timelapse](#timelapse) has no flyout: a click turns it on or off.
 
 **Geometry Imports** sits under the palette. At rest it is a small icon in the colour and shape of the geometry you are editing; hover it to open the full list (colour dot, name, description, lock and edit, and **New layer**). While you draw, a pill at the top centre shows the geometry's colour, the mode ("Polygon drawing."), its name and vertex count, lock, and an × to stop.
 
@@ -73,6 +74,25 @@ Note that selecting a drawing tool makes GEE create an (empty) geometry import i
 
 Measurements are geodesic (on the sphere) and use the scale's units (kilometres or miles). Double-click zoom is off while you measure.
 
+## Timelapse
+
+**What it does.** Animates an area of the map through time, with labels drawn on each frame, and saves it as a video or a GIF.
+
+**How to use it.**
+
+1. Click **Timelapse** in the palette (or right-click the map > **Timelapse of this view**) and drag a rectangle. Its corners and sides stay adjustable; a chip shows its size in km.
+2. In the card that opens, pick the **source**:
+   - **Layer**: a layer on the map that is an image collection (`Map.addLayer(collection, vis)`), or an image with one band per year, such as MapBiomas' `classification_1985` … `classification_2023` (one frame per band). The frames use the layer's visualization. Layers that are neither are listed but disabled, with the reason.
+   - **Collection**: a collection ID, a start and end date, and the visualization (bands, min, max, an optional palette).
+3. For a collection, choose the **step** (Year, Month, Week or Each image) and how each frame's images are **combined** (Mosaic, Median or Mean). The card counts the frames over the rectangle.
+4. Set the **size** (480, 720 or 1000 px on the longest side) and the **speed** (1–30 frames per second).
+5. Choose the **labels**: the date (2020, 2020-06, Jun 2020 or 2020-06-15), a title, a scale bar, a north arrow and the legend (for a palette), and the corner for the date and title.
+6. Click **Create**. Orbit asks Earth Engine for one thumbnail per frame (four at a time, with Stop) and opens the player.
+
+**The player** plays, pauses (Space), steps frame by frame (← →), scrubs, changes speed (0.5×, 1×, 2×) and loops. **Download MP4** records the video in the browser (WebM where MP4 is not available); **Download GIF** encodes an animated GIF. **Copy as script** copies a script with the same frames: `ui.Thumbnail` to preview them and `Export.video.toDrive` to export them at full size. Earth Engine's video export has no text, so the labels appear only in Orbit's own timelapse.
+
+A preview makes at most 120 frames; for more, use a longer step or Copy as script. The frames are in Web Mercator, like the map. Areas with no data in a frame show black.
+
 ## Coordinates bar
 
 A small bar at the bottom centre shows the coordinates under the cursor. Click them to copy. The **DD / DMS** button switches between decimal degrees and degrees, minutes, seconds; the choice is remembered. The bar also confirms other copies with "Copied".
@@ -85,6 +105,7 @@ Right-click the map for:
 - **Copy coordinates**, **Copy as ee.Geometry.Point** (longitude first);
 - **Copy view as ee.Geometry.Rectangle**;
 - **Measure distance from here**, **Measure area from here**;
+- **Timelapse of this view** (the view, inset 10%);
 - **Center map here**;
 - **Save this view**.
 

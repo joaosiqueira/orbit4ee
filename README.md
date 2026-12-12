@@ -18,6 +18,7 @@ Orbit is an independent project, not affiliated with or endorsed by Google. Eart
 - **Revision history as a tab**, with the diff from any version. [Side panels](docs/side-panels.md#revision-history)
 - **Map kit**: zoom, full screen, base maps (Orbit Dark and Orbit Light included), saved views, scale. [Map](docs/map.md)
 - **Measure** distance and area, a coordinate grid, an overview map, go to coordinates. [Map](docs/map.md#measure)
+- **Timelapse** of an area with dates and labels drawn on each frame, saved as MP4 or GIF. [Map](docs/map.md#timelapse)
 - **Layer legends**: gradients, RGB, classes with names, and vector styles. [Layers and legends](docs/layers.md)
 - **Several maps** at once, and runs that keep the previous script's layers. [Map](docs/map.md#multiple-maps)
 - **Charts** redrawn with ECharts, opened in a large view with CSV, SVG and PNG download. [Console and charts](docs/console.md)

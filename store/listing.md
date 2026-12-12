@@ -29,6 +29,7 @@ Map
 • A tidy map kit: zoom, full screen, base maps (Orbit Dark and Orbit Light included), saved views, scale
 • Layer legends: gradients, classes with names, and vector styles
 • Measure distance and area, a coordinate grid, an overview map, go to coordinates
+• Timelapse of an area, with dates and labels on each frame, saved as MP4 or GIF
 • Drawing tools in one palette, with the geometries in their own panel
 
 Console, Inspector and Tasks
