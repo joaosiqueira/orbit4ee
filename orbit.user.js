@@ -1669,7 +1669,7 @@
     letter-spacing: 0; text-transform: none; white-space: nowrap;
   }
 
-  /* ---------- side panel headers (added by this script), like Cursor's explorer ----------
+  /* ---------- side panel headers (added by this script), like a code editor's explorer ----------
      36px: overline title, then 24px icon buttons that drive GEE's own (hidden) controls.
      Scripts keeps GEE's filter as a 28px field under it; Docs keeps its search the same way. */
   .cur-side-head {
@@ -1709,7 +1709,7 @@
   .tree-manager.repo-manager > .top-elements input.search:hover { border-color: var(--cur-field-border-hover) !important; }
   .tree-manager.repo-manager > .top-elements input.search::placeholder { color: var(--cur-fg-muted); }
 
-  /* ---------- left sidebar: scripts / assets trees (Cursor explorer style) ---------- */
+  /* ---------- left sidebar: scripts / assets trees (code editor explorer style) ---------- */
   .tree-manager, .repo-manager, .asset-manager {
     color: var(--cur-fg); background: var(--cur-bg-side); font-size: ${CONFIG.uiFontSize};
     --cur-indent-guide: var(--cur-tree-guide);
@@ -4927,7 +4927,7 @@
   :host(drag-and-drop) #drag-container { background: var(--cur-bg-elev) !important; color: var(--cur-fg); border: 1px solid var(--cur-border-strong); border-radius: var(--cur-radius); box-shadow: var(--cur-shadow) !important; }
   :host(drag-and-drop) #drag-summary, :host(drag-and-drop) #drag-copy { background: var(--cur-accent-strong) !important; color: #fff !important; }
 
-  /* Gemini / Ask panel — styled like Cursor's chat */
+  /* Gemini / Ask panel — styled like a code editor's chat panel */
   :host(ee-gemini-panel) { color: var(--cur-fg); }
   :host(ee-gemini-panel) .chat-history-display { border-color: var(--cur-border) !important; }
   :host(ee-gemini-panel) .message-block.user-message { background: var(--cur-bg-hover) !important; border: 1px solid var(--cur-border-strong); border-radius: var(--cur-radius) !important; }
@@ -8667,7 +8667,7 @@
   // ---------------------------------------------------------------------------
   // orientation: outer pane (code vs map). code: orientation of the code group
   // ([scripts | editor] vs console) — side by side the console docks under the editor,
-  // like Cursor's bottom panel. splits: share given to the FIRST container of
+  // like a code editor's bottom panel. splits: share given to the FIRST container of
   // [outer, code group, scripts|editor] when the user switches layout.
   const LAYOUTS = {
     'map-bottom': { orientation: 'vertical', code: 'horizontal', mapFirst: false, splits: [0.45, 0.74, 0.39], title: 'Map below the code' },
@@ -12474,7 +12474,7 @@
     b.addEventListener('click', (e) => { e.stopPropagation(); run(); setTimeout(() => { geoSig = ''; renderGeoPanel(); }, 150); });
     return b;
   };
-  // ----- side panel headers (Scripts, Docs, Assets), like Cursor's explorer -----
+  // ----- side panel headers (Scripts, Docs, Assets), like a code editor's explorer -----
   // Each header is built once per panel (syncSideHeads, 400 ms) and drives GEE's own controls,
   // which stay in the DOM out of sight: the NEW menus (their paper-items are clicked by text
   // while the menu stays closed), the refresh buttons, and the folders' own headers.
