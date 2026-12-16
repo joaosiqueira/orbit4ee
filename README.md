@@ -1,4 +1,4 @@
-[![Install with Tampermonkey](https://img.shields.io/badge/Install%20with-Tampermonkey-00485b.svg?style=for-the-badge&logo=tampermonkey)](https://raw.githubusercontent.com/joaosiqueira/orbit4ee/master/orbit.user.js)
+[![Chrome Web Store](https://img.shields.io/badge/Chrome%20Web%20Store-Install-1a73e8.svg?style=for-the-badge)](https://chromewebstore.google.com/detail/aajdncfegmgofdbekjadddeimbcnjfbb) [![Install with Tampermonkey](https://img.shields.io/badge/Install%20with-Tampermonkey-00485b.svg?style=for-the-badge&logo=tampermonkey)](https://raw.githubusercontent.com/joaosiqueira/orbit4ee/master/orbit.user.js)
 
 # Orbit for Earth Engine
 
@@ -29,7 +29,7 @@ Orbit is an independent project, not affiliated with or endorsed by Google. Eart
 
 ### Chrome Web Store
 
-Coming soon: the beta is under review.
+[Install Orbit for Earth Engine from the Chrome Web Store](https://chromewebstore.google.com/detail/aajdncfegmgofdbekjadddeimbcnjfbb) (beta), then open or reload the [Code Editor](https://code.earthengine.google.com). If you also have the userscript in Tampermonkey, turn one of them off.
 
 ### Chrome extension from source
 
