@@ -123,6 +123,23 @@ Selecting a drawing tool makes GEE create an (empty) geometry import in the scri
 
 The design itself lives in two artifacts: the Orbit design system (tokens, every component with its variants, states and previews in the three themes, and the code audit: https://claude.ai/artifact/U2sw2xrcnPpUQiHjgzFLdM) and the "Orbit — Telas" board (https://claude.ai/artifact/MF2QXp4g89xVkxdHirEQNz). The board holds only complete screens (full 1440×900 workspace frames, one per state) in sections A–F, plus pages that are neither screens nor components: Brand, Editor colours and the Orbit Dark / Light / Classic token pages. Isolated components and their variants belong in the design system, never on the board. A look changes in this order: design system first, then the board, then the code.
 
+Presentations about Orbit use a third artifact, the "Orbit Slides" design system (https://claude.ai/artifact/XQtmsuLi5TVa5Se2EAuzcH). It has two themes, `dark` (Orbit Dark) and `light` (Orbit Light). Its slide tokens are copied from `PALETTE` and `PALETTE_LIGHT`, and from the Orbit Dark and Orbit Light syntax schemes. The rest:
+
+- **Slides:** 1920×1080, 128px margins. Geist for text and JetBrains Mono for code, at 120, 72, 40, 30 and 24px.
+- **Layouts:** nine (Title, Section, Statement, Screenshot, FeatureGrid, Code, Compare, Stat, Closing) plus SlideParts, each shown in both themes. All use the `.os-*` classes in `components/bundle.css`.
+- **Motif:** the orbit from the mark: ring, arc, satellite and planet.
+- **Assets:** the Orbit mark, the store and docs screenshots, and Lucide icons.
+
+The copy rules for decks and posts are in the system's README:
+- English;
+- no emoji;
+- no talk of effort;
+- Orbit improves a useful tool, and the Code Editor is never disparaged;
+- the "not affiliated with Google" line on the opening and closing slides;
+- the Earth Engine mark only inside real screenshots.
+
+When a token changes in `PALETTE` or `PALETTE_LIGHT`, update the slide token of the same role there too.
+
 All colours derive from the `--cur-*` variables in `PALETTE` (and `PALETTE_LIGHT` / `PALETTE_CLASSIC` for the light themes). Change colours there rather than hard-coding them in rules, and give every new variable a value in each.
 
 The theme follows the Orbit design system (tokens, components and an audit of the code). Rules that keep it consistent:
